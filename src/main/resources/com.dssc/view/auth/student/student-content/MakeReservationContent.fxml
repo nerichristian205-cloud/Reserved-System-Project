@@ -110,6 +110,7 @@
                                                     </children>
                                                 </VBox>
                                                 <Button fx:id="changeClassroomButton" mnemonicParsing="false" onAction="#handleChangeClassroom" prefHeight="35.0" prefWidth="81.0" styleClass="btn-outline" text="Change" />
+                                                <Button fx:id="removeClassroomButton" mnemonicParsing="false" onAction="#handleRemoveClassroom" prefHeight="35.0" prefWidth="35.0" styleClass="remove-button" text="×" />
                                             </children>
                                         </HBox>
                                     </children>

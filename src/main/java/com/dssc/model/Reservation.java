@@ -1,4 +1,3 @@
-
 package com.dssc.model;
 
 import java.time.LocalDate;
@@ -13,7 +12,7 @@ public class Reservation {
     private int userId;
     private String userName;
 
-    private int classroomId;
+    private Integer classroomId;
     private String classroomName;
 
     private LocalDate reservationDate;
@@ -35,7 +34,7 @@ public class Reservation {
 
     // Constructor for creating a new reservation
     public Reservation(String reservationCode, int userId,
-                       int classroomId, LocalDate reservationDate,
+                       Integer classroomId, LocalDate reservationDate,
                        LocalTime startTime, LocalTime endTime) {
 
         this.reservationCode = reservationCode;
@@ -50,7 +49,7 @@ public class Reservation {
     // Constructor for retrieving reservation records
     public Reservation(int reservationId, String reservationCode,
                        int userId, String userName,
-                       int classroomId, String classroomName,
+                       Integer classroomId, String classroomName,
                        LocalDate reservationDate,
                        LocalTime startTime, LocalTime endTime,
                        String status, String adminRemarks,
@@ -109,11 +108,11 @@ public class Reservation {
         this.userName = userName;
     }
 
-    public int getClassroomId() {
+    public Integer getClassroomId() {
         return classroomId;
     }
 
-    public void setClassroomId(int classroomId) {
+    public void setClassroomId(Integer classroomId) {
         this.classroomId = classroomId;
     }
 

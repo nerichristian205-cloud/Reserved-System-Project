@@ -30,7 +30,7 @@ public class ReservationDAOImpl implements ReservationDAO {
                        reviewer.full_name AS reviewer_name
                 FROM Reservation r
                 JOIN User u ON r.user_id = u.user_id
-                JOIN Classroom c ON r.classroom_id = c.classroom_id
+                LEFT JOIN Classroom c ON r.classroom_id = c.classroom_id
                 LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
                 ORDER BY r.created_at DESC
                 """;
@@ -60,7 +60,7 @@ public class ReservationDAOImpl implements ReservationDAO {
                        reviewer.full_name AS reviewer_name
                 FROM Reservation r
                 JOIN User u ON r.user_id = u.user_id
-                JOIN Classroom c ON r.classroom_id = c.classroom_id
+                LEFT JOIN Classroom c ON r.classroom_id = c.classroom_id
                 LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
                 WHERE r.user_id = ?
                 ORDER BY r.created_at DESC
@@ -91,7 +91,7 @@ public class ReservationDAOImpl implements ReservationDAO {
                        reviewer.full_name AS reviewer_name
                 FROM Reservation r
                 JOIN User u ON r.user_id = u.user_id
-                JOIN Classroom c ON r.classroom_id = c.classroom_id
+               LEFT JOIN Classroom c ON r.classroom_id = c.classroom_id
                 LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
                 WHERE r.reservation_id = ?
                 """;
@@ -122,7 +122,7 @@ public class ReservationDAOImpl implements ReservationDAO {
                        reviewer.full_name AS reviewer_name
                 FROM Reservation r
                 JOIN User u ON r.user_id = u.user_id
-                JOIN Classroom c ON r.classroom_id = c.classroom_id
+                LEFT JOIN Classroom c ON r.classroom_id = c.classroom_id
                 LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
                 WHERE r.reservation_code = ?
                 """;
@@ -160,7 +160,11 @@ public class ReservationDAOImpl implements ReservationDAO {
 
             statement.setString(1, reservation.getReservationCode());
             statement.setInt(2, reservation.getUserId());
-            statement.setInt(3, reservation.getClassroomId());
+            if (reservation.getClassroomId() == null) {
+                statement.setNull(3, java.sql.Types.INTEGER);
+            } else {
+                statement.setInt(3, reservation.getClassroomId());
+            }
             statement.setDate(4, Date.valueOf(reservation.getReservationDate()));
             statement.setTime(5, Time.valueOf(reservation.getStartTime()));
             statement.setTime(6, Time.valueOf(reservation.getEndTime()));
@@ -231,7 +235,7 @@ public class ReservationDAOImpl implements ReservationDAO {
                 resultSet.getString("reservation_code"),
                 resultSet.getInt("user_id"),
                 resultSet.getString("user_name"),
-                resultSet.getInt("classroom_id"),
+                getNullableInt(resultSet, "classroom_id"),
                 resultSet.getString("classroom_name"),
                 reservationDate.toLocalDate(),
                 startTime.toLocalTime(),
@@ -245,4 +249,14 @@ public class ReservationDAOImpl implements ReservationDAO {
                 reviewedAt != null ? reviewedAt.toLocalDateTime() : null
         );
     }
+
+    // Get integer value while preserving NULL
+    private Integer getNullableInt(ResultSet resultSet, String columnName)
+            throws SQLException {
+
+        int value = resultSet.getInt(columnName);
+
+        return resultSet.wasNull() ? null : value;
+    }
+
 }

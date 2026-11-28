@@ -243,6 +243,28 @@ public class MakeReservationContentController {
         }
     }
 
+    @FXML
+    private void handleRemoveClassroom() {
+        // Remove the selected classroom
+        selectedClassroom = null;
+
+        // Update classroom labels
+        selectedClassroomNameLabel.setText("No classroom selected");
+        selectedClassroomDetailsLabel.setText("Equipment-only reservation");
+
+        // Update reservation summary
+        updateSummary();
+
+        // Disable submission until availability is checked again
+        submitReservationButton.setDisable(true);
+
+        // Reset availability status
+        setAvailability(
+                false,
+                "Check availability again",
+                "Please check availability again."
+        );
+    }
 
     // Kinukuha ang current form data para pansamantalang ma-save
     public ReservationFormState captureReservationState() {
@@ -828,24 +850,28 @@ public class MakeReservationContentController {
                             .substring(0, 8)
                             .toUpperCase();
 
+            // Get classroom information if selected
+            Integer classroomId = selectedClassroom != null
+                    ? selectedClassroom.getClassroomId()
+                    : null;
+
+            String classroomName = selectedClassroom != null
+                    ? selectedClassroom.getClassroomName()
+                    : null;
+
+// Create reservation
             Reservation reservation =
                     new Reservation(
                             code,
                             user.getUserId(),
-                            selectedClassroom.getClassroomId(),
+                            classroomId,
                             reservationDate,
                             startTime,
                             endTime
                     );
 
-            reservation.setUserName(
-                    user.getFullName()
-            );
-
-            reservation.setClassroomName(
-                    selectedClassroom.getClassroomName()
-            );
-
+            reservation.setUserName(user.getFullName());
+            reservation.setClassroomName(classroomName);
             reservation.setStatus("Pending");
 
             boolean ok =
@@ -880,10 +906,6 @@ public class MakeReservationContentController {
     }
 
     private String validateForm() {
-
-        if (selectedClassroom == null) {
-            return "Please select a classroom.";
-        }
 
         if (cartItems.isEmpty()) {
             return "Please add at least one equipment.";
