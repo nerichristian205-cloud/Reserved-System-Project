@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.image.ImageView?>
+
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
@@ -15,46 +17,22 @@
 
     <children>
 
-        <!-- Classroom Illustration -->
+        <!-- Classroom Image -->
         <StackPane fx:id="classroomImage"
-                   styleClass="room-image, room-image-a">
+                   styleClass="room-image">
 
             <children>
-                <Region styleClass="room-floor"
-                        StackPane.alignment="BOTTOM_CENTER"/>
 
-                <VBox spacing="9.0"
-                      styleClass="room-board"
-                      StackPane.alignment="TOP_CENTER">
-                    <children>
-                        <Region styleClass="room-board-line-short"/>
-                        <Region styleClass="room-board-line-long"/>
-                    </children>
-                </VBox>
+                <ImageView fx:id="classroomImageView"
+                           fitWidth="250.0"
+                           fitHeight="140.0"
+                           preserveRatio="false"
+                           smooth="true"/>
 
-                <VBox spacing="5.0"
-                      styleClass="room-desks"
-                      StackPane.alignment="BOTTOM_LEFT">
-                    <children>
-                        <HBox spacing="15.0">
-                            <children>
-                                <Region styleClass="room-desk"/>
-                                <Region styleClass="room-desk"/>
-                                <Region styleClass="room-desk"/>
-                                <Region styleClass="room-desk"/>
-                            </children>
-                        </HBox>
+                <Label fx:id="classroomNoImageLabel"
+                       text="No Image"
+                       styleClass="no-image-label"/>
 
-                        <HBox spacing="15.0">
-                            <children>
-                                <Region styleClass="room-desk"/>
-                                <Region styleClass="room-desk"/>
-                                <Region styleClass="room-desk"/>
-                                <Region styleClass="room-desk"/>
-                            </children>
-                        </HBox>
-                    </children>
-                </VBox>
             </children>
         </StackPane>
 

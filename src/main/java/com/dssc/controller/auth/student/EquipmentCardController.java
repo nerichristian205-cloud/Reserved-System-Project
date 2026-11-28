@@ -2,21 +2,28 @@
 package com.dssc.controller.auth.student;
 
 import com.dssc.model.Equipment;
+import com.dssc.service.ImageService;
+import com.dssc.service.impl.ImageServiceImpl;
 
+import javafx.scene.layout.StackPane;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
 import javafx.event.ActionEvent;
 
-import java.io.File;
 
 public class EquipmentCardController {
 
     @FXML
     private ImageView equipmentImageView;
+
+    @FXML
+    private StackPane equipmentImageContainer;
+
+    @FXML
+    private Label equipmentNoImageLabel;
 
     @FXML
     private Label equipmentNameLabel;
@@ -40,6 +47,8 @@ public class EquipmentCardController {
     private Button addToReservationButton;
 
     private Equipment equipment;
+
+    private final ImageService imageService = new ImageServiceImpl();
 
     // ==========================================================
     // SET EQUIPMENT DATA
@@ -132,38 +141,8 @@ public class EquipmentCardController {
 
         // ======================================================
         // EQUIPMENT IMAGE
-        // ======================================================
-
-        equipmentImageView.setImage(null);
-
-        String imagePath = equipment.getImagePath();
-
-        if (imagePath != null && !imagePath.isBlank()) {
-
-            File imageFile = new File(imagePath);
-
-            if (imageFile.exists() && imageFile.isFile()) {
-
-                try {
-
-                    Image image = new Image(
-                            imageFile.toURI().toString(),
-                            true
-                    );
-
-                    equipmentImageView.setImage(image);
-
-                } catch (Exception e) {
-
-                    System.err.println(
-                            "Failed to load equipment image: "
-                                    + imagePath
-                    );
-
-                    e.printStackTrace();
-                }
-            }
-        }
+       // ======================================================
+        setEquipmentImage(equipment.getImagePath());
 
         // ======================================================
         // BUTTON USER DATA
@@ -173,6 +152,33 @@ public class EquipmentCardController {
 
         viewDetailsButton.setUserData(equipmentCode);
         addToReservationButton.setUserData(equipmentCode);
+    }
+
+    // ==========================================================
+   // SET EQUIPMENT IMAGE
+   // ==========================================================
+    private void setEquipmentImage(String imagePath) {
+
+        javafx.scene.image.Image image = imageService.loadImage(imagePath);
+
+        if (image != null) {
+
+            equipmentImageView.setImage(image);
+            equipmentImageView.setVisible(true);
+            equipmentImageView.setManaged(true);
+
+            equipmentNoImageLabel.setVisible(false);
+            equipmentNoImageLabel.setManaged(false);
+
+        } else {
+
+            equipmentImageView.setImage(null);
+            equipmentImageView.setVisible(false);
+            equipmentImageView.setManaged(false);
+
+            equipmentNoImageLabel.setVisible(true);
+            equipmentNoImageLabel.setManaged(true);
+        }
     }
 
     // ==========================================================

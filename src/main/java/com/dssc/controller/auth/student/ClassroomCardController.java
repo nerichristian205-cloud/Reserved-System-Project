@@ -1,15 +1,26 @@
 package com.dssc.controller.auth.student;
 
 import com.dssc.model.Classroom;
+import com.dssc.service.ImageService;
+import com.dssc.service.impl.ImageServiceImpl;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+
 
 public class ClassroomCardController {
 
     @FXML
     private StackPane classroomImage;
+
+    @FXML
+    private ImageView classroomImageView;
+
+    @FXML
+    private Label classroomNoImageLabel;
 
     @FXML
     private Label classroomNameLabel;
@@ -32,6 +43,8 @@ public class ClassroomCardController {
 
     private StudentDashboardController dashboardController;
 
+    //Sa Image
+    private final ImageService imageService = new ImageServiceImpl();
 
     // =========================================
     // SET DASHBOARD CONTROLLER
@@ -79,6 +92,8 @@ public class ClassroomCardController {
 
         currentClassroom = classroom;
 
+        setClassroomImage(classroom.getImagePath());
+
         classroomNameLabel.setText(
                 safeText(classroom.getClassroomName())
         );
@@ -117,6 +132,34 @@ public class ClassroomCardController {
     }
 
 
+    // SET CLASSROOM IMAGE
+
+    private void setClassroomImage(String imagePath) {
+
+        Image image = imageService.loadImage(imagePath);
+
+        if (image != null) {
+
+            classroomImageView.setImage(image);
+
+            classroomImageView.setVisible(true);
+            classroomImageView.setManaged(true);
+
+            classroomNoImageLabel.setVisible(false);
+            classroomNoImageLabel.setManaged(false);
+
+        } else {
+
+            classroomImageView.setImage(null);
+
+            classroomImageView.setVisible(false);
+            classroomImageView.setManaged(false);
+
+            classroomNoImageLabel.setVisible(true);
+            classroomNoImageLabel.setManaged(true);
+        }
+    }
+
     // =========================================
     // SAFE TEXT
     // =========================================
@@ -125,4 +168,6 @@ public class ClassroomCardController {
 
         return value == null ? "" : value;
     }
+
+
 }

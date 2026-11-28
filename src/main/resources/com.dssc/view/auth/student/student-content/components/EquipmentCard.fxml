@@ -6,6 +6,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.StackPane?>
 
 <VBox alignment="TOP_LEFT"
       prefWidth="300.0"
@@ -20,12 +21,29 @@
     <children>
 
         <!-- Equipment Image -->
-        <ImageView fx:id="equipmentImageView"
-                   fitWidth="276.0"
-                   fitHeight="150.0"
-                   smooth="true"
-                   preserveRatio="false"
-                   styleClass="equipment-image"/>
+        <StackPane fx:id="equipmentImageContainer"
+                   prefWidth="276.0"
+                   prefHeight="150.0"
+                   minWidth="276.0"
+                   minHeight="150.0"
+                   maxWidth="276.0"
+                   maxHeight="150.0"
+                   styleClass="equipment-image">
+
+            <children>
+
+                <ImageView fx:id="equipmentImageView"
+                           fitWidth="276.0"
+                           fitHeight="150.0"
+                           smooth="true"
+                           preserveRatio="false"/>
+
+                <Label fx:id="equipmentNoImageLabel"
+                       text="No Image"
+                       styleClass="no-image-label"/>
+
+            </children>
+        </StackPane>
 
         <!-- Name and Code -->
         <HBox alignment="CENTER_LEFT"

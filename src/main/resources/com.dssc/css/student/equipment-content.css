@@ -423,6 +423,25 @@
 .equipment-image {
     -fx-background-color: #E8ECF3;
     -fx-background-radius: 8;
+
+    -fx-min-width: 276;
+    -fx-pref-width: 276;
+    -fx-max-width: 276;
+
+    -fx-min-height: 150;
+    -fx-pref-height: 150;
+    -fx-max-height: 150;
+
+    -fx-alignment: CENTER;
+}
+
+/* No image placeholder */
+
+.no-image-label {
+    -fx-text-fill: #829AB1;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
 }
 
 /* ==========================================================

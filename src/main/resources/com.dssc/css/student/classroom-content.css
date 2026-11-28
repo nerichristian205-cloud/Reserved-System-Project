@@ -1,3 +1,4 @@
+
 /* ==========================================================
    DSSC Reserve - Classrooms page
    Design base: 1280 x 720
@@ -153,7 +154,6 @@
     -fx-effect: dropshadow(gaussian, rgba(16, 42, 71, 0.10), 14, 0, 0, 3);
 }
 
-
 .item-title-row {
     -fx-padding: 10 0 0 0;
 }
@@ -183,73 +183,27 @@
     -fx-padding: 24 0 0 0;
 }
 
-/* ---------- Classroom illustration ---------- */
+/* ---------- Classroom Image ---------- */
+
 .room-image {
+    -fx-background-color: #E8ECF3;
     -fx-background-radius: 8;
     -fx-min-height: 124;
     -fx-pref-height: 124;
     -fx-max-height: 124;
+    -fx-min-width: 274;
+    -fx-pref-width: 274;
+    -fx-max-width: 274;
+    -fx-alignment: CENTER;
 }
 
-.room-image-a { -fx-background-color: #D8DFEA; }
-.room-image-b { -fx-background-color: #E1EBF6; }
-.room-image-c { -fx-background-color: #E8ECF3; }
-
-.room-floor {
-    -fx-background-color: #BAC9DC;
-    -fx-background-radius: 0 0 8 8;
-    -fx-min-height: 47;
-    -fx-pref-height: 47;
-    -fx-max-height: 47;
+.room-image ImageView {
+    -fx-background-radius: 8;
 }
 
-.room-board {
-    -fx-background-color: #1F3A5F;
-    -fx-background-radius: 5;
-    -fx-padding: 14 0 0 15;
-    -fx-min-width: 192;
-    -fx-pref-width: 192;
-    -fx-max-width: 192;
-    -fx-min-height: 49;
-    -fx-pref-height: 49;
-    -fx-max-height: 49;
-    -fx-translate-y: 19;
-}
-
-.room-board-line-short,
-.room-board-line-long {
-    -fx-background-color: #A9B8CC;
-    -fx-background-radius: 2;
-    -fx-min-height: 3;
-    -fx-pref-height: 3;
-    -fx-max-height: 3;
-}
-
-.room-board-line-short {
-    -fx-min-width: 74;
-    -fx-pref-width: 74;
-    -fx-max-width: 74;
-}
-
-.room-board-line-long {
-    -fx-min-width: 111;
-    -fx-pref-width: 111;
-    -fx-max-width: 111;
-}
-
-.room-desks {
-    -fx-translate-x: 26;
-    -fx-translate-y: -8;
-}
-
-
-.room-desk {
-    -fx-background-color: #64809E;
-    -fx-background-radius: 3;
-    -fx-min-width: 48;
-    -fx-pref-width: 48;
-    -fx-max-width: 48;
-    -fx-min-height: 13;
-    -fx-pref-height: 13;
-    -fx-max-height: 13;
+.no-image-label {
+    -fx-text-fill: #6B84A0;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
 }
