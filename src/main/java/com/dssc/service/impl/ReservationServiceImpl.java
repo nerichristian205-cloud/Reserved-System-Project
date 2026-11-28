@@ -11,6 +11,8 @@ import com.dssc.service.ReservationService;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 public class ReservationServiceImpl implements ReservationService {
 
@@ -123,6 +125,40 @@ public class ReservationServiceImpl implements ReservationService {
             System.err.println(
                     "Database connection error: " + e.getMessage()
             );
+            return false;
+        }
+    }
+
+    @Override
+    public boolean areResourcesAvailable(
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            List<ReservationItem> items
+    ) {
+
+        try {
+
+            // Forward the availability check to the DAO
+            return reservationDAO.areResourcesAvailable(
+                    classroomId,
+                    reservationDate,
+                    startTime,
+                    endTime,
+                    items
+            );
+
+        } catch (SQLException e) {
+
+            // Log database error for debugging
+            System.err.println(
+                    "Error checking resource availability: "
+                            + e.getMessage()
+            );
+
+            // Treat database errors as unavailable
+            // to prevent submitting unchecked reservations
             return false;
         }
     }

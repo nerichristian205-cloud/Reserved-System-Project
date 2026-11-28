@@ -4,6 +4,8 @@ package com.dssc.dao.impl;
 import com.dssc.dao.ReservationDAO;
 import com.dssc.database.DatabaseConnection;
 import com.dssc.model.Reservation;
+import com.dssc.model.ReservationItem;
+
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -15,6 +17,8 @@ import java.sql.Timestamp;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 public class ReservationDAOImpl implements ReservationDAO {
 
@@ -211,6 +215,200 @@ public class ReservationDAOImpl implements ReservationDAO {
             statement.setInt(4, reservationId);
 
             return statement.executeUpdate() > 0;
+        }
+    }
+
+    @Override
+    public boolean areResourcesAvailable(
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            List<ReservationItem> items
+    ) throws SQLException {
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+
+            // ==========================================
+            // 1. CHECK CLASSROOM AVAILABILITY
+            // ==========================================
+
+            if (classroomId != null) {
+
+                // Check if the selected classroom is Active
+                String classroomStatusSql = """
+                    SELECT status
+                    FROM Classroom
+                    WHERE classroom_id = ?
+                    """;
+
+                try (PreparedStatement statement =
+                             connection.prepareStatement(classroomStatusSql)) {
+
+                    statement.setInt(1, classroomId);
+
+                    try (ResultSet resultSet = statement.executeQuery()) {
+
+                        // Classroom does not exist
+                        if (!resultSet.next()) {
+                            return false;
+                        }
+
+                        // Classroom must be Active
+                        if (!"Active".equalsIgnoreCase(
+                                resultSet.getString("status"))) {
+                            return false;
+                        }
+                    }
+                }
+
+                // Check overlapping classroom reservations
+                String classroomConflictSql = """
+                    SELECT COUNT(*)
+                    FROM Reservation
+                    WHERE classroom_id = ?
+                      AND reservation_date = ?
+                      AND status IN ('Pending', 'Approved')
+                      AND start_time < ?
+                      AND end_time > ?
+                    """;
+
+                try (PreparedStatement statement =
+                             connection.prepareStatement(classroomConflictSql)) {
+
+                    statement.setInt(1, classroomId);
+                    statement.setDate(
+                            2,
+                            java.sql.Date.valueOf(reservationDate)
+                    );
+                    statement.setTime(
+                            3,
+                            java.sql.Time.valueOf(endTime)
+                    );
+                    statement.setTime(
+                            4,
+                            java.sql.Time.valueOf(startTime)
+                    );
+
+                    try (ResultSet resultSet = statement.executeQuery()) {
+
+                        if (resultSet.next()
+                                && resultSet.getInt(1) > 0) {
+
+                            // Classroom has an existing conflict
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            // ==========================================
+            // 2. CHECK EQUIPMENT AVAILABILITY
+            // ==========================================
+
+            for (ReservationItem item : items) {
+
+                // Get equipment status and total stock
+                String equipmentSql = """
+                    SELECT status, total_quantity
+                    FROM Equipment
+                    WHERE equipment_id = ?
+                    """;
+
+                int totalQuantity;
+                String equipmentStatus;
+
+                try (PreparedStatement statement =
+                             connection.prepareStatement(equipmentSql)) {
+
+                    statement.setInt(
+                            1,
+                            item.getEquipmentId()
+                    );
+
+                    try (ResultSet resultSet = statement.executeQuery()) {
+
+                        // Equipment does not exist
+                        if (!resultSet.next()) {
+                            return false;
+                        }
+
+                        equipmentStatus =
+                                resultSet.getString("status");
+
+                        totalQuantity =
+                                resultSet.getInt("total_quantity");
+                    }
+                }
+
+                // Equipment must be Active
+                if (!"Active".equalsIgnoreCase(equipmentStatus)) {
+                    return false;
+                }
+
+                // Count equipment already reserved
+                // during the selected date and time
+                String reservedQuantitySql = """
+                    SELECT COALESCE(SUM(ri.quantity), 0)
+                    FROM ReservationItem ri
+                    JOIN Reservation r
+                        ON ri.reservation_id = r.reservation_id
+                    WHERE ri.equipment_id = ?
+                      AND r.reservation_date = ?
+                      AND r.status IN ('Pending', 'Approved')
+                      AND r.start_time < ?
+                      AND r.end_time > ?
+                    """;
+
+                int reservedQuantity;
+
+                try (PreparedStatement statement =
+                             connection.prepareStatement(reservedQuantitySql)) {
+
+                    statement.setInt(
+                            1,
+                            item.getEquipmentId()
+                    );
+
+                    statement.setDate(
+                            2,
+                            java.sql.Date.valueOf(reservationDate)
+                    );
+
+                    statement.setTime(
+                            3,
+                            java.sql.Time.valueOf(endTime)
+                    );
+
+                    statement.setTime(
+                            4,
+                            java.sql.Time.valueOf(startTime)
+                    );
+
+                    try (ResultSet resultSet = statement.executeQuery()) {
+
+                        resultSet.next();
+
+                        reservedQuantity =
+                                resultSet.getInt(1);
+                    }
+                }
+
+                // Calculate remaining equipment stock
+                int availableQuantity =
+                        totalQuantity - reservedQuantity;
+
+                // Requested quantity must not exceed available stock
+                if (item.getQuantity() > availableQuantity) {
+                    return false;
+                }
+            }
+
+            // ==========================================
+            // 3. ALL RESOURCE CHECKS PASSED
+            // ==========================================
+
+            return true;
         }
     }
 

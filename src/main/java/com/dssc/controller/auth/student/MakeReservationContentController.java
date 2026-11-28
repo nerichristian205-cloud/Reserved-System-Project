@@ -377,7 +377,7 @@ public class MakeReservationContentController {
 
                     } else {
                         setStatus(
-                                "Naabot na ang maximum na quantity ng "
+                                "Maximum quantity reached for "
                                         + equipment.getEquipmentName(),
                                 true
                         );
@@ -386,6 +386,7 @@ public class MakeReservationContentController {
 
                     rebuildEquipmentRows();
                     updateSummary();
+                    resetAvailabilityCheck();
 
                     setStatus(
                             "Added " + equipment.getEquipmentName(),
@@ -414,6 +415,7 @@ public class MakeReservationContentController {
 
             rebuildEquipmentRows();
             updateSummary();
+            resetAvailabilityCheck();
 
             setStatus(
                     "Added " + equipment.getEquipmentName(),
@@ -543,6 +545,7 @@ public class MakeReservationContentController {
 
         rebuildEquipmentRows();
         updateSummary();
+        resetAvailabilityCheck();
     }
 
     @FXML
@@ -568,6 +571,7 @@ public class MakeReservationContentController {
 
         rebuildEquipmentRows();
         updateSummary();
+        resetAvailabilityCheck();
 
         setStatus(
                 "Removed " + item.getEquipmentName(),
@@ -695,6 +699,7 @@ public class MakeReservationContentController {
                     (obs, oldValue, newValue) -> {
                         reservationDate = newValue;
                         updateSummary();
+                        resetAvailabilityCheck();
                     }
             );
         }
@@ -706,6 +711,7 @@ public class MakeReservationContentController {
                     (obs, oldValue, newValue) -> {
                         startTime = newValue;
                         updateSummary();
+                        resetAvailabilityCheck();
                     }
             );
         }
@@ -717,6 +723,7 @@ public class MakeReservationContentController {
                     (obs, oldValue, newValue) -> {
                         endTime = newValue;
                         updateSummary();
+                        resetAvailabilityCheck();
                     }
             );
         }
@@ -800,25 +807,66 @@ public class MakeReservationContentController {
     @FXML
     private void handleCheckAvailability() {
 
+        // Step 1: Validate the reservation form first
         String problem = validateForm();
 
         if (problem != null) {
+
             setAvailability(
                     false,
                     "✗ " + problem,
                     "Please review your reservation details."
             );
+
+            if (submitReservationButton != null) {
+                submitReservationButton.setDisable(true);
+            }
+
             return;
         }
 
-        setAvailability(
-                true,
-                "✓ All resources are available",
-                "for the selected schedule."
-        );
+        // Step 2: Get the selected classroom ID
+        // Null means equipment-only reservation
+        Integer classroomId = selectedClassroom != null
+                ? selectedClassroom.getClassroomId()
+                : null;
 
-        if (submitReservationButton != null) {
-            submitReservationButton.setDisable(false);
+        // Step 3: Check actual availability from the database
+        boolean available =
+                reservationService.areResourcesAvailable(
+                        classroomId,
+                        reservationDate,
+                        startTime,
+                        endTime,
+                        new ArrayList<>(cartItems)
+                );
+
+        // Step 4: Display the actual database result
+        if (available) {
+
+            setAvailability(
+                    true,
+                    "✓ All resources are available",
+                    "for the selected schedule."
+            );
+
+            if (submitReservationButton != null) {
+                submitReservationButton.setDisable(false);
+            }
+
+        } else {
+
+            setAvailability(
+                    false,
+                    "✗ Resources unavailable",
+                    "The classroom or equipment is unavailable "
+                            + "for the selected schedule. "
+                            + "Please choose another schedule or resource."
+            );
+
+            if (submitReservationButton != null) {
+                submitReservationButton.setDisable(true);
+            }
         }
     }
 
@@ -829,6 +877,17 @@ public class MakeReservationContentController {
 
         if (problem != null) {
             setStatus(problem, true);
+            return;
+        }
+
+        // Require a successful availability check before submission
+        if (submitReservationButton != null
+                && submitReservationButton.isDisable()) {
+
+            setStatus(
+                    "Please check availability before submitting.",
+                    true
+            );
             return;
         }
 
@@ -954,6 +1013,23 @@ public class MakeReservationContentController {
     }
 
     /* ================= HELPERS ================= */
+
+    // Reset availability kapag may binago sa reservation details
+    private void resetAvailabilityCheck() {
+
+        // Disable Submit until availability is checked again
+        if (submitReservationButton != null) {
+            submitReservationButton.setDisable(true);
+        }
+
+        // Reset availability display
+        setAvailability(
+                false,
+                "Check availability again",
+                "Reservation details have changed. "
+                        + "Please check availability again."
+        );
+    }
 
     private void setStatus(
             String message,
