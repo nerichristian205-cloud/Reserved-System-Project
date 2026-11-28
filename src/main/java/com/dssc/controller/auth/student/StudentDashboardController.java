@@ -44,6 +44,24 @@ public class StudentDashboardController {
 
     private Button activeButton;
 
+    // Temporary storage ng reservation form habang nagpapalit ng classroom
+    private MakeReservationContentController.ReservationFormState reservationDraft;
+
+    // Temporarily saves the reservation form draft
+    public void saveReservationDraft(
+            MakeReservationContentController.ReservationFormState draft) {
+        this.reservationDraft = draft;
+    }
+
+    // Returns the saved reservation draft
+    public MakeReservationContentController.ReservationFormState getReservationDraft() {
+        return reservationDraft;
+    }
+
+    // Clears the saved draft after it has been restored
+    public void clearReservationDraft() {
+        reservationDraft = null;
+    }
 
     // =========================================
     // INITIALIZE
@@ -256,11 +274,42 @@ public class StudentDashboardController {
     @FXML
     private void handleMakeReservationNav() {
 
-        loadContent(
-                "/com.dssc/view/auth/student/student-content/MakeReservationContent.fxml",
-                "Make Reservation",
-                makeReservationButton
-        );
+        String fxmlPath =
+                "/com.dssc/view/auth/student/student-content/MakeReservationContent.fxml";
+
+        try {
+
+            URL resource = getClass().getResource(fxmlPath);
+
+            if (resource == null) {
+                System.err.println("MakeReservationContent.fxml not found!");
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
+
+            Parent content = loader.load();
+
+            MakeReservationContentController controller =
+                    loader.getController();
+
+            // Connect Dashboard Controller
+            controller.setDashboardController(this);
+
+            // Display Make Reservation page
+            contentArea.getChildren().setAll(content);
+
+            // Update page title
+            pageTitleLabel.setText("Make Reservation");
+
+            // Set active sidebar button
+            setActiveButton(makeReservationButton);
+
+        } catch (IOException e) {
+
+            System.err.println("Failed to load Make Reservation page.");
+            e.printStackTrace();
+        }
     }
 
     public void showMakeReservation(Classroom classroom) {
@@ -284,8 +333,20 @@ public class StudentDashboardController {
             MakeReservationContentController controller =
                     loader.getController();
 
+
+            // Pass Dashboard Controller
+            controller.setDashboardController(this);
+
             // Pass selected classroom
             controller.setSelectedClassroom(classroom);
+
+            // Restore the previous reservation form if a draft exists
+            if (reservationDraft != null) {
+                controller.restoreReservationState(reservationDraft);
+
+                // Clear the draft after restoring it
+                clearReservationDraft();
+            }
 
             // Display Make Reservation page
             contentArea.getChildren().setAll(content);
@@ -340,6 +401,16 @@ public class StudentDashboardController {
             FXMLLoader loader = new FXMLLoader(resource);
 
             Parent content = loader.load();
+
+            Object pageController = loader.getController();
+
+            if (pageController instanceof MakeReservationContentController) {
+
+                MakeReservationContentController reservationController =
+                        (MakeReservationContentController) pageController;
+
+                reservationController.setDashboardController(this);
+            }
 
             contentArea.getChildren().setAll(content);
 

@@ -61,6 +61,59 @@ public class MakeReservationContentController {
     private LocalTime startTime;
     private LocalTime endTime;
 
+
+
+    // Temporary snapshot ng reservation form habang nagpapalit ng classroom
+    public static class ReservationFormState {
+
+        // Stored date at time ng reservation
+        private final LocalDate date;
+        private final LocalTime start;
+        private final LocalTime end;
+
+        // Stored copy ng selected equipment at quantities
+        private final List<ReservationItem> items;
+
+        // Kinukuha at kinokopya ang current reservation details
+        public ReservationFormState(LocalDate date, LocalTime start, LocalTime end, List<ReservationItem> items) {
+            this.date = date;
+            this.start = start;
+            this.end = end;
+            this.items = new ArrayList<>();
+
+            // Copy bawat equipment item para hindi mawala ang quantity
+            for (ReservationItem item : items) {
+                ReservationItem copy = new ReservationItem(item.getEquipmentId(), item.getQuantity());
+                copy.setEquipmentName(item.getEquipmentName());
+                copy.setEquipmentCode(item.getEquipmentCode());
+                this.items.add(copy);
+            }
+        }
+
+        // Getter para makuha ang saved reservation date
+        public LocalDate getDate() {
+            return date;
+        }
+
+        // Getter para makuha ang saved start time
+        public LocalTime getStart() {
+            return start;
+        }
+
+        // Getter para makuha ang saved end time
+        public LocalTime getEnd() {
+            return end;
+        }
+
+        // Getter para makuha ang saved equipment list
+        public List<ReservationItem> getItems() {
+            return items;
+        }
+    }
+
+
+    private StudentDashboardController dashboardController;
+
     // ---------- Time Format (12-hour AM/PM) ----------
     private static final DateTimeFormatter TIME_FORMATTER =
             DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
@@ -142,34 +195,27 @@ public class MakeReservationContentController {
         }
     }
 
+
     @FXML
     private void handleChangeClassroom() {
-        try {
-            List<Classroom> classrooms =
-                    classroomService.getAllClassrooms();
+        if (dashboardController != null) {
 
-            if (classrooms.isEmpty()) {
-                setStatus("Walang available na classroom.", true);
-                return;
-            }
+            // Save muna ang current reservation details bago umalis sa page
+            dashboardController.saveReservationDraft(captureReservationState());
 
-            ChoiceDialog<Classroom> dialog =
-                    new ChoiceDialog<>(selectedClassroom, classrooms);
-
-            dialog.setTitle("Select Classroom");
-            dialog.setHeaderText(
-                    "Pumili ng classroom para sa reservation"
-            );
-            dialog.setContentText("Classroom:");
-
-            Optional<Classroom> result = dialog.showAndWait();
-
-            result.ifPresent(this::applySelectedClassroom);
-
-        } catch (Exception e) {
-            setStatus("Error: " + e.getMessage(), true);
+            // Return sa classroom list para makapili ulit
+            dashboardController.showClassroomList();
         }
     }
+
+
+
+    public void setDashboardController(
+            StudentDashboardController dashboardController) {
+
+        this.dashboardController = dashboardController;
+    }
+
 
     private void applySelectedClassroom(Classroom classroom) {
         this.selectedClassroom = classroom;
@@ -196,6 +242,63 @@ public class MakeReservationContentController {
             applySelectedClassroom(classroom);
         }
     }
+
+
+    // Kinukuha ang current form data para pansamantalang ma-save
+    public ReservationFormState captureReservationState() {
+        return new ReservationFormState(
+                reservationDate,
+                startTime,
+                endTime,
+                new ArrayList<>(cartItems)
+        );
+    }
+
+    // Ibinabalik ang saved form data kapag bumalik sa reservation page
+    public void restoreReservationState(ReservationFormState state) {
+        if (state == null) {
+            return;
+        }
+
+        // Restore equipment selections at quantities
+        cartItems.clear();
+        cartItems.addAll(state.getItems());
+
+        // Restore reservation date
+        reservationDate = state.getDate();
+        if (reservationDatePicker != null) {
+            reservationDatePicker.setValue(state.getDate());
+        }
+
+        // Restore start at end time
+        startTime = state.getStart();
+        endTime = state.getEnd();
+
+        if (startTimeComboBox != null) {
+            startTimeComboBox.setValue(state.getStart());
+        }
+
+        if (endTimeComboBox != null) {
+            endTimeComboBox.setValue(state.getEnd());
+        }
+
+        // Rebuild equipment rows at summary gamit ang restored data
+        rebuildEquipmentRows();
+        updateSummary();
+
+        // Availability ay kailangang i-check ulit sa bagong classroom
+        if (submitReservationButton != null) {
+            submitReservationButton.setDisable(true);
+        }
+
+        // I-reset ang dating availability result
+        setAvailability(
+                false,
+                "Check availability again",
+                "Please check availability for the selected classroom."
+        );
+    }
+
 
     /* ================= STEP 2: EQUIPMENT ================= */
 
