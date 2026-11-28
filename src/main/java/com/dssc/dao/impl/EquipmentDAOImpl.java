@@ -11,6 +11,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 public class EquipmentDAOImpl implements EquipmentDAO {
 
@@ -113,6 +115,84 @@ public class EquipmentDAOImpl implements EquipmentDAO {
         }
 
         return null;
+    }
+
+    // Sa Available Quantity sa Equipment Details
+    @Override
+    public int getAvailableQuantity(
+            int equipmentId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime
+    ) throws SQLException {
+
+        String equipmentSql = """
+            SELECT total_quantity, status
+            FROM Equipment
+            WHERE equipment_id = ?
+            """;
+
+        String reservedSql = """
+            SELECT COALESCE(SUM(ri.quantity), 0)
+            FROM ReservationItem ri
+            JOIN Reservation r
+                ON ri.reservation_id = r.reservation_id
+            WHERE ri.equipment_id = ?
+              AND r.reservation_date = ?
+              AND r.status IN ('Pending', 'Approved')
+              AND r.start_time < ?
+              AND r.end_time > ?
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+
+            int totalQuantity;
+            String status;
+
+            // Get total quantity and equipment status
+            try (PreparedStatement statement =
+                         connection.prepareStatement(equipmentSql)) {
+
+                statement.setInt(1, equipmentId);
+
+                try (ResultSet resultSet = statement.executeQuery()) {
+
+                    if (!resultSet.next()) {
+                        return 0;
+                    }
+
+                    totalQuantity = resultSet.getInt("total_quantity");
+                    status = resultSet.getString("status");
+                }
+            }
+
+            // Inactive equipment cannot be reserved
+            if (!"Active".equalsIgnoreCase(status)) {
+                return 0;
+            }
+
+            int reservedQuantity = 0;
+
+            // Calculate reserved quantity for the selected date and time
+            try (PreparedStatement statement =
+                         connection.prepareStatement(reservedSql)) {
+
+                statement.setInt(1, equipmentId);
+                statement.setDate(2, java.sql.Date.valueOf(reservationDate));
+                statement.setTime(3, java.sql.Time.valueOf(endTime));
+                statement.setTime(4, java.sql.Time.valueOf(startTime));
+
+                try (ResultSet resultSet = statement.executeQuery()) {
+
+                    if (resultSet.next()) {
+                        reservedQuantity = resultSet.getInt(1);
+                    }
+                }
+            }
+
+            // Available = Total - Reserved
+            return Math.max(0, totalQuantity - reservedQuantity);
+        }
     }
 
     @Override

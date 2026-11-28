@@ -5,10 +5,17 @@ import com.dssc.controller.auth.student.StudentDashboardController;
 import com.dssc.model.Equipment;
 import com.dssc.service.ImageService;
 import com.dssc.service.impl.ImageServiceImpl;
+import com.dssc.dao.EquipmentDAO;
+import com.dssc.dao.impl.EquipmentDAOImpl;
+
+
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.sql.SQLException;
 
 public class EquipmentDetailsController {
 
@@ -43,7 +50,10 @@ public class EquipmentDetailsController {
     private Button backButton;
 
     private StudentDashboardController dashboardController;
+
     private Equipment currentEquipment;
+
+    private final EquipmentDAO equipmentDAO = new EquipmentDAOImpl();
 
     private final ImageService imageService = new ImageServiceImpl();
 
@@ -83,8 +93,25 @@ public class EquipmentDetailsController {
                 String.valueOf(equipment.getTotalQuantity())
         );
 
-        // Available quantity is not yet included in the Equipment model.
-        equipmentAvailableQuantityLabel.setText("Not specified");
+        // Calculate available quantity for today's schedule
+        try {
+            int availableQuantity = equipmentDAO.getAvailableQuantity(
+                    equipment.getEquipmentId(),
+                    LocalDate.now(),
+                    LocalTime.MIN,
+                    LocalTime.MAX
+            );
+
+            equipmentAvailableQuantityLabel.setText(
+                    String.valueOf(availableQuantity)
+            );
+
+        } catch (SQLException e) {
+
+            equipmentAvailableQuantityLabel.setText("Unavailable");
+
+            e.printStackTrace();
+        }
 
         setEquipmentImage(equipment.getImagePath());
 

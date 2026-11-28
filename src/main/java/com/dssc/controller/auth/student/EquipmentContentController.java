@@ -48,10 +48,14 @@ public class EquipmentContentController {
     private FlowPane equipmentCardsPane;
 
 
+    // Set Dashboard Controller and refresh cards
     public void setDashboardController(
             StudentDashboardController dashboardController) {
 
         this.dashboardController = dashboardController;
+
+        // Re-render cards after the Dashboard Controller is connected
+        applyFilters();
     }
 
     // =========================================================
