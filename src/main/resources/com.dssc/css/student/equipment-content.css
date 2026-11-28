@@ -1,4 +1,4 @@
-    /* DSSC Reserve - Navy theme (matches 04-student-dashboard-v2) */
+/* DSSC Reserve - Navy theme (matches 04-student-dashboard-v2) */
 
 .root {
     -navy: #102A43;
@@ -437,12 +437,12 @@
 .equip-name {
     -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: -navy;
+    -fx-text-fill: #102A43;
 }
 
 .equip-id {
     -fx-font-size: 11px;
-    -fx-text-fill: -muted;
+    -fx-text-fill: #627D98;
 }
 
 /* ==========================================================
@@ -451,7 +451,7 @@
 
 .equip-desc {
     -fx-font-size: 11px;
-    -fx-text-fill: -muted;
+    -fx-text-fill: #627D98;
     -fx-padding: 2 0 0 0;
     -fx-min-height: 30;
 }
@@ -468,7 +468,7 @@
 
 .equip-avail {
     -fx-font-size: 12px;
-    -fx-text-fill: -navy;
+    -fx-text-fill: #102A43;
 }
 
 /* ==========================================================

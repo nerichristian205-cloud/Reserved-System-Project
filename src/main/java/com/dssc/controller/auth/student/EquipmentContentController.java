@@ -80,6 +80,7 @@ public class EquipmentContentController {
                 "Available",
                 "Unavailable"
         );
+
         equipmentAvailabilityComboBox.setValue("All Status");
 
         // Sorting
@@ -89,6 +90,7 @@ public class EquipmentContentController {
                 "Quantity (Low-High)",
                 "Quantity (High-Low)"
         );
+
         equipmentSortComboBox.setValue("Name (A-Z)");
     }
 
@@ -243,7 +245,7 @@ public class EquipmentContentController {
                     }
 
                     if (selectedAvailability.equals("Available")) {
-                        return status.equalsIgnoreCase("Available");
+                        return status.equalsIgnoreCase("Active");
                     }
 
                     if (selectedAvailability.equals("Unavailable")) {
@@ -321,6 +323,50 @@ public class EquipmentContentController {
         // -----------------------------------------------------
 
         renderCards(filteredEquipment);
+    }
+
+
+    // =========================================================
+    // AVAILABILITY FILTER - FIXED
+    // =========================================================
+
+    private boolean matchesAvailabilityFilter(
+            String equipmentStatus,
+            String selectedAvailability
+    ) {
+
+        // No filter selected
+        if (selectedAvailability == null
+                || selectedAvailability.equalsIgnoreCase("All Status")) {
+            return true;
+        }
+
+        // Ignore null or empty database status
+        if (equipmentStatus == null || equipmentStatus.isBlank()) {
+            return false;
+        }
+
+        // Normalize database status
+        String status = equipmentStatus
+                .trim()
+                .replace("_", " ")
+                .replace("-", " ")
+                .replaceAll("\\s+", " ")
+                .toLowerCase(Locale.ROOT);
+
+        // Available filter
+        if (selectedAvailability.equalsIgnoreCase("Available")) {
+            return status.equals("available");
+        }
+
+        // Unavailable filter
+        if (selectedAvailability.equalsIgnoreCase("Unavailable")) {
+            return status.equals("unavailable")
+                    || status.equals("not available")
+                    || status.equals("out of stock");
+        }
+
+        return true;
     }
 
 

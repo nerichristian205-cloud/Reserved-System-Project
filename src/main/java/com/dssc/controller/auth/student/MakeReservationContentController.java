@@ -121,6 +121,7 @@ public class MakeReservationContentController {
         loadTimeSlots();
         setupDateTimeListeners();
         updateSummary();
+        reservationDatePicker.setEditable(false);
     }
 
     /* ================= STEP 1: CLASSROOM ================= */
@@ -639,10 +640,16 @@ public class MakeReservationContentController {
             }
         }
 
+        // SUMMARY DATE - Month Day, Year format
         if (summaryDateLabel != null) {
             summaryDateLabel.setText(
                     reservationDate != null
-                            ? reservationDate.toString()
+                            ? reservationDate.format(
+                            DateTimeFormatter.ofPattern(
+                                    "MMM d, yyyy",
+                                    Locale.ENGLISH
+                            )
+                    )
                             : "Not selected"
             );
         }
