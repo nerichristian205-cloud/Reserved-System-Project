@@ -347,7 +347,7 @@ public class MakeReservationContentController {
     @FXML
     private void handleAddEquipment() {
         if (equipmentCache.isEmpty()) {
-            setStatus("Walang equipment sa database.", true);
+            setStatus("No equipment available in the database.", true);
             return;
         }
 
@@ -358,7 +358,7 @@ public class MakeReservationContentController {
                 new ChoiceDialog<>(choices.get(0), choices);
 
         dialog.setTitle("Add Equipment");
-        dialog.setHeaderText("Pumili ng equipment");
+        dialog.setHeaderText("Select equipment");
         dialog.setContentText("Equipment:");
 
         Optional<Equipment> result = dialog.showAndWait();
