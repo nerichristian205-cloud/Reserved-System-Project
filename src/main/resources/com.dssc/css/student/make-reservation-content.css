@@ -244,8 +244,6 @@
 }
 
 .mini-room-desks {
-    -fx-max-width: use_pref_size;
-    -fx-max-height: use_pref_size;
     -fx-translate-x: 9;
     -fx-translate-y: -3;
 }
@@ -447,4 +445,184 @@
 .btn-submit {
     -fx-font-size: 14px;
     -fx-background-radius: 8;
+}
+
+
+/* =========================================
+   MODERN DATE PICKER & TIME COMBOBOX
+   ========================================= */
+
+/* DatePicker field */
+.date-picker.input-combo {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #CBD6E4;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 12;
+    -fx-font-size: 13px;
+}
+
+/* DatePicker text */
+.date-picker.input-combo > .text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: #0F2A47;
+    -fx-prompt-text-fill: #8DA2B9;
+    -fx-font-size: 13px;
+    -fx-padding: 0 0 0 12;
+}
+
+/* DatePicker focus */
+.date-picker.input-combo:focused {
+    -fx-border-color: #1677FF;
+}
+
+/* Calendar icon button */
+.date-picker.input-combo > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0 12 12 0;
+    -fx-padding: 0 12 0 8;
+}
+
+/* Calendar icon */
+.date-picker.input-combo > .arrow-button > .arrow {
+    -fx-background-color: #7F95AD;
+}
+
+/* =========================================
+   CALENDAR POPUP
+   ========================================= */
+
+.date-picker-popup {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #CBD6E4;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 8;
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(15, 42, 71, 0.12),
+            16,
+            0,
+            0,
+            4
+    );
+}
+
+/* Month and year header */
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: white;
+    -fx-background-radius: 10 10 0 0;
+    -fx-padding: 10 8 10 8;
+}
+
+/* Month/year text */
+.date-picker-popup > .month-year-pane > .label {
+    -fx-text-fill: #0F2A47;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+/* Previous and next month buttons */
+.date-picker-popup > .month-year-pane > .spinner > .button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+/* Header button hover */
+.date-picker-popup > .month-year-pane > .spinner > .button:hover {
+    -fx-background-color: #EEF5FF;
+}
+
+/* Header arrows */
+.date-picker-popup > .month-year-pane > .spinner > .button > .left-arrow,
+.date-picker-popup > .month-year-pane > .spinner > .button > .right-arrow {
+    -fx-background-color: #627D98;
+}
+
+/* Weekday labels */
+.date-picker-popup .day-name-cell {
+    -fx-text-fill: #8DA2B9;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+/* Calendar day cells */
+.date-picker-popup .day-cell {
+    -fx-background-color: white;
+    -fx-text-fill: #0F2A47;
+    -fx-font-size: 12px;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-padding: 6;
+}
+
+/* Day hover */
+.date-picker-popup .day-cell:hover {
+    -fx-background-color: #EEF5FF;
+    -fx-text-fill: #1677FF;
+}
+
+/* Selected date */
+.date-picker-popup .day-cell:selected {
+    -fx-background-color: #1677FF;
+    -fx-text-fill: white;
+}
+
+/* Today's date */
+.date-picker-popup .day-cell:today {
+    -fx-border-color: #1677FF;
+    -fx-border-radius: 8;
+}
+
+/* Dates outside current month */
+.date-picker-popup .day-cell:disabled {
+    -fx-text-fill: #C3CFDC;
+    -fx-background-color: white;
+}
+
+/* =========================================
+   START & END TIME COMBOBOX
+   ========================================= */
+
+/* ComboBox selected text */
+.input-combo > .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #0F2A47;
+    -fx-font-size: 13px;
+    -fx-padding: 0 0 0 12;
+}
+
+/* Empty ComboBox / prompt text */
+.input-combo > .list-cell:empty {
+    -fx-text-fill: #8DA2B9;
+}
+
+/* Dropdown popup */
+.input-combo .list-view {
+    -fx-background-color: white;
+    -fx-border-color: #CBD6E4;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+/* Dropdown choices */
+.input-combo .list-view .list-cell {
+    -fx-background-color: white;
+    -fx-text-fill: #0F2A47;
+    -fx-padding: 9 12;
+    -fx-font-size: 13px;
+}
+
+/* Dropdown hover */
+.input-combo .list-view .list-cell:hover {
+    -fx-background-color: #EEF5FF;
+    -fx-text-fill: #1677FF;
+}
+
+/* Dropdown selected item */
+.input-combo .list-view .list-cell:selected {
+    -fx-background-color: #1677FF;
+    -fx-text-fill: white;
 }

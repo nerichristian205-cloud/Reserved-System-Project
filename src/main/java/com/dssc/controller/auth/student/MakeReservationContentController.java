@@ -295,33 +295,57 @@ public class MakeReservationContentController {
 
     /* ================= STEP 3: DATE & TIME ================= */
 
+
     private void loadTimeSlots() {
         List<LocalTime> slots = List.of(
-                LocalTime.of(8, 0), LocalTime.of(10, 0),
-                LocalTime.of(13, 0), LocalTime.of(15, 0)
+                LocalTime.of(8, 0),
+                LocalTime.of(10, 0),
+                LocalTime.of(13, 0),
+                LocalTime.of(15, 0)
         );
 
-        javafx.util.StringConverter<LocalTime> conv = new javafx.util.StringConverter<>() {
-            @Override
-            public String toString(LocalTime t) {
-                return t != null ? t.toString() : "";
-            }
+        javafx.util.StringConverter<LocalTime> conv =
+                new javafx.util.StringConverter<>() {
 
-            @Override
-            public LocalTime fromString(String s) {
-                return null;
-            }
-        };
+                    @Override
+                    public String toString(LocalTime time) {
+                        if (time == null) {
+                            return "";
+                        }
+
+                        return time.format(
+                                java.time.format.DateTimeFormatter.ofPattern("h:mm a")
+                        );
+                    }
+
+                    @Override
+                    public LocalTime fromString(String text) {
+                        if (text == null || text.isBlank()) {
+                            return null;
+                        }
+
+                        return LocalTime.parse(
+                                text,
+                                java.time.format.DateTimeFormatter.ofPattern("h:mm a")
+                        );
+                    }
+                };
 
         if (startTimeComboBox != null) {
-            startTimeComboBox.setItems(FXCollections.observableArrayList(slots));
+            startTimeComboBox.setItems(
+                    FXCollections.observableArrayList(slots)
+            );
             startTimeComboBox.setConverter(conv);
         }
+
         if (endTimeComboBox != null) {
-            endTimeComboBox.setItems(FXCollections.observableArrayList(slots));
+            endTimeComboBox.setItems(
+                    FXCollections.observableArrayList(slots)
+            );
             endTimeComboBox.setConverter(conv);
         }
     }
+
 
     private void setupDateTimeListeners() {
         if (reservationDatePicker != null) {
