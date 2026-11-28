@@ -48,7 +48,17 @@ public class EquipmentCardController {
 
     private Equipment equipment;
 
+    // Set the Student Dashboard Controller for navigation
+    private StudentDashboardController dashboardController;
+
     private final ImageService imageService = new ImageServiceImpl();
+
+
+    public void setDashboardController(
+            StudentDashboardController dashboardController) {
+
+        this.dashboardController = dashboardController;
+    }
 
     // ==========================================================
     // SET EQUIPMENT DATA
@@ -185,17 +195,15 @@ public class EquipmentCardController {
     // VIEW DETAILS BUTTON
     // ==========================================================
 
+    // Open Equipment Details page for the selected equipment
     @FXML
     private void handleViewDetails(ActionEvent event) {
 
-        if (equipment == null) {
+        if (equipment == null || dashboardController == null) {
             return;
         }
 
-        System.out.println(
-                "Viewing details for: "
-                        + equipment.getEquipmentCode()
-        );
+        dashboardController.showEquipmentDetails(equipment);
     }
 
     // ==========================================================

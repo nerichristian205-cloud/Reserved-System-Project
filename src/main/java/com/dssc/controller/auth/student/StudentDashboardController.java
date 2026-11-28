@@ -4,6 +4,7 @@ package com.dssc.controller.auth.student;
 import com.dssc.model.User;
 import com.dssc.model.Classroom;
 import com.dssc.util.SessionManager;
+import com.dssc.model.Equipment;
 
 import java.io.IOException;
 import java.net.URL;
@@ -18,6 +19,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+
 
 public class StudentDashboardController {
 
@@ -256,6 +258,58 @@ public class StudentDashboardController {
     // EQUIPMENT NAVIGATION
     // =========================================
 
+    // =========================================
+    // OPEN EQUIPMENT DETAILS
+   // =========================================
+
+    public void showEquipmentDetails(Equipment equipment) {
+
+        if (equipment == null) {
+            return;
+        }
+
+        String fxmlPath =
+                "/com.dssc/view/auth/student/student-content/EquipmentDetails.fxml";
+
+        try {
+
+            URL resource = getClass().getResource(fxmlPath);
+
+            if (resource == null) {
+
+                System.err.println("FXML file not found: " + fxmlPath);
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
+
+            Parent content = loader.load();
+
+            EquipmentDetailsController controller =
+                    loader.getController();
+
+            // Pass Dashboard Controller
+            controller.setDashboardController(this);
+
+            // Pass Selected Equipment Data
+            controller.setEquipment(equipment);
+
+            // Display Equipment Details Page
+            contentArea.getChildren().setAll(content);
+
+            // Update Page Title
+            pageTitleLabel.setText("Equipment Details");
+
+            // Keep Equipment Navigation Active
+            setActiveButton(equipmentButton);
+
+        } catch (IOException e) {
+
+            System.err.println("Failed to load Equipment Details page.");
+            e.printStackTrace();
+        }
+    }
+
     @FXML
     private void handleEquipmentNav() {
 
@@ -266,6 +320,9 @@ public class StudentDashboardController {
         );
     }
 
+    public void showEquipmentList() {
+        handleEquipmentNav();
+    }
 
     // =========================================
     // MAKE RESERVATION NAVIGATION
@@ -410,6 +467,15 @@ public class StudentDashboardController {
                         (MakeReservationContentController) pageController;
 
                 reservationController.setDashboardController(this);
+            }
+
+            // Connect Equipment Content Controller
+            if (pageController instanceof EquipmentContentController) {
+
+                EquipmentContentController equipmentController =
+                        (EquipmentContentController) pageController;
+
+                equipmentController.setDashboardController(this);
             }
 
             contentArea.getChildren().setAll(content);

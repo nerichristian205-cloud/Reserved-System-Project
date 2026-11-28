@@ -29,6 +29,9 @@ public class EquipmentContentController {
     // Original equipment data from database
     private List<Equipment> equipmentList = new ArrayList<>();
 
+    // For View Details
+    private StudentDashboardController dashboardController;
+
     @FXML
     private TextField equipmentSearchField;
 
@@ -44,6 +47,12 @@ public class EquipmentContentController {
     @FXML
     private FlowPane equipmentCardsPane;
 
+
+    public void setDashboardController(
+            StudentDashboardController dashboardController) {
+
+        this.dashboardController = dashboardController;
+    }
 
     // =========================================================
     // INITIALIZATION
@@ -394,6 +403,9 @@ public class EquipmentContentController {
                 // Get card controller
                 EquipmentCardController cardController =
                         loader.getController();
+
+                // Pass Dashboard Controller to card
+                cardController.setDashboardController(dashboardController);
 
                 // Pass equipment data to card
                 cardController.setEquipment(equipment);
