@@ -6,7 +6,7 @@
       <option name="myIgnoreVendorSpecificProperties" value="false" />
       <option name="myCustomPropertiesList">
         <value>
-          <list size="33">
+          <list size="36">
             <item index="0" class="java.lang.String" itemvalue="-fx-font-family" />
             <item index="1" class="java.lang.String" itemvalue="-fx-background-color" />
             <item index="2" class="java.lang.String" itemvalue="-fx-underline" />
@@ -40,6 +40,9 @@
             <item index="30" class="java.lang.String" itemvalue="-fx-stroke-width" />
             <item index="31" class="java.lang.String" itemvalue="-fx-stroke" />
             <item index="32" class="java.lang.String" itemvalue="-fx-fill" />
+            <item index="33" class="java.lang.String" itemvalue="-fx-shape" />
+            <item index="34" class="java.lang.String" itemvalue="-fx-scale-x" />
+            <item index="35" class="java.lang.String" itemvalue="-fx-scale-y" />
           </list>
         </value>
       </option>

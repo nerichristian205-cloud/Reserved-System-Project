@@ -26,9 +26,11 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -297,15 +299,23 @@ public class MakeReservationContentController {
 
 
     private void loadTimeSlots() {
-        List<LocalTime> slots = List.of(
-                LocalTime.of(8, 0),
-                LocalTime.of(10, 0),
-                LocalTime.of(13, 0),
-                LocalTime.of(15, 0)
-        );
 
+        // Generate hourly time slots from 12:00 AM to 11:00 PM
+        List<LocalTime> slots = new java.util.ArrayList<>();
+
+        for (int hour = 0; hour < 24; hour++) {
+            slots.add(LocalTime.of(hour, 0));
+        }
+
+        // Format the time display (example: 8:00 AM)
         javafx.util.StringConverter<LocalTime> conv =
                 new javafx.util.StringConverter<>() {
+
+                    private final java.time.format.DateTimeFormatter formatter =
+                            java.time.format.DateTimeFormatter.ofPattern(
+                                    "h:mm a",
+                                    java.util.Locale.ENGLISH
+                            );
 
                     @Override
                     public String toString(LocalTime time) {
@@ -313,9 +323,7 @@ public class MakeReservationContentController {
                             return "";
                         }
 
-                        return time.format(
-                                java.time.format.DateTimeFormatter.ofPattern("h:mm a")
-                        );
+                        return time.format(formatter);
                     }
 
                     @Override
@@ -324,45 +332,102 @@ public class MakeReservationContentController {
                             return null;
                         }
 
-                        return LocalTime.parse(
-                                text,
-                                java.time.format.DateTimeFormatter.ofPattern("h:mm a")
-                        );
+                        return LocalTime.parse(text, formatter);
                     }
                 };
 
+        // START TIME
         if (startTimeComboBox != null) {
             startTimeComboBox.setItems(
                     FXCollections.observableArrayList(slots)
             );
+
             startTimeComboBox.setConverter(conv);
         }
 
+        // END TIME
         if (endTimeComboBox != null) {
             endTimeComboBox.setItems(
                     FXCollections.observableArrayList(slots)
             );
+
             endTimeComboBox.setConverter(conv);
         }
     }
 
 
     private void setupDateTimeListeners() {
+
+        // ================= CALENDAR PICKER SETUP =================
+
         if (reservationDatePicker != null) {
-            reservationDatePicker.valueProperty().addListener((obs, o, n) -> {
-                reservationDate = n;
+
+            // Date display format: Nov 28, 2026
+            DateTimeFormatter dateFormatter =
+                    DateTimeFormatter.ofPattern("MMM dd, yyyy");
+
+            reservationDatePicker.setConverter(
+                    new StringConverter<LocalDate>() {
+
+                        @Override
+                        public String toString(LocalDate date) {
+                            return date == null
+                                    ? ""
+                                    : date.format(dateFormatter);
+                        }
+
+                        @Override
+                        public LocalDate fromString(String text) {
+                            if (text == null || text.isBlank()) {
+                                return null;
+                            }
+
+                            return LocalDate.parse(text, dateFormatter);
+                        }
+                    }
+            );
+
+            // Disable past dates
+            reservationDatePicker.setDayCellFactory(picker -> new DateCell() {
+
+                @Override
+                public void updateItem(LocalDate date, boolean empty) {
+                    super.updateItem(date, empty);
+
+                    if (empty || date == null) {
+                        setDisable(false);
+                        setStyle("");
+                        return;
+                    }
+
+                    // Past dates cannot be selected
+                    setDisable(date.isBefore(LocalDate.now()));
+                }
+            });
+
+            // Date selection listener
+            reservationDatePicker.valueProperty().addListener((obs, oldValue, newValue) -> {
+                reservationDate = newValue;
                 updateSummary();
             });
         }
+
+
+        // ================= START TIME LISTENER =================
+
         if (startTimeComboBox != null) {
-            startTimeComboBox.valueProperty().addListener((obs, o, n) -> {
-                startTime = n;
+            startTimeComboBox.valueProperty().addListener((obs, oldValue, newValue) -> {
+                startTime = newValue;
                 updateSummary();
             });
         }
+
+
+        // ================= END TIME LISTENER =================
+
         if (endTimeComboBox != null) {
-            endTimeComboBox.valueProperty().addListener((obs, o, n) -> {
-                endTime = n;
+            endTimeComboBox.valueProperty().addListener((obs, oldValue, newValue) -> {
+                endTime = newValue;
                 updateSummary();
             });
         }
