@@ -31,6 +31,8 @@ public class ClassroomDetailsController {
 
     private StudentDashboardController dashboardController;
 
+    private Classroom currentClassroom;
+
     public void setDashboardController(
             StudentDashboardController dashboardController) {
 
@@ -50,6 +52,14 @@ public class ClassroomDetailsController {
         }
     }
 
+    @FXML
+    private void handleSelectClassroom() {
+
+        if (currentClassroom != null && dashboardController != null) {
+            dashboardController.showMakeReservation(currentClassroom);
+        }
+    }
+
 
     // =========================================
     // SET CLASSROOM DATA
@@ -60,6 +70,8 @@ public class ClassroomDetailsController {
         if (classroom == null) {
             return;
         }
+
+        currentClassroom = classroom;
 
         classroomNameLabel.setText(
                 safe(classroom.getClassroomName())

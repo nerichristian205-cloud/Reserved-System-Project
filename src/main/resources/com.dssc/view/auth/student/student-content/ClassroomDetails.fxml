@@ -159,10 +159,10 @@
                             <!-- SELECT CLASSROOM (SKIPPED) -->
                             <Button fx:id="selectClassroomButton"
                                     text="Select Classroom"
-                                    disable="true"
                                     maxWidth="1.7976931348623157E308"
                                     HBox.hgrow="ALWAYS"
-                                    styleClass="select-button"/>
+                                    styleClass="select-button"
+                                    onAction="#handleSelectClassroom"/>
 
 
                             <!-- BACK TO CLASSROOM LIST -->

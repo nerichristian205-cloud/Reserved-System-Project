@@ -191,6 +191,12 @@ public class MakeReservationContentController {
         updateSummary();
     }
 
+    public void setSelectedClassroom(Classroom classroom) {
+        if (classroom != null) {
+            applySelectedClassroom(classroom);
+        }
+    }
+
     /* ================= STEP 2: EQUIPMENT ================= */
 
     private void loadEquipment() {

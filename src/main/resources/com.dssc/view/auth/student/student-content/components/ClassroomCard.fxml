@@ -103,13 +103,14 @@
                         text="View Details"
                         HBox.hgrow="ALWAYS"/>
 
-                <!-- Select Classroom (Function skipped for now) -->
+                <!-- Select Classroom -->
                 <Button fx:id="selectClassroomButton"
                         maxWidth="1.7976931348623157E308"
                         mnemonicParsing="false"
                         prefHeight="34.0"
                         styleClass="btn-primary"
                         text="Select Classroom"
+                        onAction="#handleSelectClassroom"
                         HBox.hgrow="ALWAYS"/>
 
             </children>

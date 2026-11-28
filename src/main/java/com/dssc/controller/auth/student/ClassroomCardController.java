@@ -58,6 +58,11 @@ public class ClassroomCardController {
         dashboardController.showClassroomDetails(currentClassroom);
     }
 
+    public void handleSelectClassroom() {
+        if (currentClassroom != null && dashboardController != null) {
+            dashboardController.showMakeReservation(currentClassroom);
+        }
+    }
 
     // =========================================
     // SET CLASSROOM INFORMATION
