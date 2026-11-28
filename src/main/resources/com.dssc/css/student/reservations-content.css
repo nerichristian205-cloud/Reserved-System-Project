@@ -1,0 +1,190 @@
+/* ==========================================================
+   DSSC Reserve - My Reservations page
+   Design base: 1280 x 720
+   ========================================================== */
+
+.page-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.page-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.page-root {
+    -fx-padding: 23 30 30 30;
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary,
+.btn-outline {
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+    -fx-padding: 0 6 0 6;
+    -fx-cursor: hand;
+}
+
+.btn-primary {
+    -fx-background-color: #1677FF;
+    -fx-text-fill: white;
+}
+
+.btn-primary:hover {
+    -fx-background-color: #0F63DB;
+}
+
+.btn-outline {
+    -fx-background-color: white;
+    -fx-border-color: #1677FF;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-text-fill: #1677FF;
+}
+
+.btn-outline:hover {
+    -fx-background-color: #EEF5FF;
+}
+
+/* ---------- Status pills ---------- */
+.status-pill {
+    -fx-alignment: CENTER;
+    -fx-min-width: 86;
+    -fx-pref-width: 86;
+    -fx-max-width: 86;
+    -fx-min-height: 24;
+    -fx-pref-height: 24;
+    -fx-background-radius: 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.status-pending,
+.status-lowstock {
+    -fx-background-color: #FEF0C7;
+    -fx-text-fill: #B45309;
+}
+
+.status-approved,
+.status-available {
+    -fx-background-color: #DCFCE7;
+    -fx-text-fill: #15803D;
+}
+
+.status-rejected,
+.status-unavailable {
+    -fx-background-color: #FEE2E2;
+    -fx-text-fill: #B91C1C;
+}
+
+/* ---------- Inputs ---------- */
+.input-field,
+.input-combo {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 12;
+    -fx-border-color: #CBD6E4;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 12;
+    -fx-font-size: 13px;
+    -fx-text-fill: #0F2A47;
+    -fx-prompt-text-fill: #8DA2B9;
+}
+
+.input-field {
+    -fx-padding: 0 14 0 14;
+}
+
+.input-combo {
+    -fx-padding: 0;
+}
+
+.input-field:focused,
+.input-combo:focused {
+    -fx-border-color: #1677FF;
+}
+
+.input-combo > .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #7F95AD;
+    -fx-font-size: 13px;
+    -fx-padding: 0 0 0 14;
+}
+
+.input-combo > .text-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0 0 0 14;
+    -fx-text-fill: #0F2A47;
+    -fx-prompt-text-fill: #8DA2B9;
+    -fx-font-size: 13px;
+}
+
+.input-combo > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0 12 0 0;
+}
+
+.input-combo > .arrow-button > .arrow {
+    -fx-background-color: #7F95AD;
+}
+
+/* ---------- Table card ---------- */
+.table-card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-padding: 20 22 21 22;
+    -fx-effect: dropshadow(gaussian, rgba(16, 42, 71, 0.10), 14, 0, 0, 3);
+}
+
+/* ---------- Table (header + rows) ---------- */
+.table-header {
+    -fx-background-color: #F4F7FB;
+    -fx-background-radius: 8;
+}
+
+
+.table-header-text {
+    -fx-text-fill: #5E7A99;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 0 16;
+}
+
+.table-row-box {
+    -fx-border-color: transparent transparent #DDE5EE transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.cell-text {
+    -fx-text-fill: #0F2A47;
+    -fx-font-size: 13px;
+    -fx-padding: 0 0 0 16;
+}
+
+.cell-text-bold {
+    -fx-font-weight: bold;
+}
+
+.table-pill {
+    -fx-translate-x: 8;
+}
+
+.table-action {
+    -fx-translate-x: 11;
+}
+
+.records-note {
+    -fx-text-fill: #6B84A0;
+    -fx-font-size: 13px;
+    -fx-padding: 7 0 0 0;
+}

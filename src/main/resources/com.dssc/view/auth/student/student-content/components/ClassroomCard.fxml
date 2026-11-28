@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="classroomCard"
+      styleClass="item-card"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.dssc.controller.auth.student.ClassroomCardController">
+
+    <children>
+
+        <!-- Classroom Illustration -->
+        <StackPane fx:id="classroomImage"
+                   styleClass="room-image, room-image-a">
+
+            <children>
+                <Region styleClass="room-floor"
+                        StackPane.alignment="BOTTOM_CENTER"/>
+
+                <VBox spacing="9.0"
+                      styleClass="room-board"
+                      StackPane.alignment="TOP_CENTER">
+                    <children>
+                        <Region styleClass="room-board-line-short"/>
+                        <Region styleClass="room-board-line-long"/>
+                    </children>
+                </VBox>
+
+                <VBox spacing="5.0"
+                      styleClass="room-desks"
+                      StackPane.alignment="BOTTOM_LEFT">
+                    <children>
+                        <HBox spacing="15.0">
+                            <children>
+                                <Region styleClass="room-desk"/>
+                                <Region styleClass="room-desk"/>
+                                <Region styleClass="room-desk"/>
+                                <Region styleClass="room-desk"/>
+                            </children>
+                        </HBox>
+
+                        <HBox spacing="15.0">
+                            <children>
+                                <Region styleClass="room-desk"/>
+                                <Region styleClass="room-desk"/>
+                                <Region styleClass="room-desk"/>
+                                <Region styleClass="room-desk"/>
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+            </children>
+        </StackPane>
+
+        <!-- Classroom Name and Code -->
+        <HBox alignment="CENTER_LEFT"
+              styleClass="item-title-row">
+            <children>
+                <Label fx:id="classroomNameLabel"
+                       styleClass="item-title"
+                       text="Classroom Name"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label fx:id="classroomCodeLabel"
+                       styleClass="item-code"
+                       text="CR-000"/>
+            </children>
+        </HBox>
+
+        <!-- Classroom Information -->
+        <Label fx:id="classroomInfoLabel"
+               styleClass="item-subtitle"
+               text="Category | Building | Capacity"/>
+
+        <!-- Classroom Status -->
+        <HBox styleClass="item-badge-row">
+            <children>
+                <Label fx:id="classroomStatusLabel"
+                       styleClass="status-pill, status-available"
+                       text="Active"/>
+            </children>
+        </HBox>
+
+        <!-- Action Buttons -->
+        <HBox spacing="10.0"
+              styleClass="item-actions">
+            <children>
+                <Button fx:id="viewDetailsButton"
+                        maxWidth="1.7976931348623157E308"
+                        mnemonicParsing="false"
+                        prefHeight="34.0"
+                        styleClass="btn-outline"
+                        text="View Details"
+                        HBox.hgrow="ALWAYS"/>
+
+                <Button fx:id="selectClassroomButton"
+                        maxWidth="1.7976931348623157E308"
+                        mnemonicParsing="false"
+                        prefHeight="34.0"
+                        styleClass="btn-primary"
+                        text="Select Classroom"
+                        HBox.hgrow="ALWAYS"/>
+            </children>
+        </HBox>
+
+    </children>
+</VBox>
+

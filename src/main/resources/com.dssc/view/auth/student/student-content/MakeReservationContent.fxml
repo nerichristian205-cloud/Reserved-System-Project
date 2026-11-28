@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.Rectangle?>
+
+<ScrollPane fx:id="makeReservationScrollPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll" stylesheets="@/com.dssc/css/student/make-reservation-content.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.dssc.controller.auth.student.MakeReservationContentController">
+    <content>
+        <VBox fx:id="makeReservationRoot" spacing="16.0" styleClass="page-root">
+            <children>
+                <HBox fx:id="stepper" alignment="CENTER_LEFT" styleClass="stepper">
+                    <children>
+                        <HBox alignment="CENTER_LEFT" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" spacing="10.0">
+                            <children>
+                                <StackPane fx:id="step1Circle" styleClass="step-circle, step-circle-active">
+                                    <children>
+                                        <Label styleClass="step-number" text="1" />
+                                    </children>
+                                </StackPane>
+                                <Label fx:id="step1Label" styleClass="step-label" text="Classroom" />
+                            </children>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" spacing="10.0">
+                            <children>
+                                <StackPane fx:id="step2Circle" styleClass="step-circle, step-circle-active">
+                                    <children>
+                                        <Label styleClass="step-number" text="2" />
+                                    </children>
+                                </StackPane>
+                                <Label fx:id="step2Label" styleClass="step-label" text="Equipment" />
+                            </children>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" spacing="10.0">
+                            <children>
+                                <StackPane fx:id="step3Circle" styleClass="step-circle, step-circle-active">
+                                    <children>
+                                        <Label styleClass="step-number" text="3" />
+                                    </children>
+                                </StackPane>
+                                <Label fx:id="step3Label" styleClass="step-label" text="Date &amp; Time" />
+                            </children>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" spacing="10.0">
+                            <children>
+                                <StackPane fx:id="step4Circle" styleClass="step-circle, step-circle-inactive">
+                                    <children>
+                                        <Label styleClass="step-number" text="4" />
+                                    </children>
+                                </StackPane>
+                                <Label fx:id="step4Label" styleClass="step-label" text="Review" />
+                            </children>
+                        </HBox>
+                    </children>
+                </HBox>
+                <HBox spacing="20.0">
+                    <children>
+                        <VBox spacing="16.0" HBox.hgrow="ALWAYS">
+                            <children>
+                                <VBox fx:id="classroomStepCard" styleClass="res-card, card-classroom">
+                                    <children>
+                                        <Label styleClass="res-card-title" text="1 Classroom" />
+                                        <HBox alignment="CENTER_LEFT" spacing="16.0">
+                                            <children>
+                                                <StackPane styleClass="mini-room">
+                                                    <children>
+                                                        <Region styleClass="mini-room-floor" StackPane.alignment="BOTTOM_CENTER" />
+                                                        <VBox spacing="3.0" styleClass="mini-room-board" StackPane.alignment="TOP_CENTER">
+                                                            <children>
+                                                                <Region styleClass="mini-board-line-short" />
+                                                                <Region styleClass="mini-board-line-long" />
+                                                            </children>
+                                                        </VBox>
+                                                        <VBox spacing="2.0" styleClass="mini-room-desks" StackPane.alignment="BOTTOM_LEFT">
+                                                            <children>
+                                                                <HBox spacing="5.0">
+                                                                    <children>
+                                                                        <Region styleClass="mini-desk" />
+                                                                        <Region styleClass="mini-desk" />
+                                                                        <Region styleClass="mini-desk" />
+                                                                        <Region styleClass="mini-desk" />
+                                                                    </children>
+                                                                </HBox>
+                                                                <HBox spacing="5.0">
+                                                                    <children>
+                                                                        <Region styleClass="mini-desk" />
+                                                                        <Region styleClass="mini-desk" />
+                                                                        <Region styleClass="mini-desk" />
+                                                                        <Region styleClass="mini-desk" />
+                                                                    </children>
+                                                                </HBox>
+                                                            </children>
+                                                        </VBox>
+                                                    </children>
+                                                </StackPane>
+                                                <VBox alignment="CENTER_LEFT" spacing="3.0" HBox.hgrow="ALWAYS">
+                                                    <children>
+                                                        <Label fx:id="selectedClassroomNameLabel" styleClass="selected-room-name" text="Room 204" />
+                                                        <Label fx:id="selectedClassroomDetailsLabel" styleClass="selected-room-details" text="CR-204 · Capacity: 40" />
+                                                    </children>
+                                                </VBox>
+                                                <Button fx:id="changeClassroomButton" mnemonicParsing="false" onAction="#handleChangeClassroom" prefHeight="35.0" prefWidth="81.0" styleClass="btn-outline" text="Change" />
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                                <VBox fx:id="equipmentStepCard" styleClass="res-card, card-equipment">
+                                    <children>
+                                        <Label styleClass="res-card-title" text="2 Equipment" />
+                                        <VBox fx:id="equipmentRowsContainer">
+                                            <children>
+                                                <HBox fx:id="equipmentRow1" alignment="CENTER_LEFT" spacing="16.0" styleClass="equipment-row">
+                                                    <children>
+                                                        <StackPane fx:id="equipmentThumbPane1" styleClass="equipment-thumb">
+                                                            <children>
+                                                                <Group scaleX="0.42" scaleY="0.42">
+                                                                    <children>
+                                                                        <Rectangle arcHeight="16.0" arcWidth="16.0" height="41.0" styleClass="icon-dark" width="109.0" />
+                                                                        <Rectangle arcHeight="3.0" arcWidth="3.0" height="9.0" styleClass="icon-dark" width="12.0" x="11.0" y="41.0" />
+                                                                        <Rectangle arcHeight="3.0" arcWidth="3.0" height="9.0" styleClass="icon-dark" width="12.0" x="86.0" y="41.0" />
+                                                                        <Rectangle arcHeight="2.0" arcWidth="2.0" height="3.0" styleClass="icon-light" width="39.0" x="13.0" y="11.0" />
+                                                                        <Rectangle arcHeight="2.0" arcWidth="2.0" height="3.0" styleClass="icon-light" width="39.0" x="13.0" y="21.0" />
+                                                                        <Circle centerX="76.0" centerY="23.0" radius="16.0" styleClass="icon-light" />
+                                                                        <Circle centerX="76.0" centerY="23.0" radius="11.0" styleClass="icon-blue" />
+                                                                    </children>
+                                                                </Group>
+                                                            </children>
+                                                        </StackPane>
+                                                        <VBox alignment="CENTER_LEFT" spacing="2.0" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <Label fx:id="equipmentRowNameLabel1" styleClass="equipment-row-name" text="Projector" />
+                                                                <Label fx:id="equipmentRowAvailableLabel1" styleClass="equipment-row-available" text="Available: 5" />
+                                                            </children>
+                                                        </VBox>
+                                                        <Button fx:id="decreaseQuantityButton1" mnemonicParsing="false" onAction="#handleDecreaseQuantity" styleClass="qty-button" text="−" userData="Projector" />
+                                                        <Label fx:id="quantityLabel1" styleClass="qty-value" text="1" />
+                                                        <Button fx:id="increaseQuantityButton1" mnemonicParsing="false" onAction="#handleIncreaseQuantity" styleClass="qty-button" text="+" userData="Projector" />
+                                                        <Button fx:id="removeEquipmentButton1" mnemonicParsing="false" onAction="#handleRemoveEquipment" styleClass="remove-button" text="×" userData="Projector">
+                                                            <HBox.margin>
+                                                                <Insets left="52.0" />
+                                                            </HBox.margin>
+                                                        </Button>
+                                                    </children>
+                                                </HBox>
+                                                <HBox fx:id="equipmentRow2" alignment="CENTER_LEFT" spacing="16.0" styleClass="equipment-row, equipment-row-last">
+                                                    <children>
+                                                        <StackPane fx:id="equipmentThumbPane2" styleClass="equipment-thumb">
+                                                            <children>
+                                                                <Group scaleX="0.42" scaleY="0.42">
+                                                                    <children>
+                                                                        <Rectangle arcHeight="18.0" arcWidth="18.0" height="104.0" styleClass="icon-dark" width="63.0" />
+                                                                        <Circle centerX="31.5" centerY="28.0" radius="10.0" styleClass="icon-light" />
+                                                                        <Circle centerX="31.5" centerY="68.0" radius="21.0" styleClass="icon-light" />
+                                                                        <Circle centerX="31.5" centerY="68.0" radius="11.0" styleClass="icon-dark" />
+                                                                    </children>
+                                                                </Group>
+                                                            </children>
+                                                        </StackPane>
+                                                        <VBox alignment="CENTER_LEFT" spacing="2.0" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <Label fx:id="equipmentRowNameLabel2" styleClass="equipment-row-name" text="Speaker" />
+                                                                <Label fx:id="equipmentRowAvailableLabel2" styleClass="equipment-row-available" text="Available: 6" />
+                                                            </children>
+                                                        </VBox>
+                                                        <Button fx:id="decreaseQuantityButton2" mnemonicParsing="false" onAction="#handleDecreaseQuantity" styleClass="qty-button" text="−" userData="Speaker" />
+                                                        <Label fx:id="quantityLabel2" styleClass="qty-value" text="2" />
+                                                        <Button fx:id="increaseQuantityButton2" mnemonicParsing="false" onAction="#handleIncreaseQuantity" styleClass="qty-button" text="+" userData="Speaker" />
+                                                        <Button fx:id="removeEquipmentButton2" mnemonicParsing="false" onAction="#handleRemoveEquipment" styleClass="remove-button" text="×" userData="Speaker">
+                                                            <HBox.margin>
+                                                                <Insets left="52.0" />
+                                                            </HBox.margin>
+                                                        </Button>
+                                                    </children>
+                                                </HBox>
+                                            </children>
+                                        </VBox>
+                                        <Button fx:id="addEquipmentButton" mnemonicParsing="false" onAction="#handleAddEquipment" styleClass="add-equipment-button" text="+ Add Equipment" />
+                                    </children>
+                                </VBox>
+                                <VBox fx:id="dateTimeStepCard" styleClass="res-card, card-datetime">
+                                    <children>
+                                        <Label styleClass="res-card-title" text="3 Date &amp; Time" />
+                                        <HBox spacing="15.0">
+                                            <children>
+                                                <VBox>
+                                                    <children>
+                                                        <Label styleClass="field-label" text="Reservation Date" />
+                                                        <DatePicker fx:id="reservationDatePicker" prefHeight="39.0" prefWidth="191.0" promptText="Nov 12, 2026" styleClass="input-combo" />
+                                                    </children>
+                                                </VBox>
+                                                <VBox>
+                                                    <children>
+                                                        <Label styleClass="field-label" text="Start Time" />
+                                                        <ComboBox fx:id="startTimeComboBox" prefHeight="39.0" prefWidth="191.0" promptText="8:00 AM" styleClass="input-combo" />
+                                                    </children>
+                                                </VBox>
+                                                <VBox HBox.hgrow="ALWAYS">
+                                                    <children>
+                                                        <Label styleClass="field-label" text="End Time" />
+                                                        <ComboBox fx:id="endTimeComboBox" maxWidth="1.7976931348623157E308" prefHeight="39.0" prefWidth="175.0" promptText="10:00 AM" styleClass="input-combo" />
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </HBox>
+                                        <Button fx:id="checkAvailabilityButton" mnemonicParsing="false" onAction="#handleCheckAvailability" prefHeight="41.0" prefWidth="191.0" styleClass="btn-outline" text="Check Availability">
+                                            <VBox.margin>
+                                                <Insets top="15.0" />
+                                            </VBox.margin>
+                                        </Button>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+                        <VBox fx:id="summaryCard" maxWidth="350.0" minWidth="350.0" prefWidth="350.0" styleClass="res-card, summary-card">
+                            <children>
+                                <Label styleClass="summary-title" text="Reservation Summary" />
+                                <VBox styleClass="summary-field">
+                                    <children>
+                                        <Label styleClass="summary-field-label" text="Classroom" />
+                                        <Label fx:id="summaryClassroomLabel" styleClass="summary-field-value" text="Room 204" />
+                                    </children>
+                                </VBox>
+                                <VBox styleClass="summary-field">
+                                    <children>
+                                        <Label styleClass="summary-field-label" text="Equipment" />
+                                        <VBox fx:id="summaryEquipmentContainer" spacing="1.0">
+                                            <children>
+                                                <Label fx:id="summaryEquipmentLabel1" styleClass="summary-field-value" text="Projector × 1" />
+                                                <Label fx:id="summaryEquipmentLabel2" styleClass="summary-field-value" text="Speaker × 2" />
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </VBox>
+                                <VBox styleClass="summary-field">
+                                    <children>
+                                        <Label styleClass="summary-field-label" text="Date" />
+                                        <Label fx:id="summaryDateLabel" styleClass="summary-field-value" text="Nov 12, 2026" />
+                                    </children>
+                                </VBox>
+                                <VBox styleClass="summary-field">
+                                    <children>
+                                        <Label styleClass="summary-field-label" text="Time" />
+                                        <Label fx:id="summaryTimeLabel" styleClass="summary-field-value" text="8:00 AM - 10:00 AM" />
+                                    </children>
+                                </VBox>
+                                <VBox styleClass="summary-divider-box">
+                                    <children>
+                                        <Region styleClass="summary-divider" />
+                                    </children>
+                                </VBox>
+                                <VBox fx:id="availabilityBox" alignment="CENTER_LEFT" spacing="4.0" styleClass="availability-box">
+                                    <VBox.margin>
+                                        <Insets top="12.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label fx:id="availabilityTitleLabel" styleClass="availability-title" text="✓ All resources are available" />
+                                        <Label fx:id="availabilityMessageLabel" styleClass="availability-message" text="for the selected schedule." />
+                                    </children>
+                                </VBox>
+                                <HBox alignment="CENTER_LEFT" spacing="30.0">
+                                    <VBox.margin>
+                                        <Insets top="26.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="status-note" text="Status after submit:" />
+                                        <Label fx:id="submitStatusLabel" styleClass="status-pill, status-pending" text="Pending" />
+                                    </children>
+                                </HBox>
+                                <Button fx:id="submitReservationButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleSubmitReservation" prefHeight="46.0" styleClass="btn-primary, btn-submit" text="Submit Reservation">
+                                    <VBox.margin>
+                                        <Insets top="36.0" />
+                                    </VBox.margin>
+                                </Button>
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </content>
+</ScrollPane>

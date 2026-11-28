@@ -1,0 +1,526 @@
+
+/* DSSC Reserve - Navy theme (matches 04-student-dashboard-v2) */
+.root {
+    -navy: #102A43;
+    -dark: #163B65;
+    -accent: #1677FF;
+    -bg: #F4F7FB;
+    -muted: #627D98;
+    -line: #E1E8F0;
+
+    -fx-font-family: "Segoe UI", "Inter", "System";
+    -fx-font-size: 13px;
+    -fx-text-fill: -navy;
+    -fx-background-color: -bg;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    -fx-background-color: -navy;
+}
+
+.logo-box {
+    -fx-background-color: -accent;
+    -fx-background-radius: 10;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-pref-width: 40;
+    -fx-pref-height: 40;
+    -fx-max-width: 40;
+    -fx-max-height: 40;
+}
+
+.logo-letter {
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.brand-name {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.brand-sub {
+    -fx-text-fill: #9FB3C8;
+    -fx-font-size: 12px;
+}
+
+.nav-item {
+    -fx-background-color: transparent;
+    -fx-text-fill: #BCCCDC;
+    -fx-font-size: 13px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 0 0 18;
+    -fx-graphic-text-gap: 12;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+    -fx-pref-height: 40;
+    -fx-min-height: 40;
+}
+
+.nav-item:hover {
+    -fx-background-color: rgba(255,255,255,0.06);
+}
+
+.nav-active {
+    -fx-background-color: -dark;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 0 14;
+    -fx-border-color: transparent transparent transparent -accent;
+    -fx-border-width: 0 0 0 4;
+    -fx-border-radius: 10 0 0 10;
+}
+
+.nav-icon {
+    -fx-background-color: #9FB3C8;
+    -fx-background-radius: 4;
+    -fx-min-width: 16;
+    -fx-min-height: 16;
+    -fx-pref-width: 16;
+    -fx-pref-height: 16;
+    -fx-max-width: 16;
+    -fx-max-height: 16;
+}
+
+.nav-active .nav-icon {
+    -fx-background-color: -accent;
+}
+
+.logout {
+    -fx-background-color: transparent;
+    -fx-text-fill: #9FB3C8;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 0 0 18;
+    -fx-cursor: hand;
+}
+
+/* ---------- Header ---------- */
+.header {
+    -fx-background-color: white;
+}
+
+.page-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -navy;
+}
+
+.user-chip {
+    -fx-background-color: -bg;
+    -fx-background-radius: 19;
+}
+
+.avatar {
+    -fx-background-color: -dark;
+    -fx-background-radius: 15;
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-pref-width: 30;
+    -fx-pref-height: 30;
+    -fx-max-width: 30;
+    -fx-max-height: 30;
+}
+
+.avatar-letter {
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.user-name {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Content ---------- */
+.content-scroll,
+.content-scroll > .viewport {
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+}
+
+.welcome {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.welcome-sub {
+    -fx-font-size: 13px;
+    -fx-text-fill: -muted;
+}
+
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(16,42,67,0.08), 12, 0, 0, 3);
+}
+
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.stat-icon {
+    -fx-background-radius: 12;
+    -fx-min-width: 44;
+    -fx-min-height: 44;
+    -fx-pref-width: 44;
+    -fx-pref-height: 44;
+    -fx-max-width: 44;
+    -fx-max-height: 44;
+}
+
+.icon-blue {
+    -fx-background-color: -accent;
+}
+
+.icon-navy {
+    -fx-background-color: -dark;
+}
+
+.icon-orange {
+    -fx-background-color: #F59E0B;
+}
+
+.icon-purple {
+    -fx-background-color: #8B5CF6;
+}
+
+.icon-red {
+    -fx-background-color: #EF4444;
+}
+
+.icon-green {
+    -fx-background-color: #22C55E;
+}
+
+.stat-value {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -navy;
+}
+
+.stat-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: -muted;
+}
+
+/* ---------- Buttons ---------- */
+/* ---------- Buttons ---------- */
+.btn-primary,
+.btn-outline {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-cursor: hand;
+    -fx-alignment: CENTER;
+}
+
+.btn-primary {
+    -fx-background-color: #1677FF;
+    -fx-text-fill: white;
+    -fx-border-color: #1677FF;
+    -fx-border-width: 1.5;
+}
+
+.btn-primary:hover {
+    -fx-background-color: #146BE6;
+    -fx-border-color: #146BE6;
+}
+
+.btn-outline {
+    -fx-background-color: white;
+    -fx-text-fill: #1677FF;
+    -fx-border-color: #1677FF;
+    -fx-border-width: 1.5;
+}
+
+.btn-outline:hover {
+    -fx-background-color: #1677FF;
+    -fx-text-fill: white;
+    -fx-border-color: #1677FF;
+}
+
+/* ---------- Table (GridPane) ---------- */
+.th-bg {
+    -fx-background-color: -bg;
+    -fx-background-radius: 8;
+}
+
+.th {
+    -fx-text-fill: -muted;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.th-first {
+    -fx-padding: 0 0 0 16;
+}
+
+.td {
+    -fx-font-size: 12px;
+    -fx-padding: 0 0 14 0;
+}
+
+.td-first {
+    -fx-padding: 0 0 14 16;
+}
+
+.row-divider {
+    -fx-background-color: -line;
+    -fx-min-height: 1;
+    -fx-pref-height: 1;
+    -fx-max-height: 1;
+}
+
+/* ---------- Status badges ---------- */
+.badge {
+    -fx-background-radius: 12;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+    -fx-min-width: 86;
+    -fx-pref-width: 86;
+    -fx-max-width: 86;
+    -fx-pref-height: 24;
+    -fx-min-height: 24;
+}
+
+.badge-pending {
+    -fx-background-color: #FEF3C7;
+    -fx-text-fill: #B45309;
+}
+
+.badge-approved {
+    -fx-background-color: #DCFCE7;
+    -fx-text-fill: #15803D;
+}
+
+.badge-rejected {
+    -fx-background-color: #FEE2E2;
+    -fx-text-fill: #B91C1C;
+}
+
+/* ================= EQUIPMENT LIST ================= */
+
+/* ---------- Search + filter fields ---------- */
+.field {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+    -fx-padding: 0 14;
+    -fx-font-size: 12px;
+    -fx-prompt-text-fill: #829AB1;
+    -fx-pref-height: 38;
+    -fx-min-height: 38;
+    -fx-max-height: 38;
+}
+
+.filter-combo {
+    -fx-padding: 0;
+}
+
+.filter-combo > .list-cell {
+    -fx-padding: 0 0 0 14;
+    -fx-text-fill: #829AB1;
+    -fx-font-size: 12px;
+    -fx-background-color: transparent;
+}
+
+.filter-combo > .arrow-button {
+    -fx-padding: 0;
+    -fx-pref-width: 0;
+    -fx-min-width: 0;
+    -fx-max-width: 0;
+    -fx-background-color: transparent;
+}
+
+.filter-combo > .arrow-button > .arrow {
+    -fx-padding: 0;
+    -fx-shape: null;
+    -fx-background-color: transparent;
+}
+
+/* ---------- Equipment card ---------- */
+.equip-card {
+    -fx-padding: 12 12 14 12;
+}
+
+.equip-row {
+    -fx-padding: 0 4;
+}
+
+.equip-row-name {
+    -fx-min-height: 20;
+    -fx-pref-height: 20;
+    -fx-max-height: 20;
+}
+
+.equip-row-avail {
+    -fx-min-height: 24;
+    -fx-pref-height: 24;
+    -fx-max-height: 24;
+}
+
+.equip-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #102A43;
+}
+
+.equip-id {
+    -fx-font-size: 11px;
+    -fx-text-fill: #627D98;
+}
+
+.equip-desc {
+    -fx-font-size: 11px;
+    -fx-text-fill: #627D98;
+    -fx-padding: 0 0 0 4;
+    -fx-min-height: 15;
+    -fx-pref-height: 15;
+}
+
+.equip-avail {
+    -fx-font-size: 12px;
+    -fx-text-fill: #102A43;
+}
+
+.equip-btns {
+    -fx-padding: 0 2;
+    -fx-alignment: CENTER;
+    -fx-spacing: 10;
+}
+
+/* ---------- Equipment Card Buttons ---------- */
+.btn-card {
+    -fx-padding: 0 6;
+    -fx-font-size: 12px;
+    -fx-pref-height: 36;
+    -fx-min-height: 36;
+    -fx-max-height: 36;
+}
+
+.btn-card-left {
+    -fx-pref-width: 143;
+    -fx-min-width: 143;
+    -fx-max-width: 143;
+}
+
+.btn-card-right {
+    -fx-pref-width: 139;
+    -fx-min-width: 139;
+    -fx-max-width: 139;
+}
+
+/* ---------- Availability badges ---------- */
+.badge-available {
+    -fx-background-color: #DCFCE7;
+    -fx-text-fill: #15803D;
+}
+
+.badge-lowstock {
+    -fx-background-color: #FEF3C7;
+    -fx-text-fill: #B45309;
+}
+
+.badge-unavailable {
+    -fx-background-color: #FEE2E2;
+    -fx-text-fill: #B91C1C;
+}
+
+/* ---------- Equipment card ---------- */
+.equip-card {
+    -fx-padding: 12 12 14 12;
+}
+
+.equip-row {
+    -fx-padding: 0 4;
+}
+
+.equip-row-name {
+    -fx-min-height: 20;
+    -fx-pref-height: 20;
+    -fx-max-height: 20;
+}
+
+.equip-row-avail {
+    -fx-min-height: 24;
+    -fx-pref-height: 24;
+    -fx-max-height: 24;
+}
+
+.equip-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -navy;
+}
+
+.equip-id {
+    -fx-font-size: 11px;
+    -fx-text-fill: -muted;
+}
+
+.equip-desc {
+    -fx-font-size: 11px;
+    -fx-text-fill: -muted;
+    -fx-padding: 0 0 0 4;
+    -fx-min-height: 15;
+    -fx-pref-height: 15;
+}
+
+.equip-avail {
+    -fx-font-size: 12px;
+    -fx-text-fill: -navy;
+}
+
+.equip-btns {
+    -fx-padding: 0 2;
+    -fx-alignment: CENTER;
+    -fx-spacing: 10;
+}
+
+/* ---------- Equipment Card Buttons ---------- */
+.btn-card {
+    -fx-padding: 0 6;
+    -fx-font-size: 12px;
+    -fx-pref-height: 36;
+    -fx-min-height: 36;
+    -fx-max-height: 36;
+}
+
+.btn-card-left {
+    -fx-pref-width: 143;
+    -fx-min-width: 143;
+    -fx-max-width: 143;
+}
+
+.btn-card-right {
+    -fx-pref-width: 139;
+    -fx-min-width: 139;
+    -fx-max-width: 139;
+}
+
+/* ---------- Availability badges ---------- */
+.badge-available {
+    -fx-background-color: #DCFCE7;
+    -fx-text-fill: #15803D;
+}
+
+.badge-lowstock {
+    -fx-background-color: #FEF3C7;
+    -fx-text-fill: #B45309;
+}
+
+.badge-unavailable {
+    -fx-background-color: #FEE2E2;
+    -fx-text-fill: #B91C1C;
+}

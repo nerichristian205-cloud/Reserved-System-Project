@@ -1,0 +1,467 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<ScrollPane fitToWidth="true"
+            hbarPolicy="NEVER"
+            styleClass="content-scroll"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1">
+
+    <stylesheets>
+        <URL value="@../../../../css/student/equipment-content.css" />
+    </stylesheets>
+
+    <content>
+        <VBox spacing="24.0">
+            <padding>
+                <Insets bottom="26.0"
+                        left="30.0"
+                        right="30.0"
+                        top="24.0" />
+            </padding>
+
+            <children>
+
+                <!-- Toolbar: Search + Filters -->
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <children>
+                        <TextField prefWidth="360.0"
+                                   promptText="Search equipment..."
+                                   styleClass="field" />
+
+                        <ComboBox prefWidth="150.0"
+                                  promptText="All Categories"
+                                  styleClass="field, filter-combo">
+                            <HBox.margin>
+                                <Insets left="10.0" />
+                            </HBox.margin>
+                        </ComboBox>
+
+                        <ComboBox prefWidth="150.0"
+                                  promptText="Availability"
+                                  styleClass="field, filter-combo" />
+
+                        <ComboBox prefWidth="150.0"
+                                  promptText="Sort: Name"
+                                  styleClass="field, filter-combo" />
+                    </children>
+                </HBox>
+
+                <!-- Equipment Cards -->
+                <GridPane hgap="20.0" vgap="20.0">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33" />
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33" />
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33" />
+                    </columnConstraints>
+
+                    <children>
+
+                        <!-- CARD 1: PROJECTOR -->
+                        <VBox maxWidth="Infinity"
+                              prefHeight="292.0"
+                              styleClass="card, equip-card"
+                              GridPane.columnIndex="0"
+                              GridPane.rowIndex="0">
+                            <children>
+                                <ImageView fitHeight="124.0"
+                                           fitWidth="296.0"
+                                           pickOnBounds="true"
+                                           preserveRatio="false">
+                                    <clip>
+                                        <Rectangle arcHeight="20.0"
+                                                   arcWidth="20.0"
+                                                   height="124.0"
+                                                   width="296.0" />
+                                    </clip>
+                                </ImageView>
+
+                                <HBox alignment="CENTER_LEFT"
+                                      styleClass="equip-row, equip-row-name">
+                                    <VBox.margin>
+                                        <Insets top="12.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="equip-name" text="Projector" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label styleClass="equip-id" text="EQ-001" />
+                                    </children>
+                                </HBox>
+
+                                <Label styleClass="equip-desc"
+                                       text="HD 3600 lumens, HDMI/VGA">
+                                    <VBox.margin>
+                                        <Insets top="4.0" />
+                                    </VBox.margin>
+                                </Label>
+
+                                <HBox alignment="CENTER_LEFT"
+                                      styleClass="equip-row, equip-row-avail">
+                                    <VBox.margin>
+                                        <Insets top="8.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="equip-avail"
+                                               text="Available: 5 of 8" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label styleClass="badge, badge-available"
+                                               text="Available" />
+                                    </children>
+                                </HBox>
+
+                                <HBox spacing="10.0" styleClass="equip-btns">
+                                    <VBox.margin>
+                                        <Insets top="25.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Button styleClass="btn-outline, btn-card, btn-card-left"
+                                                text="View Details" />
+                                        <Button styleClass="btn-primary, btn-card, btn-card-right"
+                                                text="Add to Reservation" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+
+                        <!-- CARD 2: LAPTOP -->
+                        <VBox maxWidth="Infinity"
+                              prefHeight="292.0"
+                              styleClass="card, equip-card"
+                              GridPane.columnIndex="1"
+                              GridPane.rowIndex="0">
+                            <children>
+                                <ImageView fitHeight="124.0"
+                                           fitWidth="296.0"
+                                           pickOnBounds="true"
+                                           preserveRatio="false">
+                                    <clip>
+                                        <Rectangle arcHeight="20.0"
+                                                   arcWidth="20.0"
+                                                   height="124.0"
+                                                   width="296.0" />
+                                    </clip>
+                                </ImageView>
+
+                                <HBox alignment="CENTER_LEFT"
+                                      styleClass="equip-row, equip-row-name">
+                                    <VBox.margin>
+                                        <Insets top="12.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="equip-name" text="Laptop" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label styleClass="equip-id" text="EQ-002" />
+                                    </children>
+                                </HBox>
+
+                                <Label styleClass="equip-desc"
+                                       text="Core i5, 8GB RAM">
+                                    <VBox.margin>
+                                        <Insets top="4.0" />
+                                    </VBox.margin>
+                                </Label>
+
+                                <HBox alignment="CENTER_LEFT"
+                                      styleClass="equip-row, equip-row-avail">
+                                    <VBox.margin>
+                                        <Insets top="8.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="equip-avail"
+                                               text="Available: 3 of 12" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label styleClass="badge, badge-lowstock"
+                                               text="Low Stock" />
+                                    </children>
+                                </HBox>
+
+                                <HBox spacing="10.0" styleClass="equip-btns">
+                                    <VBox.margin>
+                                        <Insets top="25.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Button styleClass="btn-outline, btn-card, btn-card-left"
+                                                text="View Details" />
+                                        <Button styleClass="btn-primary, btn-card, btn-card-right"
+                                                text="Add to Reservation" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+
+                        <!-- CARD 3: SPEAKER -->
+                        <VBox maxWidth="Infinity"
+                              prefHeight="292.0"
+                              styleClass="card, equip-card"
+                              GridPane.columnIndex="2"
+                              GridPane.rowIndex="0">
+                            <children>
+                                <ImageView fitHeight="124.0"
+                                           fitWidth="296.0"
+                                           pickOnBounds="true"
+                                           preserveRatio="false">
+                                    <clip>
+                                        <Rectangle arcHeight="20.0"
+                                                   arcWidth="20.0"
+                                                   height="124.0"
+                                                   width="296.0" />
+                                    </clip>
+                                </ImageView>
+
+                                <HBox alignment="CENTER_LEFT"
+                                      styleClass="equip-row, equip-row-name">
+                                    <VBox.margin>
+                                        <Insets top="12.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="equip-name" text="Speaker" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label styleClass="equip-id" text="EQ-003" />
+                                    </children>
+                                </HBox>
+
+                                <Label styleClass="equip-desc"
+                                       text="Portable bluetooth speaker">
+                                    <VBox.margin>
+                                        <Insets top="4.0" />
+                                    </VBox.margin>
+                                </Label>
+
+                                <HBox alignment="CENTER_LEFT"
+                                      styleClass="equip-row, equip-row-avail">
+                                    <VBox.margin>
+                                        <Insets top="8.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="equip-avail"
+                                               text="Available: 6 of 6" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label styleClass="badge, badge-available"
+                                               text="Available" />
+                                    </children>
+                                </HBox>
+
+                                <HBox spacing="10.0" styleClass="equip-btns">
+                                    <VBox.margin>
+                                        <Insets top="25.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Button styleClass="btn-outline, btn-card, btn-card-left"
+                                                text="View Details" />
+                                        <Button styleClass="btn-primary, btn-card, btn-card-right"
+                                                text="Add to Reservation" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+
+                        <!-- CARD 4: MICROPHONE -->
+                        <VBox maxWidth="Infinity"
+                              prefHeight="292.0"
+                              styleClass="card, equip-card"
+                              GridPane.columnIndex="0"
+                              GridPane.rowIndex="1">
+                            <children>
+                                <ImageView fitHeight="124.0"
+                                           fitWidth="296.0"
+                                           pickOnBounds="true"
+                                           preserveRatio="false">
+                                    <clip>
+                                        <Rectangle arcHeight="20.0"
+                                                   arcWidth="20.0"
+                                                   height="124.0"
+                                                   width="296.0" />
+                                    </clip>
+                                </ImageView>
+
+                                <HBox alignment="CENTER_LEFT"
+                                      styleClass="equip-row, equip-row-name">
+                                    <VBox.margin>
+                                        <Insets top="12.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="equip-name" text="Microphone" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label styleClass="equip-id" text="EQ-004" />
+                                    </children>
+                                </HBox>
+
+                                <Label styleClass="equip-desc"
+                                       text="Wireless handheld mic">
+                                    <VBox.margin>
+                                        <Insets top="4.0" />
+                                    </VBox.margin>
+                                </Label>
+
+                                <HBox alignment="CENTER_LEFT"
+                                      styleClass="equip-row, equip-row-avail">
+                                    <VBox.margin>
+                                        <Insets top="8.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="equip-avail"
+                                               text="Available: 0 of 10" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label styleClass="badge, badge-unavailable"
+                                               text="Unavailable" />
+                                    </children>
+                                </HBox>
+
+                                <HBox spacing="10.0" styleClass="equip-btns">
+                                    <VBox.margin>
+                                        <Insets top="25.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Button styleClass="btn-outline, btn-card, btn-card-left"
+                                                text="View Details" />
+                                        <Button styleClass="btn-primary, btn-card, btn-card-right"
+                                                text="Add to Reservation" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+
+                        <!-- CARD 5: TV MONITOR -->
+                        <VBox maxWidth="Infinity"
+                              prefHeight="292.0"
+                              styleClass="card, equip-card"
+                              GridPane.columnIndex="1"
+                              GridPane.rowIndex="1">
+                            <children>
+                                <ImageView fitHeight="124.0"
+                                           fitWidth="296.0"
+                                           pickOnBounds="true"
+                                           preserveRatio="false">
+                                    <clip>
+                                        <Rectangle arcHeight="20.0"
+                                                   arcWidth="20.0"
+                                                   height="124.0"
+                                                   width="296.0" />
+                                    </clip>
+                                </ImageView>
+
+                                <HBox alignment="CENTER_LEFT"
+                                      styleClass="equip-row, equip-row-name">
+                                    <VBox.margin>
+                                        <Insets top="12.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="equip-name" text="TV Monitor" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label styleClass="equip-id" text="EQ-005" />
+                                    </children>
+                                </HBox>
+
+                                <Label styleClass="equip-desc"
+                                       text="55-inch 4K display">
+                                    <VBox.margin>
+                                        <Insets top="4.0" />
+                                    </VBox.margin>
+                                </Label>
+
+                                <HBox alignment="CENTER_LEFT"
+                                      styleClass="equip-row, equip-row-avail">
+                                    <VBox.margin>
+                                        <Insets top="8.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="equip-avail"
+                                               text="Available: 2 of 4" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label styleClass="badge, badge-lowstock"
+                                               text="Low Stock" />
+                                    </children>
+                                </HBox>
+
+                                <HBox spacing="10.0" styleClass="equip-btns">
+                                    <VBox.margin>
+                                        <Insets top="25.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Button styleClass="btn-outline, btn-card, btn-card-left"
+                                                text="View Details" />
+                                        <Button styleClass="btn-primary, btn-card, btn-card-right"
+                                                text="Add to Reservation" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+
+                        <!-- CARD 6: DOCUMENT CAMERA -->
+                        <VBox maxWidth="Infinity"
+                              prefHeight="292.0"
+                              styleClass="card, equip-card"
+                              GridPane.columnIndex="2"
+                              GridPane.rowIndex="1">
+                            <children>
+                                <ImageView fitHeight="124.0"
+                                           fitWidth="296.0"
+                                           pickOnBounds="true"
+                                           preserveRatio="false">
+                                    <clip>
+                                        <Rectangle arcHeight="20.0"
+                                                   arcWidth="20.0"
+                                                   height="124.0"
+                                                   width="296.0" />
+                                    </clip>
+                                </ImageView>
+
+                                <HBox alignment="CENTER_LEFT"
+                                      styleClass="equip-row, equip-row-name">
+                                    <VBox.margin>
+                                        <Insets top="12.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="equip-name"
+                                               text="Document Camera" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label styleClass="equip-id" text="EQ-006" />
+                                    </children>
+                                </HBox>
+
+                                <Label styleClass="equip-desc"
+                                       text="Visual presenter, 1080p">
+                                    <VBox.margin>
+                                        <Insets top="4.0" />
+                                    </VBox.margin>
+                                </Label>
+
+                                <HBox alignment="CENTER_LEFT"
+                                      styleClass="equip-row, equip-row-avail">
+                                    <VBox.margin>
+                                        <Insets top="8.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Label styleClass="equip-avail"
+                                               text="Available: 3 of 3" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label styleClass="badge, badge-available"
+                                               text="Available" />
+                                    </children>
+                                </HBox>
+
+                                <HBox spacing="10.0" styleClass="equip-btns">
+                                    <VBox.margin>
+                                        <Insets top="25.0" />
+                                    </VBox.margin>
+                                    <children>
+                                        <Button styleClass="btn-outline, btn-card, btn-card-left"
+                                                text="View Details" />
+                                        <Button styleClass="btn-primary, btn-card, btn-card-right"
+                                                text="Add to Reservation" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+
+                    </children>
+                </GridPane>
+            </children>
+        </VBox>
+    </content>
+</ScrollPane>

@@ -1,0 +1,248 @@
+
+package com.dssc.dao.impl;
+
+import com.dssc.dao.ReservationDAO;
+import com.dssc.database.DatabaseConnection;
+import com.dssc.model.Reservation;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Date;
+import java.sql.Time;
+import java.sql.Timestamp;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ReservationDAOImpl implements ReservationDAO {
+
+    @Override
+    public List<Reservation> getAllReservations() throws SQLException {
+
+        List<Reservation> reservations = new ArrayList<>();
+
+        String sql = """
+                SELECT r.*,
+                       u.full_name AS user_name,
+                       c.classroom_name,
+                       reviewer.full_name AS reviewer_name
+                FROM Reservation r
+                JOIN User u ON r.user_id = u.user_id
+                JOIN Classroom c ON r.classroom_id = c.classroom_id
+                LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
+                ORDER BY r.created_at DESC
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+                reservations.add(mapResultSet(resultSet));
+            }
+        }
+
+        return reservations;
+    }
+
+    @Override
+    public List<Reservation> getReservationsByUserId(int userId)
+            throws SQLException {
+
+        List<Reservation> reservations = new ArrayList<>();
+
+        String sql = """
+                SELECT r.*,
+                       u.full_name AS user_name,
+                       c.classroom_name,
+                       reviewer.full_name AS reviewer_name
+                FROM Reservation r
+                JOIN User u ON r.user_id = u.user_id
+                JOIN Classroom c ON r.classroom_id = c.classroom_id
+                LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
+                WHERE r.user_id = ?
+                ORDER BY r.created_at DESC
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, userId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    reservations.add(mapResultSet(resultSet));
+                }
+            }
+        }
+
+        return reservations;
+    }
+
+    @Override
+    public Reservation findById(int reservationId) throws SQLException {
+
+        String sql = """
+                SELECT r.*,
+                       u.full_name AS user_name,
+                       c.classroom_name,
+                       reviewer.full_name AS reviewer_name
+                FROM Reservation r
+                JOIN User u ON r.user_id = u.user_id
+                JOIN Classroom c ON r.classroom_id = c.classroom_id
+                LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
+                WHERE r.reservation_id = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, reservationId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return mapResultSet(resultSet);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    @Override
+    public Reservation findByCode(String reservationCode)
+            throws SQLException {
+
+        String sql = """
+                SELECT r.*,
+                       u.full_name AS user_name,
+                       c.classroom_name,
+                       reviewer.full_name AS reviewer_name
+                FROM Reservation r
+                JOIN User u ON r.user_id = u.user_id
+                JOIN Classroom c ON r.classroom_id = c.classroom_id
+                LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
+                WHERE r.reservation_code = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, reservationCode);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return mapResultSet(resultSet);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    @Override
+    public int addReservation(
+            Connection connection,
+            Reservation reservation
+    ) throws SQLException {
+
+        String sql = """
+                INSERT INTO Reservation
+                (reservation_code, user_id, classroom_id,
+                 reservation_date, start_time, end_time, status)
+                VALUES (?, ?, ?, ?, ?, ?, 'Pending')
+                """;
+
+        try (PreparedStatement statement = connection.prepareStatement(
+                sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            statement.setString(1, reservation.getReservationCode());
+            statement.setInt(2, reservation.getUserId());
+            statement.setInt(3, reservation.getClassroomId());
+            statement.setDate(4, Date.valueOf(reservation.getReservationDate()));
+            statement.setTime(5, Time.valueOf(reservation.getStartTime()));
+            statement.setTime(6, Time.valueOf(reservation.getEndTime()));
+
+            int affectedRows = statement.executeUpdate();
+
+            if (affectedRows == 0) {
+                throw new SQLException("Creating reservation failed.");
+            }
+
+            try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
+                if (generatedKeys.next()) {
+                    return generatedKeys.getInt(1);
+                }
+            }
+
+            throw new SQLException("No reservation ID was generated.");
+        }
+    }
+
+    @Override
+    public boolean updateReservationStatus(
+            int reservationId,
+            String status,
+            String adminRemarks,
+            int reviewedBy
+    ) throws SQLException {
+
+        String sql = """
+                UPDATE Reservation
+                SET status = ?,
+                    admin_remarks = ?,
+                    reviewed_by = ?,
+                    reviewed_at = CURRENT_TIMESTAMP
+                WHERE reservation_id = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, status);
+            statement.setString(2, adminRemarks);
+            statement.setInt(3, reviewedBy);
+            statement.setInt(4, reservationId);
+
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    private Reservation mapResultSet(ResultSet resultSet)
+            throws SQLException {
+
+        Date reservationDate = resultSet.getDate("reservation_date");
+        Time startTime = resultSet.getTime("start_time");
+        Time endTime = resultSet.getTime("end_time");
+
+        Timestamp createdAt = resultSet.getTimestamp("created_at");
+        Timestamp updatedAt = resultSet.getTimestamp("updated_at");
+        Timestamp reviewedAt = resultSet.getTimestamp("reviewed_at");
+
+        int reviewedByValue = resultSet.getInt("reviewed_by");
+        Integer reviewedBy = resultSet.wasNull()
+                ? null
+                : reviewedByValue;
+
+        return new Reservation(
+                resultSet.getInt("reservation_id"),
+                resultSet.getString("reservation_code"),
+                resultSet.getInt("user_id"),
+                resultSet.getString("user_name"),
+                resultSet.getInt("classroom_id"),
+                resultSet.getString("classroom_name"),
+                reservationDate.toLocalDate(),
+                startTime.toLocalTime(),
+                endTime.toLocalTime(),
+                resultSet.getString("status"),
+                resultSet.getString("admin_remarks"),
+                createdAt != null ? createdAt.toLocalDateTime() : null,
+                updatedAt != null ? updatedAt.toLocalDateTime() : null,
+                reviewedBy,
+                resultSet.getString("reviewer_name"),
+                reviewedAt != null ? reviewedAt.toLocalDateTime() : null
+        );
+    }
+}

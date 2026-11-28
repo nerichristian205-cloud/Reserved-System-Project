@@ -1,0 +1,207 @@
+
+package com.dssc.model;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.LocalDateTime;
+
+public class Reservation {
+
+    private int reservationId;
+    private String reservationCode;
+
+    private int userId;
+    private String userName;
+
+    private int classroomId;
+    private String classroomName;
+
+    private LocalDate reservationDate;
+    private LocalTime startTime;
+    private LocalTime endTime;
+
+    private String status;
+    private String adminRemarks;
+
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    private Integer reviewedBy;
+    private String reviewerName;
+    private LocalDateTime reviewedAt;
+
+    public Reservation() {
+    }
+
+    // Constructor for creating a new reservation
+    public Reservation(String reservationCode, int userId,
+                       int classroomId, LocalDate reservationDate,
+                       LocalTime startTime, LocalTime endTime) {
+
+        this.reservationCode = reservationCode;
+        this.userId = userId;
+        this.classroomId = classroomId;
+        this.reservationDate = reservationDate;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.status = "Pending";
+    }
+
+    // Constructor for retrieving reservation records
+    public Reservation(int reservationId, String reservationCode,
+                       int userId, String userName,
+                       int classroomId, String classroomName,
+                       LocalDate reservationDate,
+                       LocalTime startTime, LocalTime endTime,
+                       String status, String adminRemarks,
+                       LocalDateTime createdAt,
+                       LocalDateTime updatedAt,
+                       Integer reviewedBy, String reviewerName,
+                       LocalDateTime reviewedAt) {
+
+        this.reservationId = reservationId;
+        this.reservationCode = reservationCode;
+        this.userId = userId;
+        this.userName = userName;
+        this.classroomId = classroomId;
+        this.classroomName = classroomName;
+        this.reservationDate = reservationDate;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.status = status;
+        this.adminRemarks = adminRemarks;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.reviewedBy = reviewedBy;
+        this.reviewerName = reviewerName;
+        this.reviewedAt = reviewedAt;
+    }
+
+    public int getReservationId() {
+        return reservationId;
+    }
+
+    public void setReservationId(int reservationId) {
+        this.reservationId = reservationId;
+    }
+
+    public String getReservationCode() {
+        return reservationCode;
+    }
+
+    public void setReservationCode(String reservationCode) {
+        this.reservationCode = reservationCode;
+    }
+
+    public int getUserId() {
+        return userId;
+    }
+
+    public void setUserId(int userId) {
+        this.userId = userId;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public int getClassroomId() {
+        return classroomId;
+    }
+
+    public void setClassroomId(int classroomId) {
+        this.classroomId = classroomId;
+    }
+
+    public String getClassroomName() {
+        return classroomName;
+    }
+
+    public void setClassroomName(String classroomName) {
+        this.classroomName = classroomName;
+    }
+
+    public LocalDate getReservationDate() {
+        return reservationDate;
+    }
+
+    public void setReservationDate(LocalDate reservationDate) {
+        this.reservationDate = reservationDate;
+    }
+
+    public LocalTime getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(LocalTime startTime) {
+        this.startTime = startTime;
+    }
+
+    public LocalTime getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(LocalTime endTime) {
+        this.endTime = endTime;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getAdminRemarks() {
+        return adminRemarks;
+    }
+
+    public void setAdminRemarks(String adminRemarks) {
+        this.adminRemarks = adminRemarks;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public Integer getReviewedBy() {
+        return reviewedBy;
+    }
+
+    public void setReviewedBy(Integer reviewedBy) {
+        this.reviewedBy = reviewedBy;
+    }
+
+    public String getReviewerName() {
+        return reviewerName;
+    }
+
+    public void setReviewerName(String reviewerName) {
+        this.reviewerName = reviewerName;
+    }
+
+    public LocalDateTime getReviewedAt() {
+        return reviewedAt;
+    }
+
+    public void setReviewedAt(LocalDateTime reviewedAt) {
+        this.reviewedAt = reviewedAt;
+    }
+}
