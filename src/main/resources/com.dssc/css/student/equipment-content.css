@@ -1,5 +1,5 @@
+    /* DSSC Reserve - Navy theme (matches 04-student-dashboard-v2) */
 
-/* DSSC Reserve - Navy theme (matches 04-student-dashboard-v2) */
 .root {
     -navy: #102A43;
     -dark: #163B65;
@@ -14,7 +14,10 @@
     -fx-background-color: -bg;
 }
 
-/* ---------- Sidebar ---------- */
+/* ==========================================================
+   SIDEBAR
+   ========================================================== */
+
 .sidebar {
     -fx-background-color: -navy;
 }
@@ -98,7 +101,10 @@
     -fx-cursor: hand;
 }
 
-/* ---------- Header ---------- */
+/* ==========================================================
+   HEADER
+   ========================================================== */
+
 .header {
     -fx-background-color: white;
 }
@@ -136,7 +142,10 @@
     -fx-font-weight: bold;
 }
 
-/* ---------- Content ---------- */
+/* ==========================================================
+   CONTENT
+   ========================================================== */
+
 .content-scroll,
 .content-scroll > .viewport {
     -fx-background: transparent;
@@ -153,16 +162,29 @@
     -fx-text-fill: -muted;
 }
 
+/* General card */
+
 .card {
     -fx-background-color: white;
     -fx-background-radius: 14;
-    -fx-effect: dropshadow(gaussian, rgba(16,42,67,0.08), 12, 0, 0, 3);
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(16,42,67,0.08),
+            12,
+            0,
+            0,
+            3
+    );
 }
 
 .section-title {
     -fx-font-size: 15px;
     -fx-font-weight: bold;
 }
+
+/* ==========================================================
+   STAT ICONS
+   ========================================================== */
 
 .stat-icon {
     -fx-background-radius: 12;
@@ -209,8 +231,10 @@
     -fx-text-fill: -muted;
 }
 
-/* ---------- Buttons ---------- */
-/* ---------- Buttons ---------- */
+/* ==========================================================
+   BUTTONS
+   ========================================================== */
+
 .btn-primary,
 .btn-outline {
     -fx-font-size: 12px;
@@ -246,7 +270,10 @@
     -fx-border-color: #1677FF;
 }
 
-/* ---------- Table (GridPane) ---------- */
+/* ==========================================================
+   TABLE / GRID
+   ========================================================== */
+
 .th-bg {
     -fx-background-color: -bg;
     -fx-background-radius: 8;
@@ -278,7 +305,10 @@
     -fx-max-height: 1;
 }
 
-/* ---------- Status badges ---------- */
+/* ==========================================================
+   GENERAL STATUS BADGES
+   ========================================================== */
+
 .badge {
     -fx-background-radius: 12;
     -fx-font-size: 11px;
@@ -306,9 +336,10 @@
     -fx-text-fill: #B91C1C;
 }
 
-/* ================= EQUIPMENT LIST ================= */
+/* ==========================================================
+   EQUIPMENT LIST - SEARCH AND FILTER FIELDS
+   ========================================================== */
 
-/* ---------- Search + filter fields ---------- */
 .field {
     -fx-background-color: white;
     -fx-background-insets: 0;
@@ -349,20 +380,85 @@
     -fx-background-color: transparent;
 }
 
-/* ---------- Equipment card ---------- */
-.equip-card {
-    -fx-padding: 12 12 14 12;
+/* ==========================================================
+   EQUIPMENT LIST - CARD CONTAINER
+   3 CARDS PER ROW WHEN SPACE ALLOWS
+   ========================================================== */
+
+.equipment-cards-container {
+    -fx-hgap: 20;
+    -fx-vgap: 20;
+    -fx-alignment: TOP_LEFT;
 }
 
-.equip-row {
-    -fx-padding: 0 4;
+/* ==========================================================
+   EQUIPMENT CARD
+   MATCH CLASSROOM CARD DESIGN
+   ========================================================== */
+
+.equip-card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: transparent;
+    -fx-border-radius: 16;
+
+    -fx-padding: 12;
+
+    -fx-min-width: 300;
+    -fx-pref-width: 300;
+    -fx-max-width: 300;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(16,42,67,0.10),
+            14,
+            0,
+            0,
+            3
+    );
 }
+
+/* Equipment image */
+
+.equipment-image {
+    -fx-background-color: #E8ECF3;
+    -fx-background-radius: 8;
+}
+
+/* ==========================================================
+   EQUIPMENT NAME AND CODE
+   ========================================================== */
 
 .equip-row-name {
+    -fx-padding: 10 0 0 0;
     -fx-min-height: 20;
-    -fx-pref-height: 20;
-    -fx-max-height: 20;
 }
+
+.equip-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -navy;
+}
+
+.equip-id {
+    -fx-font-size: 11px;
+    -fx-text-fill: -muted;
+}
+
+/* ==========================================================
+   EQUIPMENT DESCRIPTION
+   ========================================================== */
+
+.equip-desc {
+    -fx-font-size: 11px;
+    -fx-text-fill: -muted;
+    -fx-padding: 2 0 0 0;
+    -fx-min-height: 30;
+}
+
+/* ==========================================================
+   EQUIPMENT AVAILABILITY
+   ========================================================== */
 
 .equip-row-avail {
     -fx-min-height: 24;
@@ -370,58 +466,15 @@
     -fx-max-height: 24;
 }
 
-.equip-name {
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #102A43;
-}
-
-.equip-id {
-    -fx-font-size: 11px;
-    -fx-text-fill: #627D98;
-}
-
-.equip-desc {
-    -fx-font-size: 11px;
-    -fx-text-fill: #627D98;
-    -fx-padding: 0 0 0 4;
-    -fx-min-height: 15;
-    -fx-pref-height: 15;
-}
-
 .equip-avail {
     -fx-font-size: 12px;
-    -fx-text-fill: #102A43;
+    -fx-text-fill: -navy;
 }
 
-.equip-btns {
-    -fx-padding: 0 2;
-    -fx-alignment: CENTER;
-    -fx-spacing: 10;
-}
+/* ==========================================================
+   EQUIPMENT STATUS BADGES
+   ========================================================== */
 
-/* ---------- Equipment Card Buttons ---------- */
-.btn-card {
-    -fx-padding: 0 6;
-    -fx-font-size: 12px;
-    -fx-pref-height: 36;
-    -fx-min-height: 36;
-    -fx-max-height: 36;
-}
-
-.btn-card-left {
-    -fx-pref-width: 143;
-    -fx-min-width: 143;
-    -fx-max-width: 143;
-}
-
-.btn-card-right {
-    -fx-pref-width: 139;
-    -fx-min-width: 139;
-    -fx-max-width: 139;
-}
-
-/* ---------- Availability badges ---------- */
 .badge-available {
     -fx-background-color: #DCFCE7;
     -fx-text-fill: #15803D;
@@ -437,90 +490,40 @@
     -fx-text-fill: #B91C1C;
 }
 
-/* ---------- Equipment card ---------- */
-.equip-card {
-    -fx-padding: 12 12 14 12;
-}
-
-.equip-row {
-    -fx-padding: 0 4;
-}
-
-.equip-row-name {
-    -fx-min-height: 20;
-    -fx-pref-height: 20;
-    -fx-max-height: 20;
-}
-
-.equip-row-avail {
-    -fx-min-height: 24;
-    -fx-pref-height: 24;
-    -fx-max-height: 24;
-}
-
-.equip-name {
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -navy;
-}
-
-.equip-id {
-    -fx-font-size: 11px;
-    -fx-text-fill: -muted;
-}
-
-.equip-desc {
-    -fx-font-size: 11px;
-    -fx-text-fill: -muted;
-    -fx-padding: 0 0 0 4;
-    -fx-min-height: 15;
-    -fx-pref-height: 15;
-}
-
-.equip-avail {
-    -fx-font-size: 12px;
-    -fx-text-fill: -navy;
-}
+/* ==========================================================
+   EQUIPMENT CARD BUTTON ROW
+   ========================================================== */
 
 .equip-btns {
-    -fx-padding: 0 2;
+    -fx-padding: 12 0 0 0;
     -fx-alignment: CENTER;
     -fx-spacing: 10;
 }
 
-/* ---------- Equipment Card Buttons ---------- */
+/* Common button styling */
+
 .btn-card {
-    -fx-padding: 0 6;
-    -fx-font-size: 12px;
-    -fx-pref-height: 36;
-    -fx-min-height: 36;
-    -fx-max-height: 36;
+    -fx-padding: 0 5;
+    -fx-font-size: 11px;
+    -fx-pref-height: 34;
+    -fx-min-height: 34;
+    -fx-max-height: 34;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
 }
+
+/* Left button - View Details */
 
 .btn-card-left {
-    -fx-pref-width: 143;
-    -fx-min-width: 143;
-    -fx-max-width: 143;
+    -fx-pref-width: 133;
+    -fx-min-width: 133;
+    -fx-max-width: 133;
 }
+
+/* Right button - Add to Reservation */
 
 .btn-card-right {
-    -fx-pref-width: 139;
-    -fx-min-width: 139;
-    -fx-max-width: 139;
-}
-
-/* ---------- Availability badges ---------- */
-.badge-available {
-    -fx-background-color: #DCFCE7;
-    -fx-text-fill: #15803D;
-}
-
-.badge-lowstock {
-    -fx-background-color: #FEF3C7;
-    -fx-text-fill: #B45309;
-}
-
-.badge-unavailable {
-    -fx-background-color: #FEE2E2;
-    -fx-text-fill: #B91C1C;
+    -fx-pref-width: 133;
+    -fx-min-width: 133;
+    -fx-max-width: 133;
 }

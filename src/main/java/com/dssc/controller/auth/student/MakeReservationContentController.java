@@ -1,3 +1,4 @@
+
 package com.dssc.controller.auth.student;
 
 import com.dssc.dao.impl.ClassroomDAOImpl;
@@ -34,6 +35,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,10 +45,15 @@ public class MakeReservationContentController {
     // ---------- OOP Composition ----------
     private final EquipmentService equipmentService =
             new EquipmentServiceImpl(new EquipmentDAOImpl());
+
     private final ClassroomService classroomService =
             new ClassroomServiceImpl(new ClassroomDAOImpl());
+
     private final ReservationService reservationService =
-            new ReservationServiceImpl(new ReservationDAOImpl(), new ReservationItemDAOImpl());
+            new ReservationServiceImpl(
+                    new ReservationDAOImpl(),
+                    new ReservationItemDAOImpl()
+            );
 
     // ---------- Encapsulated state ----------
     private Classroom selectedClassroom;
@@ -54,8 +61,15 @@ public class MakeReservationContentController {
     private LocalTime startTime;
     private LocalTime endTime;
 
-    private final ObservableList<ReservationItem> cartItems = FXCollections.observableArrayList();
-    private final Map<Integer, Equipment> equipmentCache = new LinkedHashMap<>();
+    // ---------- Time Format (12-hour AM/PM) ----------
+    private static final DateTimeFormatter TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
+
+    private final ObservableList<ReservationItem> cartItems =
+            FXCollections.observableArrayList();
+
+    private final Map<Integer, Equipment> equipmentCache =
+            new LinkedHashMap<>();
 
     // ---------- FXML fields (MATCH SA FXML MO) ----------
     @FXML
@@ -63,29 +77,37 @@ public class MakeReservationContentController {
 
     @FXML
     private Label selectedClassroomNameLabel;
+
     @FXML
     private Label selectedClassroomDetailsLabel;
 
     @FXML
     private DatePicker reservationDatePicker;
+
     @FXML
     private ComboBox<LocalTime> startTimeComboBox;
+
     @FXML
     private ComboBox<LocalTime> endTimeComboBox;
 
     @FXML
     private Label summaryClassroomLabel;
+
     @FXML
     private VBox summaryEquipmentContainer;
+
     @FXML
     private Label summaryDateLabel;
+
     @FXML
     private Label summaryTimeLabel;
 
     @FXML
     private Label availabilityTitleLabel;
+
     @FXML
     private Label availabilityMessageLabel;
+
     @FXML
     private Label submitStatusLabel;
 
@@ -105,30 +127,42 @@ public class MakeReservationContentController {
 
     private void loadClassrooms() {
         try {
-            List<Classroom> classrooms = classroomService.getAllClassrooms();
+            List<Classroom> classrooms =
+                    classroomService.getAllClassrooms();
+
             if (!classrooms.isEmpty()) {
                 applySelectedClassroom(classrooms.get(0));
             }
+
         } catch (Exception e) {
-            System.err.println("Error loading classrooms: " + e.getMessage());
+            System.err.println(
+                    "Error loading classrooms: " + e.getMessage()
+            );
         }
     }
 
     @FXML
     private void handleChangeClassroom() {
         try {
-            List<Classroom> classrooms = classroomService.getAllClassrooms();
+            List<Classroom> classrooms =
+                    classroomService.getAllClassrooms();
+
             if (classrooms.isEmpty()) {
                 setStatus("Walang available na classroom.", true);
                 return;
             }
 
-            ChoiceDialog<Classroom> dialog = new ChoiceDialog<>(selectedClassroom, classrooms);
+            ChoiceDialog<Classroom> dialog =
+                    new ChoiceDialog<>(selectedClassroom, classrooms);
+
             dialog.setTitle("Select Classroom");
-            dialog.setHeaderText("Pumili ng classroom para sa reservation");
+            dialog.setHeaderText(
+                    "Pumili ng classroom para sa reservation"
+            );
             dialog.setContentText("Classroom:");
 
             Optional<Classroom> result = dialog.showAndWait();
+
             result.ifPresent(this::applySelectedClassroom);
 
         } catch (Exception e) {
@@ -140,11 +174,17 @@ public class MakeReservationContentController {
         this.selectedClassroom = classroom;
 
         if (selectedClassroomNameLabel != null) {
-            selectedClassroomNameLabel.setText(classroom.getClassroomName());
+            selectedClassroomNameLabel.setText(
+                    classroom.getClassroomName()
+            );
         }
+
         if (selectedClassroomDetailsLabel != null) {
             selectedClassroomDetailsLabel.setText(
-                    classroom.getClassroomCode() + " · Capacity: " + classroom.getCapacity());
+                    classroom.getClassroomCode()
+                            + " · Capacity: "
+                            + classroom.getCapacity()
+            );
         }
 
         updateSummary();
@@ -154,14 +194,21 @@ public class MakeReservationContentController {
 
     private void loadEquipment() {
         try {
-            List<Equipment> equipmentList = equipmentService.getAllEquipment();
+            List<Equipment> equipmentList =
+                    equipmentService.getAllEquipment();
+
             equipmentCache.clear();
+
             for (Equipment e : equipmentList) {
                 equipmentCache.put(e.getEquipmentId(), e);
             }
+
             rebuildEquipmentRows();
+
         } catch (Exception e) {
-            System.err.println("Error loading equipment: " + e.getMessage());
+            System.err.println(
+                    "Error loading equipment: " + e.getMessage()
+            );
         }
     }
 
@@ -172,35 +219,74 @@ public class MakeReservationContentController {
             return;
         }
 
-        List<Equipment> choices = new ArrayList<>(equipmentCache.values());
-        ChoiceDialog<Equipment> dialog = new ChoiceDialog<>(choices.get(0), choices);
+        List<Equipment> choices =
+                new ArrayList<>(equipmentCache.values());
+
+        ChoiceDialog<Equipment> dialog =
+                new ChoiceDialog<>(choices.get(0), choices);
+
         dialog.setTitle("Add Equipment");
         dialog.setHeaderText("Pumili ng equipment");
         dialog.setContentText("Equipment:");
 
         Optional<Equipment> result = dialog.showAndWait();
+
         result.ifPresent(equipment -> {
+
             for (ReservationItem item : cartItems) {
-                if (item.getEquipmentId() == equipment.getEquipmentId()) {
-                    if (item.getQuantity() < equipment.getTotalQuantity()) {
+
+                if (item.getEquipmentId()
+                        == equipment.getEquipmentId()) {
+
+                    if (item.getQuantity()
+                            < equipment.getTotalQuantity()) {
+
                         item.setQuantity(item.getQuantity() + 1);
+
                     } else {
-                        setStatus("Naabot na ang maximum na quantity ng " + equipment.getEquipmentName(), true);
+                        setStatus(
+                                "Naabot na ang maximum na quantity ng "
+                                        + equipment.getEquipmentName(),
+                                true
+                        );
                         return;
                     }
+
                     rebuildEquipmentRows();
                     updateSummary();
-                    setStatus("Added " + equipment.getEquipmentName(), false);
+
+                    setStatus(
+                            "Added " + equipment.getEquipmentName(),
+                            false
+                    );
+
                     return;
                 }
             }
-            ReservationItem item = new ReservationItem(equipment.getEquipmentId(), 1);
-            item.setEquipmentName(equipment.getEquipmentName());
-            item.setEquipmentCode(equipment.getEquipmentCode());
+
+            ReservationItem item =
+                    new ReservationItem(
+                            equipment.getEquipmentId(),
+                            1
+                    );
+
+            item.setEquipmentName(
+                    equipment.getEquipmentName()
+            );
+
+            item.setEquipmentCode(
+                    equipment.getEquipmentCode()
+            );
+
             cartItems.add(item);
+
             rebuildEquipmentRows();
             updateSummary();
-            setStatus("Added " + equipment.getEquipmentName(), false);
+
+            setStatus(
+                    "Added " + equipment.getEquipmentName(),
+                    false
+            );
         });
     }
 
@@ -208,114 +294,169 @@ public class MakeReservationContentController {
         if (equipmentRowsContainer == null) {
             return;
         }
+
         equipmentRowsContainer.getChildren().clear();
+
         for (ReservationItem item : cartItems) {
-            equipmentRowsContainer.getChildren().add(buildEquipmentRow(item));
+            equipmentRowsContainer.getChildren().add(
+                    buildEquipmentRow(item)
+            );
         }
     }
 
     private HBox buildEquipmentRow(ReservationItem item) {
+
         StackPane thumb = new StackPane();
         thumb.getStyleClass().add("equipment-thumb");
+
         thumb.setMinSize(52, 52);
         thumb.setPrefSize(52, 52);
         thumb.setMaxSize(52, 52);
 
-        Label nameLabel = new Label(item.getEquipmentName());
-        nameLabel.getStyleClass().add("equipment-row-name");
+        Label nameLabel =
+                new Label(item.getEquipmentName());
 
-        Equipment eq = equipmentCache.get(item.getEquipmentId());
-        int available = eq != null ? eq.getTotalQuantity() : 0;
-        Label availableLabel = new Label("Available: " + available);
-        availableLabel.getStyleClass().add("equipment-row-available");
+        nameLabel.getStyleClass().add(
+                "equipment-row-name"
+        );
 
-        VBox infoBox = new VBox(2, nameLabel, availableLabel);
+        Equipment eq =
+                equipmentCache.get(item.getEquipmentId());
+
+        int available =
+                eq != null ? eq.getTotalQuantity() : 0;
+
+        Label availableLabel =
+                new Label("Available: " + available);
+
+        availableLabel.getStyleClass().add(
+                "equipment-row-available"
+        );
+
+        VBox infoBox =
+                new VBox(2, nameLabel, availableLabel);
+
         infoBox.setAlignment(Pos.CENTER_LEFT);
-        HBox.setHgrow(infoBox, Priority.ALWAYS);
+
+        HBox.setHgrow(
+                infoBox,
+                Priority.ALWAYS
+        );
 
         Button minus = new Button("−");
         minus.getStyleClass().add("qty-button");
-        minus.setOnAction(e -> changeQuantity(item, -1));
 
-        Label qtyLabel = new Label(String.valueOf(item.getQuantity()));
+        minus.setOnAction(
+                e -> changeQuantity(item, -1)
+        );
+
+        Label qtyLabel =
+                new Label(String.valueOf(item.getQuantity()));
+
         qtyLabel.getStyleClass().add("qty-value");
 
         Button plus = new Button("+");
         plus.getStyleClass().add("qty-button");
-        plus.setOnAction(e -> changeQuantity(item, +1));
+
+        plus.setOnAction(
+                e -> changeQuantity(item, +1)
+        );
 
         Button remove = new Button("×");
         remove.getStyleClass().add("remove-button");
-        remove.setOnAction(e -> removeItem(item));
 
-        HBox row = new HBox(16, thumb, infoBox, minus, qtyLabel, plus, remove);
+        remove.setOnAction(
+                e -> removeItem(item)
+        );
+
+        HBox row =
+                new HBox(
+                        16,
+                        thumb,
+                        infoBox,
+                        minus,
+                        qtyLabel,
+                        plus,
+                        remove
+                );
+
         row.setAlignment(Pos.CENTER_LEFT);
         row.getStyleClass().add("equipment-row");
+
         return row;
     }
 
-    private void changeQuantity(ReservationItem item, int delta) {
+    private void changeQuantity(
+            ReservationItem item,
+            int delta
+    ) {
         int newQty = item.getQuantity() + delta;
 
-        Equipment eq = equipmentCache.get(item.getEquipmentId());
-        int max = eq != null ? eq.getTotalQuantity() : 0;
+        Equipment eq =
+                equipmentCache.get(item.getEquipmentId());
+
+        int max =
+                eq != null ? eq.getTotalQuantity() : 0;
 
         if (newQty < 1) {
             return;
         }
+
         if (max > 0 && newQty > max) {
             setStatus("Max available: " + max, true);
             return;
         }
 
         item.setQuantity(newQty);
+
         rebuildEquipmentRows();
         updateSummary();
     }
 
     @FXML
     private void handleDecreaseQuantity(ActionEvent event) {
-        // Hindi na ginagamit (dynamic buttons na), pero kailangan ng FXML
+        // Hindi na ginagamit (dynamic buttons na),
+        // pero kailangan ng FXML.
     }
 
     @FXML
     private void handleIncreaseQuantity(ActionEvent event) {
-        // Hindi na ginagamit (dynamic buttons na), pero kailangan ng FXML
+        // Hindi na ginagamit (dynamic buttons na),
+        // pero kailangan ng FXML.
     }
 
     @FXML
     private void handleRemoveEquipment(ActionEvent event) {
-        // Hindi na ginagamit (dynamic buttons na), pero kailangan ng FXML
+        // Hindi na ginagamit (dynamic buttons na),
+        // pero kailangan ng FXML.
     }
 
     private void removeItem(ReservationItem item) {
         cartItems.remove(item);
+
         rebuildEquipmentRows();
         updateSummary();
-        setStatus("Removed " + item.getEquipmentName(), false);
+
+        setStatus(
+                "Removed " + item.getEquipmentName(),
+                false
+        );
     }
 
     /* ================= STEP 3: DATE & TIME ================= */
 
-
     private void loadTimeSlots() {
 
         // Generate hourly time slots from 12:00 AM to 11:00 PM
-        List<LocalTime> slots = new java.util.ArrayList<>();
+        List<LocalTime> slots = new ArrayList<>();
 
         for (int hour = 0; hour < 24; hour++) {
             slots.add(LocalTime.of(hour, 0));
         }
 
-        // Format the time display (example: 8:00 AM)
-        javafx.util.StringConverter<LocalTime> conv =
-                new javafx.util.StringConverter<>() {
-
-                    private final java.time.format.DateTimeFormatter formatter =
-                            java.time.format.DateTimeFormatter.ofPattern(
-                                    "h:mm a",
-                                    java.util.Locale.ENGLISH
-                            );
+        // Format time display using 12-hour format (AM/PM)
+        StringConverter<LocalTime> conv =
+                new StringConverter<>() {
 
                     @Override
                     public String toString(LocalTime time) {
@@ -323,7 +464,7 @@ public class MakeReservationContentController {
                             return "";
                         }
 
-                        return time.format(formatter);
+                        return time.format(TIME_FORMATTER);
                     }
 
                     @Override
@@ -332,7 +473,10 @@ public class MakeReservationContentController {
                             return null;
                         }
 
-                        return LocalTime.parse(text, formatter);
+                        return LocalTime.parse(
+                                text,
+                                TIME_FORMATTER
+                        );
                     }
                 };
 
@@ -354,7 +498,6 @@ public class MakeReservationContentController {
             endTimeComboBox.setConverter(conv);
         }
     }
-
 
     private void setupDateTimeListeners() {
 
@@ -382,101 +525,160 @@ public class MakeReservationContentController {
                                 return null;
                             }
 
-                            return LocalDate.parse(text, dateFormatter);
+                            return LocalDate.parse(
+                                    text,
+                                    dateFormatter
+                            );
                         }
                     }
             );
 
             // Disable past dates
-            reservationDatePicker.setDayCellFactory(picker -> new DateCell() {
+            reservationDatePicker.setDayCellFactory(
+                    picker -> new DateCell() {
 
-                @Override
-                public void updateItem(LocalDate date, boolean empty) {
-                    super.updateItem(date, empty);
+                        @Override
+                        public void updateItem(
+                                LocalDate date,
+                                boolean empty
+                        ) {
+                            super.updateItem(date, empty);
 
-                    if (empty || date == null) {
-                        setDisable(false);
-                        setStyle("");
-                        return;
+                            if (empty || date == null) {
+                                setDisable(false);
+                                setStyle("");
+                                return;
+                            }
+
+                            // Past dates cannot be selected
+                            setDisable(
+                                    date.isBefore(LocalDate.now())
+                            );
+                        }
                     }
-
-                    // Past dates cannot be selected
-                    setDisable(date.isBefore(LocalDate.now()));
-                }
-            });
+            );
 
             // Date selection listener
-            reservationDatePicker.valueProperty().addListener((obs, oldValue, newValue) -> {
-                reservationDate = newValue;
-                updateSummary();
-            });
+            reservationDatePicker.valueProperty().addListener(
+                    (obs, oldValue, newValue) -> {
+                        reservationDate = newValue;
+                        updateSummary();
+                    }
+            );
         }
-
 
         // ================= START TIME LISTENER =================
 
         if (startTimeComboBox != null) {
-            startTimeComboBox.valueProperty().addListener((obs, oldValue, newValue) -> {
-                startTime = newValue;
-                updateSummary();
-            });
+            startTimeComboBox.valueProperty().addListener(
+                    (obs, oldValue, newValue) -> {
+                        startTime = newValue;
+                        updateSummary();
+                    }
+            );
         }
-
 
         // ================= END TIME LISTENER =================
 
         if (endTimeComboBox != null) {
-            endTimeComboBox.valueProperty().addListener((obs, oldValue, newValue) -> {
-                endTime = newValue;
-                updateSummary();
-            });
+            endTimeComboBox.valueProperty().addListener(
+                    (obs, oldValue, newValue) -> {
+                        endTime = newValue;
+                        updateSummary();
+                    }
+            );
         }
     }
 
     /* ================= STEP 4: SUMMARY / SUBMIT ================= */
 
     private void updateSummary() {
+
         if (summaryClassroomLabel != null) {
-            summaryClassroomLabel.setText(selectedClassroom != null
-                    ? selectedClassroom.getClassroomName()
-                    : "Not selected");
+            summaryClassroomLabel.setText(
+                    selectedClassroom != null
+                            ? selectedClassroom.getClassroomName()
+                            : "Not selected"
+            );
         }
 
         if (summaryEquipmentContainer != null) {
             summaryEquipmentContainer.getChildren().clear();
+
             if (cartItems.isEmpty()) {
-                Label empty = new Label("No equipment selected");
-                empty.getStyleClass().add("summary-field-value");
-                summaryEquipmentContainer.getChildren().add(empty);
+
+                Label empty =
+                        new Label("No equipment selected");
+
+                empty.getStyleClass().add(
+                        "summary-field-value"
+                );
+
+                summaryEquipmentContainer.getChildren().add(
+                        empty
+                );
+
             } else {
+
                 for (ReservationItem item : cartItems) {
-                    Label l = new Label(item.getEquipmentName() + " × " + item.getQuantity());
-                    l.getStyleClass().add("summary-field-value");
-                    summaryEquipmentContainer.getChildren().add(l);
+
+                    Label l = new Label(
+                            item.getEquipmentName()
+                                    + " × "
+                                    + item.getQuantity()
+                    );
+
+                    l.getStyleClass().add(
+                            "summary-field-value"
+                    );
+
+                    summaryEquipmentContainer.getChildren().add(
+                            l
+                    );
                 }
             }
         }
 
         if (summaryDateLabel != null) {
-            summaryDateLabel.setText(reservationDate != null
-                    ? reservationDate.toString() : "Not selected");
+            summaryDateLabel.setText(
+                    reservationDate != null
+                            ? reservationDate.toString()
+                            : "Not selected"
+            );
         }
 
+        // SUMMARY TIME - 12-hour AM/PM format
         if (summaryTimeLabel != null) {
-            summaryTimeLabel.setText(startTime != null && endTime != null
-                    ? startTime + " - " + endTime : "Not selected");
+            summaryTimeLabel.setText(
+                    startTime != null && endTime != null
+                            ? startTime.format(TIME_FORMATTER)
+                            + " – "
+                            + endTime.format(TIME_FORMATTER)
+                            : "Not selected"
+            );
         }
     }
 
     @FXML
     private void handleCheckAvailability() {
+
         String problem = validateForm();
+
         if (problem != null) {
-            setAvailability(false, "✗ " + problem, "Please review your reservation details.");
+            setAvailability(
+                    false,
+                    "✗ " + problem,
+                    "Please review your reservation details."
+            );
             return;
         }
-        setAvailability(true, "✓ All resources are available",
-                "for the selected schedule.");
+
+        setAvailability(
+                true,
+                "✓ All resources are available",
+                "for the selected schedule."
+        );
+
         if (submitReservationButton != null) {
             submitReservationButton.setDisable(false);
         }
@@ -484,7 +686,9 @@ public class MakeReservationContentController {
 
     @FXML
     private void handleSubmitReservation() {
+
         String problem = validateForm();
+
         if (problem != null) {
             setStatus(problem, true);
             return;
@@ -492,76 +696,158 @@ public class MakeReservationContentController {
 
         try {
             var user = SessionManager.getCurrentUser();
+
             if (user == null) {
-                setStatus("No active session. Log in again.", true);
+                setStatus(
+                        "No active session. Log in again.",
+                        true
+                );
                 return;
             }
 
-            String code = "RES-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+            String code =
+                    "RES-"
+                            + UUID.randomUUID()
+                            .toString()
+                            .substring(0, 8)
+                            .toUpperCase();
 
-            Reservation reservation = new Reservation(
-                    code, user.getUserId(), selectedClassroom.getClassroomId(),
-                    reservationDate, startTime, endTime
+            Reservation reservation =
+                    new Reservation(
+                            code,
+                            user.getUserId(),
+                            selectedClassroom.getClassroomId(),
+                            reservationDate,
+                            startTime,
+                            endTime
+                    );
+
+            reservation.setUserName(
+                    user.getFullName()
             );
-            reservation.setUserName(user.getFullName());
-            reservation.setClassroomName(selectedClassroom.getClassroomName());
+
+            reservation.setClassroomName(
+                    selectedClassroom.getClassroomName()
+            );
+
             reservation.setStatus("Pending");
 
-            boolean ok = reservationService.createReservationWithItems(
-                    reservation, new ArrayList<>(cartItems));
+            boolean ok =
+                    reservationService.createReservationWithItems(
+                            reservation,
+                            new ArrayList<>(cartItems)
+                    );
 
             if (ok) {
-                setStatus("✓ Reservation submitted! Code: " + code, false);
+                setStatus(
+                        "✓ Reservation submitted! Code: " + code,
+                        false
+                );
+
                 resetForm();
+
             } else {
-                setStatus("✗ Failed to submit reservation.", true);
+                setStatus(
+                        "✗ Failed to submit reservation.",
+                        true
+                );
             }
+
         } catch (Exception e) {
-            setStatus("✗ Error: " + e.getMessage(), true);
+            setStatus(
+                    "✗ Error: " + e.getMessage(),
+                    true
+            );
+
             e.printStackTrace();
         }
     }
 
     private String validateForm() {
-        if (selectedClassroom == null) return "Please select a classroom.";
-        if (cartItems.isEmpty()) return "Please add at least one equipment.";
-        if (reservationDate == null) return "Please select a date.";
-        if (startTime == null || endTime == null) return "Please select start and end time.";
-        if (!startTime.isBefore(endTime)) return "End time must be after start time.";
+
+        if (selectedClassroom == null) {
+            return "Please select a classroom.";
+        }
+
+        if (cartItems.isEmpty()) {
+            return "Please add at least one equipment.";
+        }
+
+        if (reservationDate == null) {
+            return "Please select a date.";
+        }
+
+        if (startTime == null || endTime == null) {
+            return "Please select start and end time.";
+        }
+
+        if (!startTime.isBefore(endTime)) {
+            return "End time must be after start time.";
+        }
+
         return null;
     }
 
     private void resetForm() {
+
         cartItems.clear();
         reservationDate = null;
         startTime = null;
         endTime = null;
 
-        if (reservationDatePicker != null) reservationDatePicker.setValue(null);
-        if (startTimeComboBox != null) startTimeComboBox.getSelectionModel().clearSelection();
-        if (endTimeComboBox != null) endTimeComboBox.getSelectionModel().clearSelection();
-        if (submitReservationButton != null) submitReservationButton.setDisable(true);
+        if (reservationDatePicker != null) {
+            reservationDatePicker.setValue(null);
+        }
+
+        if (startTimeComboBox != null) {
+            startTimeComboBox.getSelectionModel().clearSelection();
+        }
+
+        if (endTimeComboBox != null) {
+            endTimeComboBox.getSelectionModel().clearSelection();
+        }
+
+        if (submitReservationButton != null) {
+            submitReservationButton.setDisable(true);
+        }
 
         rebuildEquipmentRows();
         updateSummary();
     }
 
-    /* ================= Helpers ================= */
+    /* ================= HELPERS ================= */
 
-    private void setStatus(String message, boolean isError) {
+    private void setStatus(
+            String message,
+            boolean isError
+    ) {
         if (availabilityTitleLabel != null) {
-            availabilityTitleLabel.setText(isError ? "✗ " + message : message);
+            availabilityTitleLabel.setText(
+                    isError
+                            ? "✗ " + message
+                            : message
+            );
         }
+
         if (availabilityMessageLabel != null) {
             availabilityMessageLabel.setText("");
         }
-        System.out.println((isError ? "[ERROR] " : "[OK] ") + message);
+
+        System.out.println(
+                (isError ? "[ERROR] " : "[OK] ")
+                        + message
+        );
     }
 
-    private void setAvailability(boolean ok, String title, String message) {
+    private void setAvailability(
+            boolean ok,
+            String title,
+            String message
+    ) {
         if (availabilityTitleLabel != null) {
             availabilityTitleLabel.setText(title);
         }
+
         if (availabilityMessageLabel != null) {
             availabilityMessageLabel.setText(message);
         }

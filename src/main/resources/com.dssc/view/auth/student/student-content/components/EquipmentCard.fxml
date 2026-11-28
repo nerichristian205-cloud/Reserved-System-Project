@@ -7,29 +7,85 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox styleClass="item-card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.dssc.controller.auth.student.EquipmentCardController">
+<VBox alignment="TOP_LEFT"
+      prefWidth="300.0"
+      minWidth="300.0"
+      maxWidth="300.0"
+      spacing="10.0"
+      styleClass="equip-card"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.dssc.controller.auth.student.EquipmentCardController">
+
     <children>
-        <ImageView fx:id="equipmentImageView" fitHeight="150.0" fitWidth="250.0" preserveRatio="true" styleClass="equipment-image" />
-        <HBox alignment="CENTER_LEFT" styleClass="item-title-row">
+
+        <!-- Equipment Image -->
+        <ImageView fx:id="equipmentImageView"
+                   fitWidth="276.0"
+                   fitHeight="150.0"
+                   smooth="true"
+                   preserveRatio="false"
+                   styleClass="equipment-image"/>
+
+        <!-- Name and Code -->
+        <HBox alignment="CENTER_LEFT"
+              spacing="5.0"
+              styleClass="equip-row-name">
             <children>
-                <Label fx:id="equipmentNameLabel" styleClass="item-title" text="Equipment Name" />
-                <Region HBox.hgrow="ALWAYS" />
-                <Label fx:id="equipmentCodeLabel" styleClass="item-code" text="EQ-000" />
+                <Label fx:id="equipmentNameLabel"
+                       styleClass="equip-name"
+                       text="Equipment Name"
+                       wrapText="true"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label fx:id="equipmentCodeLabel"
+                       styleClass="equip-id"
+                       text="EQ-000"/>
             </children>
         </HBox>
-        <Label fx:id="equipmentInfoLabel" styleClass="item-subtitle" text="Description here" />
-        <HBox alignment="CENTER_LEFT" styleClass="item-badge-row">
+
+        <!-- Description -->
+        <Label fx:id="equipmentInfoLabel"
+               styleClass="equip-desc"
+               text="Equipment description"
+               wrapText="true"/>
+
+        <!-- Availability and Status -->
+        <HBox alignment="CENTER_LEFT"
+              spacing="6.0"
+              styleClass="equip-row-avail">
             <children>
-                <Label fx:id="equipmentAvailableLabel" styleClass="item-available-text" text="Available: 0 of 0" />
-                <Region HBox.hgrow="ALWAYS" />
-                <Label fx:id="equipmentStatusLabel" styleClass="status-pill" text="Status" />
+                <Label fx:id="equipmentAvailableLabel"
+                       styleClass="equip-avail"
+                       text="Available: 0"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label fx:id="equipmentStatusLabel"
+                       styleClass="badge, badge-available"
+                       text="Available"/>
             </children>
         </HBox>
-        <HBox spacing="10.0" styleClass="item-actions">
+
+        <!-- Action Buttons -->
+        <HBox alignment="CENTER"
+              spacing="10.0"
+              styleClass="equip-btns">
             <children>
-                <Button fx:id="viewDetailsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleViewDetails" styleClass="btn-outline" text="View Details" HBox.hgrow="ALWAYS" />
-                <Button fx:id="addToReservationButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleAddToReservation" styleClass="btn-primary" text="Add to Reservation" HBox.hgrow="ALWAYS" />
+                <Button fx:id="viewDetailsButton"
+                        text="View Details"
+                        mnemonicParsing="false"
+                        onAction="#handleViewDetails"
+                        styleClass="btn-outline, btn-card, btn-card-left"/>
+
+                <Button fx:id="addToReservationButton"
+                        text="Add to Reservation"
+                        mnemonicParsing="false"
+                        onAction="#handleAddToReservation"
+                        styleClass="btn-primary, btn-card, btn-card-right"/>
             </children>
         </HBox>
+
     </children>
 </VBox>
