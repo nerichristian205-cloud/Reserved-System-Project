@@ -1,6 +1,8 @@
+
 package com.dssc.controller.auth.student;
 
 import com.dssc.model.User;
+import com.dssc.model.Classroom;
 import com.dssc.util.SessionManager;
 
 import java.io.IOException;
@@ -20,6 +22,7 @@ import javafx.stage.Stage;
 public class StudentDashboardController {
 
     @FXML private BorderPane rootPane;
+
     @FXML private Button dashboardButton;
     @FXML private Button classroomsButton;
     @FXML private Button equipmentButton;
@@ -31,6 +34,7 @@ public class StudentDashboardController {
     @FXML private Label userInitialLabel;
     @FXML private Label userInfoLabel;
     @FXML private Label roleLabel;
+
     @FXML private StackPane contentArea;
 
     // Window controls
@@ -40,40 +44,62 @@ public class StudentDashboardController {
 
     private Button activeButton;
 
+
+    // =========================================
+    // INITIALIZE
+    // =========================================
+
     @FXML
     public void initialize() {
+
         loadUserInformation();
-        loadDashboardContent();
-        setActiveButton(dashboardButton);
+
+        handleDashboardNav();
     }
 
+
+    // =========================================
+    // LOAD USER INFORMATION
+    // =========================================
+
     private void loadUserInformation() {
+
         User currentUser = SessionManager.getCurrentUser();
 
         if (currentUser == null) {
+
             System.err.println("No active user session found.");
             return;
         }
 
         String fullName = currentUser.getFullName();
+
         if (fullName == null || fullName.trim().isEmpty()) {
             fullName = "User";
         }
 
         userInfoLabel.setText(fullName);
-        userInitialLabel.setText(fullName.substring(0, 1).toUpperCase());
+
+        userInitialLabel.setText(
+                fullName.substring(0, 1).toUpperCase()
+        );
 
         String role;
+
         switch (currentUser.getRoleId()) {
+
             case 1:
                 role = "Student";
                 break;
+
             case 2:
                 role = "Faculty";
                 break;
+
             case 3:
                 role = "Admin";
                 break;
+
             default:
                 role = "Unknown Role";
                 break;
@@ -82,8 +108,14 @@ public class StudentDashboardController {
         roleLabel.setText(role);
     }
 
+
+    // =========================================
+    // DASHBOARD NAVIGATION
+    // =========================================
+
     @FXML
     private void handleDashboardNav() {
+
         loadContent(
                 "/com.dssc/view/auth/student/student-content/DashboardContent.fxml",
                 "Dashboard",
@@ -91,17 +123,124 @@ public class StudentDashboardController {
         );
     }
 
+
+    // =========================================
+    // CLASSROOM LIST NAVIGATION
+    // =========================================
+
     @FXML
     private void handleClassroomNav() {
-        loadContent(
-                "/com.dssc/view/auth/student/student-content/ClassroomContent.fxml",
-                "Classrooms",
-                classroomsButton
-        );
+
+        String fxmlPath =
+                "/com.dssc/view/auth/student/student-content/ClassroomContent.fxml";
+
+        try {
+
+            URL resource = getClass().getResource(fxmlPath);
+
+            if (resource == null) {
+
+                System.err.println("ClassroomContent.fxml not found!");
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
+
+            Parent content = loader.load();
+
+            ClassroomContentController controller =
+                    loader.getController();
+
+            // Pass this dashboard controller
+            controller.setDashboardController(this);
+
+            // Display classroom list
+            contentArea.getChildren().setAll(content);
+
+            // Update page title
+            pageTitleLabel.setText("Classrooms");
+
+            // Keep Classroom navigation active
+            setActiveButton(classroomsButton);
+
+        } catch (IOException e) {
+
+            System.err.println("Failed to load Classroom Content.");
+            e.printStackTrace();
+        }
     }
+
+
+    // =========================================
+    // OPEN CLASSROOM DETAILS
+    // =========================================
+
+    public void showClassroomDetails(Classroom classroom) {
+
+        if (classroom == null) {
+            return;
+        }
+
+        String fxmlPath =
+                "/com.dssc/view/auth/student/student-content/ClassroomDetails.fxml";
+
+        try {
+
+            URL resource = getClass().getResource(fxmlPath);
+
+            if (resource == null) {
+
+                System.err.println("FXML file not found: " + fxmlPath);
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
+
+            Parent content = loader.load();
+
+            ClassroomDetailsController controller =
+                    loader.getController();
+
+            // Pass Dashboard Controller
+            controller.setDashboardController(this);
+
+            // Pass Selected Classroom Data
+            controller.setClassroom(classroom);
+
+            // Display Details Page
+            contentArea.getChildren().setAll(content);
+
+            // Update Page Title
+            pageTitleLabel.setText("Classroom Details");
+
+            // Keep Classroom Navigation Active
+            setActiveButton(classroomsButton);
+
+        } catch (IOException e) {
+
+            System.err.println("Failed to load Classroom Details page.");
+            e.printStackTrace();
+        }
+    }
+
+
+    // =========================================
+    // RETURN TO CLASSROOM LIST
+    // =========================================
+
+    public void showClassroomList() {
+
+        handleClassroomNav();
+    }
+
+
+    // =========================================
+    // EQUIPMENT NAVIGATION
+    // =========================================
 
     @FXML
     private void handleEquipmentNav() {
+
         loadContent(
                 "/com.dssc/view/auth/student/student-content/EquipmentContent.fxml",
                 "Equipment",
@@ -109,8 +248,14 @@ public class StudentDashboardController {
         );
     }
 
+
+    // =========================================
+    // MAKE RESERVATION NAVIGATION
+    // =========================================
+
     @FXML
     private void handleMakeReservationNav() {
+
         loadContent(
                 "/com.dssc/view/auth/student/student-content/MakeReservationContent.fxml",
                 "Make Reservation",
@@ -118,8 +263,14 @@ public class StudentDashboardController {
         );
     }
 
+
+    // =========================================
+    // MY RESERVATIONS NAVIGATION
+    // =========================================
+
     @FXML
     private void handleMyReservationsNav() {
+
         loadContent(
                 "/com.dssc/view/auth/student/student-content/MyReservationsContent.fxml",
                 "My Reservations",
@@ -127,13 +278,10 @@ public class StudentDashboardController {
         );
     }
 
-    private void loadDashboardContent() {
-        loadContent(
-                "/com.dssc/view/auth/student/student-content/DashboardContent.fxml",
-                "Dashboard",
-                dashboardButton
-        );
-    }
+
+    // =========================================
+    // REUSABLE CONTENT LOADER
+    // =========================================
 
     private void loadContent(
             String fxmlPath,
@@ -141,44 +289,68 @@ public class StudentDashboardController {
             Button selectedButton) {
 
         try {
+
             URL resource = getClass().getResource(fxmlPath);
 
             if (resource == null) {
+
                 System.err.println("FXML file not found: " + fxmlPath);
                 return;
             }
 
             FXMLLoader loader = new FXMLLoader(resource);
+
             Parent content = loader.load();
 
             contentArea.getChildren().setAll(content);
 
             pageTitleLabel.setText(pageTitle);
+
             setActiveButton(selectedButton);
 
         } catch (IOException e) {
+
             System.err.println("Failed to load content: " + fxmlPath);
             e.printStackTrace();
         }
     }
 
+
+    // =========================================
+    // ACTIVE NAVIGATION BUTTON
+    // =========================================
+
     private void setActiveButton(Button selectedButton) {
+
         if (activeButton != null) {
-            activeButton.getStyleClass().remove("nav-button-active");
+
+            activeButton.getStyleClass()
+                    .remove("nav-button-active");
         }
 
         activeButton = selectedButton;
 
-        if (activeButton != null && !activeButton.getStyleClass().contains("nav-button-active")) {
-            activeButton.getStyleClass().add("nav-button-active");
+        if (activeButton != null
+                && !activeButton.getStyleClass()
+                .contains("nav-button-active")) {
+
+            activeButton.getStyleClass()
+                    .add("nav-button-active");
         }
     }
 
+
+    // =========================================
+    // LOGOUT
+    // =========================================
+
     @FXML
     private void handleLogout() {
+
         SessionManager.clearSession();
 
         try {
+
             FXMLLoader loader = new FXMLLoader(
                     Objects.requireNonNull(
                             getClass().getResource(
@@ -188,35 +360,50 @@ public class StudentDashboardController {
             );
 
             Parent loginRoot = loader.load();
+
             Stage stage = (Stage) rootPane.getScene().getWindow();
+
             stage.getScene().setRoot(loginRoot);
 
         } catch (IOException | NullPointerException e) {
+
             System.err.println("Failed to return to Login screen.");
             e.printStackTrace();
         }
     }
 
-    // Window controls
+
+    // =========================================
+    // WINDOW CONTROLS
+    // =========================================
+
     @FXML
     private void handleMinimize(ActionEvent event) {
+
         Stage stage = (Stage) rootPane.getScene().getWindow();
+
         if (stage != null) {
             stage.setIconified(true);
         }
     }
 
+
     @FXML
     private void handleFullscreen(ActionEvent event) {
+
         Stage stage = (Stage) rootPane.getScene().getWindow();
+
         if (stage != null) {
             stage.setFullScreen(!stage.isFullScreen());
         }
     }
 
+
     @FXML
     private void handleClose(ActionEvent event) {
+
         Stage stage = (Stage) rootPane.getScene().getWindow();
+
         if (stage != null) {
             stage.close();
         }

@@ -6,11 +6,8 @@ import com.dssc.model.Classroom;
 import com.dssc.service.ClassroomService;
 import com.dssc.service.impl.ClassroomServiceImpl;
 
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.FlowPane;
@@ -24,17 +21,35 @@ import java.util.stream.Collectors;
 
 public class ClassroomContentController {
 
-
+    // =========================================
     // BACKEND SERVICE
-
+    // =========================================
 
     private final ClassroomService classroomService =
             new ClassroomServiceImpl(new ClassroomDAOImpl());
 
     private List<Classroom> classroomList = new ArrayList<>();
 
-     FXML COMPONENTS;
 
+    // =========================================
+    // DASHBOARD CONTROLLER
+    // =========================================
+
+    private StudentDashboardController dashboardController;
+
+    public void setDashboardController(
+            StudentDashboardController dashboardController) {
+
+        this.dashboardController = dashboardController;
+
+        // Refresh cards after the dashboard controller is assigned
+        applyFilters();
+    }
+
+
+    // =========================================
+    // FXML COMPONENTS
+    // =========================================
 
     @FXML
     private TextField classroomSearchField;
@@ -52,8 +67,9 @@ public class ClassroomContentController {
     private FlowPane classroomCardsPane;
 
 
+    // =========================================
     // INITIALIZE
-
+    // =========================================
 
     @FXML
     public void initialize() {
@@ -63,8 +79,9 @@ public class ClassroomContentController {
     }
 
 
+    // =========================================
     // INITIALIZE FILTERS
-
+    // =========================================
 
     private void initializeFilters() {
 
@@ -93,8 +110,9 @@ public class ClassroomContentController {
     }
 
 
+    // =========================================
     // LOAD CLASSROOMS
-
+    // =========================================
 
     private void loadClassrooms() {
 
@@ -108,8 +126,10 @@ public class ClassroomContentController {
         applyFilters();
     }
 
-    // POPULATE CATEGORY FILTER
 
+    // =========================================
+    // POPULATE CATEGORY FILTER
+    // =========================================
 
     private void populateCategoryFilter() {
 
@@ -130,8 +150,9 @@ public class ClassroomContentController {
     }
 
 
+    // =========================================
     // SEARCH HANDLER
-
+    // =========================================
 
     @FXML
     private void handleClassroomSearch() {
@@ -139,7 +160,10 @@ public class ClassroomContentController {
         applyFilters();
     }
 
+
+    // =========================================
     // FILTER HANDLER
+    // =========================================
 
     @FXML
     private void handleClassroomFilterChanged() {
@@ -147,7 +171,10 @@ public class ClassroomContentController {
         applyFilters();
     }
 
+
+    // =========================================
     // APPLY FILTERS AND SORTING
+    // =========================================
 
     private void applyFilters() {
 
@@ -196,7 +223,11 @@ public class ClassroomContentController {
 
                 .collect(Collectors.toList());
 
+
+        // =========================================
         // SORTING
+        // =========================================
+
         String selectedSort = classroomSortComboBox.getValue();
 
         if (selectedSort != null) {
@@ -216,6 +247,7 @@ public class ClassroomContentController {
 
                     break;
 
+
                 case "Capacity (Low to High)":
 
                     filteredClassrooms.sort(
@@ -226,6 +258,7 @@ public class ClassroomContentController {
 
                     break;
 
+
                 case "Capacity (High to Low)":
 
                     filteredClassrooms.sort(
@@ -235,6 +268,7 @@ public class ClassroomContentController {
                     );
 
                     break;
+
 
                 default:
 
@@ -254,9 +288,10 @@ public class ClassroomContentController {
         displayClassrooms(filteredClassrooms);
     }
 
-    // ==============================
+
+    // =========================================
     // DYNAMIC CLASSROOM CARDS
-    // ==============================
+    // =========================================
 
     private void displayClassrooms(List<Classroom> classrooms) {
 
@@ -282,6 +317,11 @@ public class ClassroomContentController {
                 ClassroomCardController cardController =
                         loader.getController();
 
+                // Pass dashboard controller to card
+                cardController.setDashboardController(
+                        dashboardController
+                );
+
                 // Set classroom information
                 cardController.setClassroom(classroom);
 
@@ -306,107 +346,13 @@ public class ClassroomContentController {
         );
     }
 
-    // EXISTING BUTTON HANDLERS
 
-
-    @FXML
-    private void handleViewClassroomDetails(ActionEvent event) {
-
-        Button button = (Button) event.getSource();
-
-        String classroomCode = (String) button.getUserData();
-
-        if (classroomCode == null) {
-            return;
-        }
-
-        Classroom classroom =
-                classroomService.findByCode(classroomCode);
-
-        if (classroom == null) {
-
-            showAlert(
-                    Alert.AlertType.ERROR,
-                    "Classroom Not Found",
-                    "Unable to retrieve classroom information."
-            );
-
-            return;
-        }
-
-        String details =
-                "Classroom Name: " + safe(classroom.getClassroomName())
-                        + "\nClassroom Code: " + safe(classroom.getClassroomCode())
-                        + "\nCategory: " + safe(classroom.getCategoryName())
-                        + "\nBuilding: " + safe(classroom.getBuildingName())
-                        + "\nCapacity: " + classroom.getCapacity()
-                        + "\nStatus: " + safe(classroom.getStatus())
-                        + "\n\nDescription: "
-                        + safe(classroom.getDescription());
-
-        showAlert(
-                Alert.AlertType.INFORMATION,
-                "Classroom Details",
-                details
-        );
-    }
-
-    @FXML
-    private void handleSelectClassroom(ActionEvent event) {
-
-        Button button = (Button) event.getSource();
-
-        String classroomCode = (String) button.getUserData();
-
-        if (classroomCode == null) {
-            return;
-        }
-
-        Classroom classroom =
-                classroomService.findByCode(classroomCode);
-
-        if (classroom == null) {
-
-            showAlert(
-                    Alert.AlertType.ERROR,
-                    "Classroom Not Found",
-                    "Unable to select this classroom."
-            );
-
-            return;
-        }
-
-        showAlert(
-                Alert.AlertType.INFORMATION,
-                "Classroom Selected",
-                "You selected:\n"
-                        + classroom.getClassroomName()
-                        + "\n\nReservation workflow integration "
-                        + "will be connected next."
-        );
-    }
-
-    // ==============================
+    // =========================================
     // HELPER METHODS
-    // ==============================
+    // =========================================
 
     private String safe(String value) {
 
         return value == null ? "" : value;
-    }
-
-    private void showAlert(
-            Alert.AlertType type,
-            String title,
-            String message
-    ) {
-
-        Alert alert = new Alert(type);
-
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-
-        alert.showAndWait();
     }
 }

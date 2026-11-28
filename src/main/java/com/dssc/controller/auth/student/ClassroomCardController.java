@@ -1,4 +1,3 @@
-
 package com.dssc.controller.auth.student;
 
 import com.dssc.model.Classroom;
@@ -24,6 +23,46 @@ public class ClassroomCardController {
     @FXML
     private Label classroomStatusLabel;
 
+
+    // =========================================
+    // CURRENT CLASSROOM
+    // =========================================
+
+    private Classroom currentClassroom;
+
+    private StudentDashboardController dashboardController;
+
+
+    // =========================================
+    // SET DASHBOARD CONTROLLER
+    // =========================================
+
+    public void setDashboardController(
+            StudentDashboardController dashboardController) {
+
+        this.dashboardController = dashboardController;
+    }
+
+
+    // =========================================
+    // VIEW CLASSROOM DETAILS
+    // =========================================
+
+    @FXML
+    private void handleViewDetails() {
+
+        if (currentClassroom == null || dashboardController == null) {
+            return;
+        }
+
+        dashboardController.showClassroomDetails(currentClassroom);
+    }
+
+
+    // =========================================
+    // SET CLASSROOM INFORMATION
+    // =========================================
+
     /**
      * Sets the classroom information displayed in this card.
      */
@@ -32,6 +71,8 @@ public class ClassroomCardController {
         if (classroom == null) {
             return;
         }
+
+        currentClassroom = classroom;
 
         classroomNameLabel.setText(
                 safeText(classroom.getClassroomName())
@@ -59,13 +100,24 @@ public class ClassroomCardController {
         );
 
         if ("Active".equalsIgnoreCase(status)) {
-            classroomStatusLabel.getStyleClass().add("status-available");
+
+            classroomStatusLabel.getStyleClass()
+                    .add("status-available");
+
         } else {
-            classroomStatusLabel.getStyleClass().add("status-unavailable");
+
+            classroomStatusLabel.getStyleClass()
+                    .add("status-unavailable");
         }
     }
 
+
+    // =========================================
+    // SAFE TEXT
+    // =========================================
+
     private String safeText(String value) {
+
         return value == null ? "" : value;
     }
 }
