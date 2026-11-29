@@ -16,7 +16,7 @@
             <children>
                 <VBox spacing="4.0">
                     <children>
-                        <Label fx:id="welcomeLabel" styleClass="welcome-title" text="Welcome back, Juan!" />
+                        <Label fx:id="welcomeLabel" styleClass="welcome-title" text="Welcome back, " />
                         <Label fx:id="welcomeSubtitleLabel" styleClass="welcome-subtitle" text="Here's an overview of your reservations." />
                     </children>
                 </VBox>
@@ -33,7 +33,7 @@
                                         <VBox alignment="CENTER_LEFT">
                                             <children>
                                                 <Label fx:id="availableClassroomsLabel" styleClass="stat-value" text="0" />
-                                                <Label styleClass="stat-label" text="Available Classrooms" />
+                                                <Label styleClass="stat-label" text="Active Classrooms" />
                                             </children>
                                         </VBox>
                                     </children>
@@ -44,7 +44,7 @@
                                         <VBox alignment="CENTER_LEFT">
                                             <children>
                                                 <Label fx:id="availableEquipmentLabel" styleClass="stat-value" text="0" />
-                                                <Label styleClass="stat-label" text="Available Equipment" />
+                                                <Label styleClass="stat-label" text="Total Equipment" />
                                             </children>
                                         </VBox>
                                     </children>
@@ -71,7 +71,7 @@
                                         <VBox alignment="CENTER_LEFT">
                                             <children>
                                                 <Label fx:id="usedClassroomsLabel" styleClass="stat-value" text="0" />
-                                                <Label styleClass="stat-label" text="Used Classrooms" />
+                                                <Label styleClass="stat-label" text="Reserved Classrooms" />
                                             </children>
                                         </VBox>
                                     </children>
@@ -82,7 +82,7 @@
                                         <VBox alignment="CENTER_LEFT">
                                             <children>
                                                 <Label fx:id="usedEquipmentLabel" styleClass="stat-value" text="0" />
-                                                <Label styleClass="stat-label" text="Used Equipment" />
+                                                <Label styleClass="stat-label" text="Reserved Equipment" />
                                             </children>
                                         </VBox>
                                     </children>
