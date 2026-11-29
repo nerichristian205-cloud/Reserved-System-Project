@@ -402,7 +402,7 @@ public class MyReservationsContentController {
                         "cell-text"
                 );
 
-        equipmentLabel.setWrapText(true);
+
 
         equipmentLabel.setWrapText(true);
 
@@ -485,15 +485,16 @@ public class MyReservationsContentController {
 
     private Label createStatusLabel(String status) {
 
-        String safeStatus = status == null
-                ? "Unknown"
-                : status;
+        String safeStatus =
+                status == null || status.isBlank()
+                        ? "Unknown"
+                        : status.trim();
 
         Label label = new Label(safeStatus);
 
         label.getStyleClass().add("status-pill");
 
-        switch (safeStatus.toLowerCase()) {
+        switch (safeStatus.toLowerCase(Locale.ROOT)) {
 
             case "pending" ->
                     label.getStyleClass().add("status-pending");
@@ -568,9 +569,7 @@ public class MyReservationsContentController {
     // VIEW RESERVATION DETAILS
     // =========================================
 
-    // =========================================
-// VIEW RESERVATION DETAILS
-// =========================================
+
 
     private void handleViewDetails(
             ReservationDisplayData reservation) {
