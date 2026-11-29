@@ -1,100 +1,116 @@
 package com.dssc.view.dialog;
 
-import javafx.geometry.Pos;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Modality;
+import javafx.stage.Window;
+
+import java.io.IOException;
+import java.util.Objects;
 
 public class ReservationSuccessDialog {
 
     private final Dialog<Void> dialog = new Dialog<>();
 
     public ReservationSuccessDialog(
+            Window owner,
             String reservationCode,
+            Runnable onViewReservations,
             Runnable onMakeAnother
     ) {
-        createDialog(reservationCode, onMakeAnother);
+        createDialog(
+                owner,
+                reservationCode,
+                onViewReservations,
+                onMakeAnother
+        );
     }
 
     private void createDialog(
+            Window owner,
             String reservationCode,
+            Runnable onViewReservations,
             Runnable onMakeAnother
     ) {
-        dialog.setTitle("Reservation Submitted");
-        dialog.setHeaderText(null);
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    Objects.requireNonNull(
+                            getClass().getResource(
+                                    "/com.dssc/view/auth/dialog/reservation-submitted.fxml"
+                            )
+                    )
+            );
 
-        DialogPane pane = dialog.getDialogPane();
+            StackPane root = loader.load();
 
-        Label icon = new Label("✓");
-        icon.setStyle(
-                "-fx-background-color: #22c55e;"
-                        + "-fx-text-fill: white;"
-                        + "-fx-font-size: 32px;"
-                        + "-fx-font-weight: bold;"
-                        + "-fx-min-width: 75px;"
-                        + "-fx-min-height: 75px;"
-                        + "-fx-alignment: center;"
-                        + "-fx-background-radius: 50%;"
-        );
+            DialogPane dialogPane = dialog.getDialogPane();
 
-        Label title = new Label("Reservation Submitted!");
-        title.setStyle(
-                "-fx-font-size: 24px;"
-                        + "-fx-font-weight: bold;"
-                        + "-fx-text-fill: #163451;"
-        );
+            dialog.setTitle("Reservation Submitted");
+            dialog.setHeaderText(null);
+            dialog.setResizable(false);
 
-        Label code = new Label(
-                "Your reservation code: " + reservationCode
-        );
+            if (owner != null) {
+                dialog.initOwner(owner);
+                dialog.initModality(Modality.WINDOW_MODAL);
+            } else {
+                dialog.initModality(Modality.APPLICATION_MODAL);
+            }
 
-        Label pending = new Label("Pending");
-        pending.setStyle(
-                "-fx-background-color: #fef3c7;"
-                        + "-fx-text-fill: #b45309;"
-                        + "-fx-font-weight: bold;"
-                        + "-fx-padding: 8 20 8 20;"
-                        + "-fx-background-radius: 20;"
-        );
+            dialogPane.setContent(root);
+            dialogPane.setStyle(
+                    "-fx-background-color: transparent;"
+                            + "-fx-padding: 0;"
+            );
 
-        Label message = new Label(
-                "Please wait for the admin to review your request."
-        );
-        message.setWrapText(true);
+            Label reservationMessage = (Label) loader.getNamespace().get(
+                    "reservationMessage"
+            );
 
-        Button makeAnother = new Button("Make Another");
-        Button close = new Button("Close");
+            Button viewReservationsButton = (Button) loader.getNamespace().get(
+                    "viewReservationsButton"
+            );
 
-        makeAnother.setOnAction(event -> {
-            dialog.close();
-            onMakeAnother.run();
-        });
+            Button makeAnotherButton = (Button) loader.getNamespace().get(
+                    "makeAnotherButton"
+            );
 
-        close.setOnAction(event -> dialog.close());
+            if (reservationMessage != null) {
+                reservationMessage.setText(
+                        "Your reservation " + reservationCode
+                                + " was saved successfully."
+                );
+            }
 
-        HBox buttons = new HBox(15, makeAnother, close);
-        buttons.setAlignment(Pos.CENTER);
+            if (viewReservationsButton != null) {
+                viewReservationsButton.setOnAction(event -> {
+                    dialog.close();
 
-        VBox content = new VBox(
-                20,
-                icon,
-                title,
-                code,
-                pending,
-                message,
-                buttons
-        );
+                    if (onViewReservations != null) {
+                        onViewReservations.run();
+                    }
+                });
+            }
 
-        content.setAlignment(Pos.CENTER);
-        content.setPadding(
-                new javafx.geometry.Insets(30)
-        );
+            if (makeAnotherButton != null) {
+                makeAnotherButton.setOnAction(event -> {
+                    dialog.close();
 
-        pane.setContent(content);
-        pane.setStyle("-fx-background-color: white;");
+                    if (onMakeAnother != null) {
+                        onMakeAnother.run();
+                    }
+                });
+            }
+
+        } catch (IOException exception) {
+            throw new RuntimeException(
+                    "Failed to load reservation success dialog.",
+                    exception
+            );
+        }
     }
 
     public void show() {

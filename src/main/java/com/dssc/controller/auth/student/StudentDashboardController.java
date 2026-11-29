@@ -496,6 +496,11 @@ public class StudentDashboardController {
         );
     }
 
+    //For Dialog
+    public void showMyReservations() {
+        handleMyReservationsNav();
+    }
+
 
     // =========================================
     // REUSABLE CONTENT LOADER

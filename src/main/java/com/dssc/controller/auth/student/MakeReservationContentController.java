@@ -1365,10 +1365,26 @@ public class MakeReservationContentController {
                             new ArrayList<>(cartItems)
                     );
 
+            //For Dialog
             if (ok) {
+
+                javafx.stage.Window owner = null;
+
+                if (submitReservationButton != null
+                        && submitReservationButton.getScene() != null) {
+
+                    owner = submitReservationButton
+                            .getScene()
+                            .getWindow();
+                }
+
                 ReservationSuccessDialog dialog =
                         new ReservationSuccessDialog(
+                                owner,
                                 code,
+                                dashboardController != null
+                                        ? dashboardController::showMyReservations
+                                        : null,
                                 this::resetForm
                         );
 
