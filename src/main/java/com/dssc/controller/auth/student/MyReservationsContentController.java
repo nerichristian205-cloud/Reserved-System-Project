@@ -1,82 +1,71 @@
-
 package com.dssc.controller.auth.student;
+
+import com.dssc.dao.impl.ReservationDAOImpl;
+import com.dssc.dao.impl.ReservationItemDAOImpl;
+import com.dssc.model.Reservation;
+import com.dssc.model.ReservationItem;
+import com.dssc.model.User;
+import com.dssc.util.SessionManager;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.control.DateCell;
+import javafx.geometry.Pos;
 import javafx.util.StringConverter;
 
-
-import java.util.Locale;
+import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class MyReservationsContentController {
 
-    // =========================================
     // FILTER CONTROLS
-    // =========================================
+    @FXML private ComboBox<String> statusFilter;
+    @FXML private DatePicker dateFilter;
+    @FXML private TextField searchField;
+    @FXML private Label reservationCountLabel;
 
-    @FXML
-    private ComboBox<String> statusFilter;
-
-    @FXML
-    private DatePicker dateFilter;
-
-    @FXML
-    private TextField searchField;
-
-    @FXML
-    private Label reservationCountLabel;
-
-
-    // =========================================
     // CONTENT CONTAINERS
-    // =========================================
+    @FXML private VBox reservationsTableContainer;
+    @FXML private VBox emptyStateContainer;
+    @FXML private VBox noResultsContainer;
 
-    @FXML
-    private VBox reservationsTableContainer;
+    // DATABASE
+    private final ReservationDAOImpl reservationDAO =
+            new ReservationDAOImpl();
 
-    @FXML
-    private VBox emptyStateContainer;
+    private final ReservationItemDAOImpl reservationItemDAO =
+            new ReservationItemDAOImpl();
 
-    @FXML
-    private VBox noResultsContainer;
-
-
-    // =========================================
     // RESERVATION DATA
-    // =========================================
-
-    /*
-     * Actual reservation records will be loaded from
-     * the database in the future.
-     *
-     * No dummy/sample records are created.
-     */
     private final List<ReservationDisplayData> reservations =
             new ArrayList<>();
 
     private final DateTimeFormatter dateFormatter =
             DateTimeFormatter.ofPattern("MMM dd, yyyy");
 
+    private final DateTimeFormatter timeFormatter =
+            DateTimeFormatter.ofPattern("h:mm a");
 
-    // =========================================
+    private final DateTimeFormatter dateTimeFormatter =
+            DateTimeFormatter.ofPattern("MMM dd, yyyy h:mm a");
+
     // INITIALIZATION
-    // =========================================
-
     @FXML
     public void initialize() {
 
@@ -84,14 +73,12 @@ public class MyReservationsContentController {
         initializeDateFilter();
         initializePageState();
 
-        System.out.println("My Reservations UI initialized.");
+        loadReservationsFromDatabase();
+
+        System.out.println("My Reservations initialized.");
     }
 
-
-    // =========================================
     // STATUS FILTER
-    // =========================================
-
     private void initializeStatusFilter() {
 
         if (statusFilter == null) {
@@ -108,30 +95,23 @@ public class MyReservationsContentController {
         statusFilter.setValue("All Status");
     }
 
-    // =========================================
-// DATE FILTER / CALENDAR SETUP
-// =========================================
-
+    // DATE FILTER
     private void initializeDateFilter() {
 
         if (dateFilter == null) {
             return;
         }
 
-        // Same date format as Make Reservation
         DateTimeFormatter formatter =
                 DateTimeFormatter.ofPattern("MMM dd, yyyy");
 
-        // Calendar-only input
         dateFilter.setEditable(false);
 
-        // Date display and conversion
         dateFilter.setConverter(
                 new StringConverter<LocalDate>() {
 
                     @Override
                     public String toString(LocalDate date) {
-
                         return date == null
                                 ? ""
                                 : date.format(formatter);
@@ -144,23 +124,18 @@ public class MyReservationsContentController {
                             return null;
                         }
 
-                        return LocalDate.parse(
-                                text,
-                                formatter
-                        );
+                        return LocalDate.parse(text, formatter);
                     }
                 }
         );
 
-        // Disable past dates
         dateFilter.setDayCellFactory(
                 picker -> new DateCell() {
 
                     @Override
                     public void updateItem(
                             LocalDate date,
-                            boolean empty
-                    ) {
+                            boolean empty) {
 
                         super.updateItem(date, empty);
 
@@ -170,18 +145,13 @@ public class MyReservationsContentController {
                             return;
                         }
 
-                        setDisable(
-                                date.isBefore(LocalDate.now())
-                        );
+                        setDisable(date.isBefore(LocalDate.now()));
                     }
                 }
         );
     }
 
-    // =========================================
     // INITIAL PAGE STATE
-    // =========================================
-
     private void initializePageState() {
 
         if (reservationsTableContainer != null) {
@@ -189,55 +159,156 @@ public class MyReservationsContentController {
         }
 
         updateReservationCount(0);
-
         showEmptyState();
     }
 
+    // LOAD DATABASE RECORDS
+    private void loadReservationsFromDatabase() {
 
-    // =========================================
-    // RESERVATION COUNT
-    // =========================================
+        reservations.clear();
 
-    private void updateReservationCount(int count) {
+        User currentUser = SessionManager.getCurrentUser();
 
-        if (reservationCountLabel == null) {
+        if (currentUser == null) {
+
+            showError(
+                    "Session Error",
+                    "No logged-in user was found.",
+                    "Please log in again to view your reservations."
+            );
+
+            showEmptyState();
             return;
         }
 
-        String text = count == 1
-                ? "1 Reservation"
-                : count + " Reservations";
+        try {
 
-        reservationCountLabel.setText(text);
+            // Fetch only the current student's reservations.
+            List<Reservation> databaseRecords =
+                    reservationDAO.getReservationsByUserId(
+                            currentUser.getUserId()
+                    );
+
+            if (databaseRecords == null
+                    || databaseRecords.isEmpty()) {
+
+                applyFilters();
+                return;
+            }
+
+            for (Reservation reservation : databaseRecords) {
+
+                if (reservation == null) {
+                    continue;
+                }
+
+                // Fetch equipment assigned to this reservation.
+                List<ReservationItem> equipmentItems =
+                        reservationItemDAO.getItemsByReservationId(
+                                reservation.getReservationId()
+                        );
+
+                String equipmentText =
+                        formatEquipment(equipmentItems);
+
+                String scheduleText =
+                        formatSchedule(
+                                reservation.getStartTime(),
+                                reservation.getEndTime()
+                        );
+
+                String submittedDate =
+                        reservation.getCreatedAt() == null
+                                ? "-"
+                                : reservation.getCreatedAt()
+                                .format(dateTimeFormatter);
+
+                reservations.add(
+                        new ReservationDisplayData(
+                                reservation.getReservationCode(),
+                                reservation.getClassroomName(),
+                                equipmentText,
+                                reservation.getReservationDate(),
+                                scheduleText,
+                                reservation.getStatus(),
+                                "-", // Purpose is not currently in Reservation table.
+                                submittedDate,
+                                reservation.getAdminRemarks()
+                        )
+                );
+            }
+
+            applyFilters();
+
+            System.out.println(
+                    "Loaded " + reservations.size()
+                            + " reservations for user ID "
+                            + currentUser.getUserId()
+            );
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+
+            reservations.clear();
+
+            updateReservationCount(0);
+            showEmptyState();
+
+            showError(
+                    "Database Error",
+                    "Unable to load your reservation records.",
+                    "Please check the database connection and try again."
+            );
+        }
     }
 
+    // FORMAT EQUIPMENT
+    private String formatEquipment(
+            List<ReservationItem> equipmentItems) {
 
-    // =========================================
-    // FILTER HANDLER
-    // =========================================
+        if (equipmentItems == null
+                || equipmentItems.isEmpty()) {
+            return "No equipment";
+        }
 
+        return equipmentItems.stream()
+                .filter(Objects::nonNull)
+                .map(item ->
+                        item.getEquipmentName()
+                                + " × "
+                                + item.getQuantity()
+                )
+                .collect(Collectors.joining(", "));
+    }
+
+    // FORMAT SCHEDULE
+    private String formatSchedule(
+            LocalTime startTime,
+            LocalTime endTime) {
+
+        if (startTime == null || endTime == null) {
+            return "-";
+        }
+
+        return startTime.format(timeFormatter)
+                + " - "
+                + endTime.format(timeFormatter);
+    }
+
+    // STATUS FILTER
     @FXML
     private void handleFilterChanged() {
-
         applyFilters();
     }
 
-
-    // =========================================
-    // SEARCH HANDLER
-    // =========================================
-
+    // SEARCH
     @FXML
     private void handleSearch() {
-
         applyFilters();
     }
 
-
-    // =========================================
     // RESET FILTERS
-    // =========================================
-
     @FXML
     private void handleResetFilters() {
 
@@ -254,15 +325,9 @@ public class MyReservationsContentController {
         }
 
         applyFilters();
-
-        System.out.println("Reservation filters reset.");
     }
 
-
-    // =========================================
     // APPLY FILTERS
-    // =========================================
-
     private void applyFilters() {
 
         if (reservationsTableContainer == null) {
@@ -271,49 +336,45 @@ public class MyReservationsContentController {
 
         reservationsTableContainer.getChildren().clear();
 
-        /*
-         * No database records have been loaded.
-         * Show the original empty state.
-         */
         if (reservations.isEmpty()) {
 
             updateReservationCount(0);
-
             showEmptyState();
-
             return;
         }
 
-        String selectedStatus = statusFilter != null
-                ? statusFilter.getValue()
-                : "All Status";
+        String selectedStatus =
+                statusFilter != null
+                        ? statusFilter.getValue()
+                        : "All Status";
 
-        LocalDate selectedDate = dateFilter != null
-                ? dateFilter.getValue()
-                : null;
+        LocalDate selectedDate =
+                dateFilter != null
+                        ? dateFilter.getValue()
+                        : null;
 
-        String searchKeyword = searchField != null
-                && searchField.getText() != null
-                ? searchField.getText()
-                .trim()
-                .toLowerCase(Locale.ROOT)
-                : "";
+        String searchKeyword =
+                searchField != null
+                        && searchField.getText() != null
+                        ? searchField.getText()
+                        .trim()
+                        .toLowerCase(Locale.ROOT)
+                        : "";
 
         List<ReservationDisplayData> filteredReservations =
                 reservations.stream()
 
-                        // Ignore invalid null records
                         .filter(Objects::nonNull)
 
-                        // STATUS FILTER
+                        // STATUS
                         .filter(reservation ->
-                                "All Status".equals(selectedStatus)
-                                        || selectedStatus == null
+                                selectedStatus == null
+                                        || "All Status".equals(selectedStatus)
                                         || safeText(reservation.getStatus())
                                         .equalsIgnoreCase(selectedStatus)
                         )
 
-                        // DATE FILTER
+                        // DATE
                         .filter(reservation ->
                                 selectedDate == null
                                         || selectedDate.equals(
@@ -321,7 +382,7 @@ public class MyReservationsContentController {
                                 )
                         )
 
-                        // RESERVATION ID SEARCH
+                        // SEARCH BY RESERVATION CODE
                         .filter(reservation ->
                                 searchKeyword.isEmpty()
                                         || safeText(
@@ -335,15 +396,11 @@ public class MyReservationsContentController {
 
         updateReservationCount(filteredReservations.size());
 
-        // No records match the selected filters.
         if (filteredReservations.isEmpty()) {
-
             showNoResultsState();
-
             return;
         }
 
-        // Display matching reservations.
         for (ReservationDisplayData reservation :
                 filteredReservations) {
 
@@ -355,11 +412,7 @@ public class MyReservationsContentController {
         showTableState();
     }
 
-
-    // =========================================
     // CREATE RESERVATION ROW
-    // =========================================
-
     private GridPane createReservationRow(
             ReservationDisplayData reservation) {
 
@@ -367,7 +420,6 @@ public class MyReservationsContentController {
 
         row.getStyleClass().add("table-row-box");
 
-        // Column proportions match the FXML table header.
         row.getColumnConstraints().addAll(
                 createColumn(15),
                 createColumn(14),
@@ -381,51 +433,43 @@ public class MyReservationsContentController {
         row.setMinHeight(65);
         row.setPrefHeight(GridPane.USE_COMPUTED_SIZE);
 
-        // Reservation ID
         Label reservationIdLabel =
                 createCellLabel(
                         safeText(reservation.getReservationId()),
                         "cell-text-bold"
                 );
 
-        // Classroom
         Label classroomLabel =
                 createCellLabel(
                         safeText(reservation.getClassroom()),
                         "cell-text"
                 );
 
-        // Equipment
         Label equipmentLabel =
                 createCellLabel(
                         safeText(reservation.getEquipment()),
                         "cell-text"
                 );
 
-
-
         equipmentLabel.setWrapText(true);
 
-        // Reservation Date
         Label dateLabel =
                 createCellLabel(
                         formatDate(reservation.getReservationDate()),
                         "cell-text"
                 );
 
-        // Schedule
         Label scheduleLabel =
                 createCellLabel(
                         safeText(reservation.getSchedule()),
                         "cell-text"
                 );
 
-        // Status
         Label statusLabel =
                 createStatusLabel(reservation.getStatus());
 
-        // Actions
-        VBox actionContainer = createActionButtons(reservation);
+        VBox actionContainer =
+                createActionButtons(reservation);
 
         row.add(reservationIdLabel, 0, 0);
         row.add(classroomLabel, 1, 0);
@@ -438,27 +482,15 @@ public class MyReservationsContentController {
         return row;
     }
 
+    // COLUMN
+    private ColumnConstraints createColumn(double percentage) {
 
-    // =========================================
-    // CREATE TABLE COLUMN
-    // =========================================
-
-    private javafx.scene.layout.ColumnConstraints createColumn(
-            double percentage) {
-
-        javafx.scene.layout.ColumnConstraints column =
-                new javafx.scene.layout.ColumnConstraints();
-
+        ColumnConstraints column = new ColumnConstraints();
         column.setPercentWidth(percentage);
-
         return column;
     }
 
-
-    // =========================================
-    // CREATE CELL LABEL
-    // =========================================
-
+    // CELL LABEL
     private Label createCellLabel(
             String text,
             String styleClass) {
@@ -470,19 +502,13 @@ public class MyReservationsContentController {
         );
 
         label.setMaxWidth(Double.MAX_VALUE);
-
         label.setWrapText(true);
-
         label.getStyleClass().add(styleClass);
 
         return label;
     }
 
-
-    // =========================================
     // STATUS BADGE
-    // =========================================
-
     private Label createStatusLabel(String status) {
 
         String safeStatus =
@@ -512,23 +538,15 @@ public class MyReservationsContentController {
         return label;
     }
 
-
-    // =========================================
     // ACTION BUTTONS
-    // =========================================
-
     private VBox createActionButtons(
             ReservationDisplayData reservation) {
 
         VBox actions = new VBox(6);
 
         actions.getStyleClass().add("table-action-container");
+        actions.setAlignment(Pos.CENTER);
 
-        actions.setAlignment(
-                javafx.geometry.Pos.CENTER
-        );
-
-        // View Details
         Button detailsButton = new Button("Details");
 
         detailsButton.getStyleClass().addAll(
@@ -536,12 +554,10 @@ public class MyReservationsContentController {
                 "details-button"
         );
 
-        detailsButton.setOnAction(event ->
-                handleViewDetails(reservation)
+        detailsButton.setOnAction(
+                event -> handleViewDetails(reservation)
         );
 
-
-        // Cancel (UI only - functionality will be added later)
         Button cancelButton = new Button("Cancel");
 
         cancelButton.getStyleClass().addAll(
@@ -552,9 +568,10 @@ public class MyReservationsContentController {
         cancelButton.setDisable(true);
 
         cancelButton.setTooltip(
-                new Tooltip("Cancellation feature is not available yet.")
+                new Tooltip(
+                        "Cancellation feature is not available yet."
+                )
         );
-
 
         actions.getChildren().addAll(
                 detailsButton,
@@ -564,13 +581,7 @@ public class MyReservationsContentController {
         return actions;
     }
 
-
-    // =========================================
-    // VIEW RESERVATION DETAILS
-    // =========================================
-
-
-
+    // VIEW DETAILS
     private void handleViewDetails(
             ReservationDisplayData reservation) {
 
@@ -579,8 +590,10 @@ public class MyReservationsContentController {
         alert.setTitle("Reservation Details");
 
         alert.setHeaderText(
-                "Reservation " +
-                        safeText(reservation.getReservationId())
+                "Reservation "
+                        + safeText(
+                        reservation.getReservationId()
+                )
         );
 
         String details =
@@ -612,17 +625,25 @@ public class MyReservationsContentController {
                         + safeText(reservation.getAdminRemarks());
 
         alert.setContentText(details);
+        alert.showAndWait();
+    }
+
+    // ERROR ALERT
+    private void showError(
+            String title,
+            String header,
+            String message) {
+
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+
+        alert.setTitle(title);
+        alert.setHeaderText(header);
+        alert.setContentText(message);
 
         alert.showAndWait();
     }
 
-
-
-
-    // =========================================
-// SAFE TEXT VALIDATION
-// =========================================
-
+    // SAFE TEXT
     private String safeText(String value) {
 
         return value == null || value.isBlank()
@@ -630,60 +651,47 @@ public class MyReservationsContentController {
                 : value.trim();
     }
 
-    // =========================================
-    // DATE FORMATTING
-    // =========================================
-
+    // DATE FORMAT
     private String formatDate(LocalDate date) {
 
-        if (date == null) {
-            return "-";
+        return date == null
+                ? "-"
+                : date.format(dateFormatter);
+    }
+
+    // COUNT
+    private void updateReservationCount(int count) {
+
+        if (reservationCountLabel == null) {
+            return;
         }
 
-        return date.format(dateFormatter);
+        reservationCountLabel.setText(
+                count == 1
+                        ? "1 Reservation"
+                        : count + " Reservations"
+        );
     }
 
-
-    // =========================================
     // TABLE STATE
-    // =========================================
-
     private void showTableState() {
-
         setContainerState(emptyStateContainer, false);
-
         setContainerState(noResultsContainer, false);
     }
 
-
-    // =========================================
     // EMPTY STATE
-    // =========================================
-
     private void showEmptyState() {
-
         setContainerState(emptyStateContainer, true);
-
         setContainerState(noResultsContainer, false);
     }
 
-
-    // =========================================
-    // NO RESULTS STATE
-    // =========================================
-
+    // NO RESULTS
     private void showNoResultsState() {
-
         setContainerState(emptyStateContainer, false);
-
         setContainerState(noResultsContainer, true);
     }
 
-
-    // =========================================
-    // REUSABLE CONTAINER STATE
-    // =========================================
-
+    // CONTAINER VISIBILITY
     private void setContainerState(
             VBox container,
             boolean visible) {
@@ -693,41 +701,15 @@ public class MyReservationsContentController {
         }
 
         container.setVisible(visible);
-
         container.setManaged(visible);
     }
 
-
-    // =========================================
-    // LOAD RESERVATION RECORDS
-    // =========================================
-
-    /*
-     * Future database integration:
-     *
-     * The database/service layer will pass the current
-     * student's actual reservation records to this method.
-     *
-     * No sample data should be inserted here.
-     */
-
-    public void setReservations(
-            List<ReservationDisplayData> records) {
-
-        reservations.clear();
-
-        if (records != null) {
-            reservations.addAll(records);
-        }
-
-        applyFilters();
+    // MANUAL DATA RELOAD
+    public void reloadReservations() {
+        loadReservationsFromDatabase();
     }
 
-
-    // =========================================
     // RESERVATION DISPLAY MODEL
-    // =========================================
-
     public static class ReservationDisplayData {
 
         private final String reservationId;
@@ -739,7 +721,6 @@ public class MyReservationsContentController {
         private final String purpose;
         private final String submittedDate;
         private final String adminRemarks;
-
 
         public ReservationDisplayData(
                 String reservationId,
@@ -762,7 +743,6 @@ public class MyReservationsContentController {
             this.submittedDate = submittedDate;
             this.adminRemarks = adminRemarks;
         }
-
 
         public String getReservationId() {
             return reservationId;
@@ -800,5 +780,4 @@ public class MyReservationsContentController {
             return adminRemarks;
         }
     }
-
 }

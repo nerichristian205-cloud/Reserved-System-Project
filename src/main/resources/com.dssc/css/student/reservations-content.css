@@ -1,679 +1,306 @@
-
-/* =========================================
-   MY RESERVATIONS - PAGE
-   ========================================= */
-
-.reservations-scroll {
-    -fx-background-color: transparent;
-    -fx-background: transparent;
-    -fx-border-color: transparent;
-    -fx-fit-to-width: true;
+/* ===================== ROOT ===================== */
+.root-pane {
+    -fx-background-color: #F4F7FB;
+    -fx-font-family: "Segoe UI", "DejaVu Sans", "Arial";
+    -fx-font-size: 18px;
 }
 
-.reservations-scroll > .viewport {
-    -fx-background-color: transparent;
+/* ===================== SIDEBAR ===================== */
+.sidebar {
+    -fx-background-color: #112A46;
 }
 
-.reservations-page {
-    -fx-background-color: transparent;
-    -fx-min-width: 600px;
+.brand-logo {
+    -fx-background-color: #1A7BFF;
+    -fx-background-radius: 14;
 }
 
+.brand-logo-text {
+    -fx-text-fill: white;
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+}
 
-/* =========================================
-   FILTER BAR
-   ========================================= */
+.brand-title {
+    -fx-text-fill: white;
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+}
 
-.filter-bar {
+.brand-subtitle {
+    -fx-text-fill: #A9BBD3;
+    -fx-font-size: 18px;
+}
+
+/* NAVIGATION */
+.nav-item {
+    -fx-padding: 0 0 0 27;
+}
+
+.nav-item-active {
+    -fx-padding: 0 0 0 21;
+    -fx-background-color: #173B68;
+    -fx-background-insets: 0 0 0 6;
+    -fx-background-radius: 12;
+    -fx-border-color: transparent transparent transparent #1A7BFF;
+    -fx-border-width: 0 0 0 6;
+    -fx-border-radius: 3 0 0 3;
+}
+
+.nav-icon {
+    -fx-background-color: #A9B9D0;
+    -fx-background-radius: 7;
+}
+
+.nav-item-active .nav-icon {
+    -fx-background-color: #1A7BFF;
+}
+
+.nav-label {
+    -fx-text-fill: #A9BBD3;
+    -fx-font-size: 20px;
+}
+
+.nav-item-active .nav-label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.logout {
+    -fx-text-fill: #A9BBD3;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+/* ===================== TOP BAR ===================== */
+.main-area {
+    -fx-background-color: #F4F7FB;
+}
+
+.topbar {
+    -fx-background-color: white;
+}
+
+.user-chip {
+    -fx-background-color: #F2F6FB;
+    -fx-background-radius: 29;
+    -fx-padding: 5 61 5 5;
+}
+
+.avatar {
+    -fx-background-color: #153B66;
+    -fx-background-radius: 23;
+}
+
+.avatar-text {
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.user-name {
+    -fx-text-fill: #112A46;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+/* ===================== CONTENT ===================== */
+.content-area {
+    -fx-background-color: #F4F7FB;
+}
+
+/* ===================== FILTERS ===================== */
+.filter-field {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #C9D9EE;
+    -fx-border-width: 2;
+    -fx-border-radius: 14;
+    -fx-padding: 0 22 0 22;
+    -fx-font-size: 18px;
+    -fx-text-fill: #1E2F46;
+    -fx-prompt-text-fill: #8CA0BD;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.filter-field:focused {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+}
+
+.filter-combo {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 14;
+    -fx-border-color: #C9D9EE;
+    -fx-border-width: 2;
+    -fx-border-radius: 14;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.filter-combo:focused {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+}
+
+.filter-combo .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #8CA0BD;
+    -fx-font-size: 18px;
+    -fx-padding: 0 0 0 20;
+}
+
+.filter-combo .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 18 0 0;
+}
+
+.filter-combo .arrow {
+    -fx-background-color: #8CA0BD;
+}
+
+/* ===================== TRANSACTION INDICATION ===================== */
+.transaction-info {
+    -fx-padding: 0 0 0 3;
+}
+
+.transaction-count {
+    -fx-text-fill: #5F7FA8;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+/* ===================== TABLE CARD ===================== */
+.table-card {
+    -fx-background-color: white;
+    -fx-background-radius: 24;
+    -fx-effect: dropshadow(gaussian, rgba(17, 42, 70, 0.08), 24, 0.0, 0, 6);
+}
+
+.table-head {
+    -fx-background-color: #F3F6FB;
+    -fx-background-radius: 12;
+    -fx-padding: 0 17 0 24;
+}
+
+.head-cell {
+    -fx-text-fill: #5F7FA8;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.head-cell-status {
+    -fx-text-fill: #5F7FA8;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 0 11;
+}
+
+.head-cell-action {
+    -fx-text-fill: #5F7FA8;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 0 6;
+}
+
+/* ===================== ROWS ===================== */
+.res-row {
+    -fx-padding: 0 17 0 24;
+    -fx-border-color: transparent transparent #E3E9F1 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.cell {
+    -fx-text-fill: #1E2F46;
+    -fx-font-size: 18px;
+    -fx-padding: 0 0 12 0;
+}
+
+.cell-id {
+    -fx-text-fill: #112A46;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 12 0;
+}
+
+/* ===================== STATUS BADGES ===================== */
+.badge-pending,
+.badge-approved,
+.badge-rejected {
+    -fx-background-radius: 18;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.badge-pending {
+    -fx-background-color: #FFE9B3;
+    -fx-text-fill: #B45309;
+}
+
+.badge-approved {
+    -fx-background-color: #D9F5E3;
+    -fx-text-fill: #1E8A3E;
+}
+
+.badge-rejected {
+    -fx-background-color: #FDE0E0;
+    -fx-text-fill: #C62828;
+}
+
+/* ===================== ACTION BUTTONS ===================== */
+.action-buttons {
     -fx-alignment: CENTER_LEFT;
-    -fx-spacing: 12px;
-    -fx-wrap-text: false;
 }
 
-.filter-control {
-    -fx-pref-height: 42px;
-    -fx-min-height: 42px;
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #E2E8F0;
-    -fx-border-radius: 10px;
-    -fx-border-width: 1px;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 13px;
-    -fx-text-fill: #334155;
-    -fx-prompt-text-fill: #94A3B8;
-    -fx-focus-traversable: true;
-}
-
-.filter-control:hover {
-    -fx-border-color: #CBD5E1;
-}
-
-.filter-control:focused {
-    -fx-border-color: #2563EB;
-    -fx-border-width: 1.3px;
-}
-
-
-/* =========================================
-   STATUS COMBO BOX
-   ========================================= */
-
-.combo-box.filter-control {
-    -fx-background-color: #FFFFFF;
+/* VIEW DETAILS */
+.btn-details {
+    -fx-background-color: #1A7BFF;
     -fx-background-insets: 0;
-    -fx-background-radius: 10px;
-    -fx-border-color: #E2E8F0;
-    -fx-border-radius: 10px;
-    -fx-border-width: 1px;
-    -fx-padding: 0 8px;
-}
-
-.combo-box.filter-control:hover {
-    -fx-border-color: #CBD5E1;
-}
-
-.combo-box.filter-control:focused {
-    -fx-border-color: #2563EB;
-    -fx-border-width: 1.3px;
-}
-
-.combo-box.filter-control > .list-cell {
-    -fx-background-color: transparent;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 13px;
-    -fx-text-fill: #334155;
-    -fx-padding: 0 5px;
-}
-
-.combo-box.filter-control > .list-cell:empty {
-    -fx-text-fill: #94A3B8;
-}
-
-.combo-box-popup .list-view {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #E2E8F0;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-}
-
-.combo-box-popup .list-cell {
-    -fx-padding: 9px 12px;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 13px;
-    -fx-text-fill: #334155;
-}
-
-.combo-box-popup .list-cell:hover {
-    -fx-background-color: #EFF6FF;
-    -fx-text-fill: #1D4ED8;
-}
-
-.combo-box-popup .list-cell:selected {
-    -fx-background-color: #DBEAFE;
-    -fx-text-fill: #1D4ED8;
-}
-
-
-/* =========================================
-   DATE PICKER
-   ========================================= */
-
-.date-picker.filter-control {
-    -fx-background-color: #FFFFFF;
-    -fx-background-insets: 0;
-    -fx-background-radius: 12px;
-    -fx-border-color: #CBD6E4;
-    -fx-border-width: 1.5px;
-    -fx-border-radius: 12px;
-    -fx-pref-height: 42px;
-    -fx-min-height: 42px;
-    -fx-padding: 0;
-}
-
-.date-picker.filter-control:hover {
-    -fx-border-color: #A9C8F5;
-}
-
-.date-picker.filter-control:focused {
-    -fx-border-color: #1677FF;
-}
-
-.date-picker.filter-control > .text-field {
-    -fx-background-color: transparent;
-    -fx-background-insets: 0;
-    -fx-background-radius: 12px 0 0 12px;
-    -fx-border-color: transparent;
-    -fx-padding: 0 0 0 10px;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 13px;
-    -fx-text-fill: #334155;
-    -fx-prompt-text-fill: #94A3B8;
-}
-
-.date-picker.filter-control > .arrow-button {
-    -fx-background-color: transparent;
-    -fx-background-insets: 0;
-    -fx-background-radius: 0 12px 12px 0;
-    -fx-padding: 0 12px 0 8px;
-    -fx-cursor: HAND;
-}
-
-.date-picker.filter-control > .arrow-button:hover {
-    -fx-background-color: #EEF5FF;
-}
-
-.date-picker.filter-control > .arrow-button > .arrow {
-    -fx-background-color: #647C96;
-}
-
-.date-picker.filter-control:hover > .arrow-button > .arrow {
-    -fx-background-color: #1677FF;
-}
-
-
-/* =========================================
-   CALENDAR POPUP
-   ========================================= */
-
-.date-picker-popup {
-    -fx-background-color: #FFFFFF;
-    -fx-background-insets: 0;
-    -fx-background-radius: 14px;
-    -fx-border-color: #DCE5EF;
-    -fx-border-width: 1px;
-    -fx-border-radius: 14px;
-    -fx-padding: 8px;
-    -fx-effect: dropshadow(
-            gaussian,
-            rgba(15, 42, 71, 0.12),
-            18,
-            0.15,
-            0,
-            5
-    );
-}
-
-
-/* =========================================
-   MONTH / YEAR HEADER - VISIBILITY FIX
-   ========================================= */
-
-/* Header container */
-
-.date-picker-popup .month-year-pane {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px 10px 0 0;
-    -fx-padding: 10px 8px 12px 8px;
-    -fx-opacity: 1;
-}
-
-/* Month/year label - broad selector */
-
-.date-picker-popup .month-year-pane .label,
-.date-picker-popup .month-year-pane > .label,
-.date-picker-popup .month-year-pane .spinner .label,
-.date-picker-popup .month-year-pane .spinner > .label {
-    -fx-font-family: "Segoe UI";
+    -fx-background-radius: 10;
+    -fx-text-fill: white;
     -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: #0F2A47;
-    -fx-opacity: 1;
-    -fx-visible: true;
+    -fx-pref-width: 118px;
+    -fx-min-width: 118px;
+    -fx-pref-height: 44px;
+    -fx-min-height: 44px;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
 }
 
-/* Header spinner */
-
-.date-picker-popup .month-year-pane .spinner {
-    -fx-opacity: 1;
-    -fx-visible: true;
+.btn-details:hover {
+    -fx-background-color: #1268DE;
 }
 
-/* Navigation buttons */
-
-.date-picker-popup .month-year-pane .spinner .button {
-    -fx-background-color: #F3F7FC;
+/* CANCEL */
+.btn-cancel {
+    -fx-background-color: white;
     -fx-background-insets: 0;
-    -fx-background-radius: 8px;
-    -fx-padding: 7px;
-    -fx-opacity: 1;
-    -fx-cursor: HAND;
-}
-
-.date-picker-popup .month-year-pane .spinner .button:hover {
-    -fx-background-color: #EEF5FF;
-}
-
-/* Navigation arrow graphics */
-
-.date-picker-popup .month-year-pane .spinner .button .left-arrow,
-.date-picker-popup .month-year-pane .spinner .button .right-arrow,
-.date-picker-popup .left-arrow,
-.date-picker-popup .right-arrow {
-    -fx-background-color: #1677FF;
-    -fx-opacity: 1;
-}
-
-
-/* =========================================
-   CALENDAR DAY NAMES
-   ========================================= */
-
-.date-picker-popup .day-name-cell {
-    -fx-background-color: #FFFFFF;
-    -fx-text-fill: #8DA2B9;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 11px;
+    -fx-background-radius: 10;
+    -fx-border-color: #E53935;
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+    -fx-text-fill: #E53935;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-padding: 8px 0;
+    -fx-pref-width: 90px;
+    -fx-min-width: 90px;
+    -fx-pref-height: 44px;
+    -fx-min-height: 44px;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
 }
 
-
-/* =========================================
-   CALENDAR GRID
-   ========================================= */
-
-.date-picker-popup .calendar-grid {
-    -fx-background-color: #FFFFFF;
+.btn-cancel:hover {
+    -fx-background-color: #FFF0F0;
 }
 
-
-/* =========================================
-   CALENDAR DAYS
-   ========================================= */
-
-.date-picker-popup .day-cell {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 18px;
-    -fx-border-color: transparent;
-    -fx-border-radius: 18px;
-    -fx-padding: 0;
-    -fx-pref-width: 36px;
-    -fx-pref-height: 36px;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 12px;
-    -fx-text-fill: #0F2A47;
-    -fx-cursor: HAND;
-}
-
-.date-picker-popup .day-cell:hover {
-    -fx-background-color: #EEF5FF;
-    -fx-text-fill: #1677FF;
-}
-
-.date-picker-popup .day-cell:selected {
-    -fx-background-color: #1677FF;
-    -fx-text-fill: #FFFFFF;
-    -fx-font-weight: bold;
-}
-
-.date-picker-popup .day-cell:today {
-    -fx-border-color: #1677FF;
-    -fx-border-width: 1px;
-    -fx-border-radius: 18px;
-}
-
-.date-picker-popup .day-cell:today:selected {
-    -fx-background-color: #1677FF;
-    -fx-border-color: #1677FF;
-    -fx-text-fill: #FFFFFF;
-}
-
-.date-picker-popup .day-cell:disabled {
-    -fx-background-color: #FFFFFF;
-    -fx-text-fill: #C5D0DD;
-    -fx-opacity: 0.65;
-    -fx-cursor: DEFAULT;
-}
-
-.date-picker-popup .day-cell:outside {
-    -fx-text-fill: #C5D0DD;
-}
-
-
-/* =========================================
-   SEARCH FIELD
-   ========================================= */
-
-.search-field {
-    -fx-pref-height: 42px;
-    -fx-min-height: 42px;
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #E2E8F0;
-    -fx-border-radius: 10px;
-    -fx-border-width: 1px;
-    -fx-padding: 0 14px;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 13px;
-    -fx-text-fill: #334155;
-    -fx-prompt-text-fill: #94A3B8;
-    -fx-focus-traversable: true;
-}
-
-.search-field:hover {
-    -fx-border-color: #CBD5E1;
-}
-
-.search-field:focused {
-    -fx-border-color: #2563EB;
-    -fx-border-width: 1.3px;
-}
-
-
-/* =========================================
-   RESET FILTERS BUTTON
-   ========================================= */
-
-.reset-button {
-    -fx-pref-height: 42px;
-    -fx-min-height: 42px;
-    -fx-padding: 0 16px;
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #E2E8F0;
-    -fx-border-radius: 10px;
-    -fx-border-width: 1px;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 13px;
-    -fx-font-weight: 600;
-    -fx-text-fill: #475569;
-    -fx-cursor: HAND;
-    -fx-focus-traversable: true;
-}
-
-.reset-button:hover {
-    -fx-background-color: #F8FAFC;
-    -fx-border-color: #CBD5E1;
-}
-
-.reset-button:pressed {
-    -fx-background-color: #F1F5F9;
-}
-
-.reset-button:focused {
-    -fx-border-color: #2563EB;
-    -fx-border-width: 1px;
-}
-
-
-/* =========================================
-   RESERVATIONS CARD
-   ========================================= */
-
-.reservations-card {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 14px;
-    -fx-border-color: #E8EDF3;
-    -fx-border-radius: 14px;
-    -fx-border-width: 1px;
-    -fx-background-insets: 0;
-    -fx-min-width: 550px;
-}
-
-
-/* =========================================
-   CARD HEADER
-   ========================================= */
-
-.card-header {
-    -fx-alignment: CENTER_LEFT;
-    -fx-padding: 20px 22px;
-    -fx-background-color: #FFFFFF;
-}
-
-.card-title {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 17px;
-    -fx-font-weight: 700;
-    -fx-text-fill: #1E293B;
-}
-
-.card-subtitle {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 12px;
-    -fx-text-fill: #64748B;
-}
-
-.count-badge {
-    -fx-padding: 7px 12px;
-    -fx-background-color: #EFF6FF;
-    -fx-background-radius: 20px;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 12px;
-    -fx-font-weight: 600;
-    -fx-text-fill: #2563EB;
-}
-
-
-/* =========================================
-   TABLE HEADER
-   ========================================= */
-
-.table-header {
-    -fx-background-color: #F8FAFC;
-    -fx-border-color: #E8EDF3;
-    -fx-border-width: 1px 0 1px 0;
-    -fx-padding: 12px 0;
-}
-
-.table-header-label {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 11px;
-    -fx-font-weight: 700;
-    -fx-text-fill: #64748B;
-    -fx-padding: 0 5px;
-}
-
-.table-header > label {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 11px;
-    -fx-font-weight: 700;
-    -fx-text-fill: #64748B;
-    -fx-padding: 0 5px;
-}
-
-
-/* =========================================
-   TABLE CONTENT
-   ========================================= */
-
-.table-content {
-    -fx-background-color: #FFFFFF;
-}
-
-.table-row-box {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #F1F5F9;
-    -fx-border-width: 0 0 1px 0;
-    -fx-padding: 12px 0;
-    -fx-alignment: CENTER_LEFT;
-}
-
-.table-row-box:hover {
-    -fx-background-color: #F8FAFC;
-}
-
-
-/* =========================================
-   TABLE CELL TEXT
-   ========================================= */
-
-.cell-text {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 11px;
-    -fx-text-fill: #475569;
-    -fx-padding: 0 5px;
-}
-
-.cell-text-bold {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 11px;
-    -fx-font-weight: 700;
-    -fx-text-fill: #334155;
-    -fx-padding: 0 5px;
-}
-
-
-/* =========================================
-   STATUS BADGES
-   ========================================= */
-
-.status-pill {
-    -fx-padding: 5px 9px;
-    -fx-background-radius: 20px;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 10px;
-    -fx-font-weight: 700;
-}
-
-.status-pending {
-    -fx-background-color: #FEF3C7;
-    -fx-text-fill: #92400E;
-}
-
-.status-approved {
-    -fx-background-color: #DCFCE7;
-    -fx-text-fill: #166534;
-}
-
-.status-rejected {
-    -fx-background-color: #FEE2E2;
-    -fx-text-fill: #991B1B;
-}
-
-.status-unknown {
-    -fx-background-color: #F1F5F9;
-    -fx-text-fill: #475569;
-}
-
-
-/* =========================================
-   TABLE ACTIONS
-   ========================================= */
-
-.table-action-container {
-    -fx-spacing: 6px;
-    -fx-alignment: CENTER;
-}
-
-.table-action {
-    -fx-pref-width: 64px;
-    -fx-min-width: 64px;
-    -fx-pref-height: 26px;
-    -fx-min-height: 26px;
-    -fx-padding: 0 6px;
-    -fx-background-radius: 6px;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 10px;
-    -fx-font-weight: 600;
-    -fx-cursor: HAND;
-}
-
-.details-button {
-    -fx-background-color: #EFF6FF;
-    -fx-text-fill: #2563EB;
-    -fx-border-color: #DBEAFE;
-    -fx-border-radius: 6px;
-    -fx-cursor: HAND;
-}
-
-.details-button:hover {
-    -fx-background-color: #DBEAFE;
-}
-
-.details-button:pressed {
-    -fx-opacity: 0.85;
-}
-
-.cancel-button {
-    -fx-background-color: #FFF1F2;
-    -fx-text-fill: #DC2626;
-    -fx-border-color: #FFE4E6;
-    -fx-border-radius: 6px;
-}
-
-.cancel-button:disabled {
-    -fx-opacity: 0.55;
-    -fx-cursor: DEFAULT;
-}
-
-
-/* =========================================
-   EMPTY STATE / NO RESULTS
-   ========================================= */
-
-.empty-state-container,
-.no-results-container,
-.empty-state {
-    -fx-alignment: CENTER;
-    -fx-padding: 50px 25px;
-    -fx-spacing: 12px;
-    -fx-background-color: #FFFFFF;
-}
-
-.empty-state-title,
-.no-results-title,
-.empty-title {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 16px;
-    -fx-font-weight: 700;
-    -fx-text-fill: #334155;
-}
-
-.empty-state-description,
-.no-results-description,
-.empty-description {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 12px;
-    -fx-text-fill: #64748B;
-    -fx-text-alignment: CENTER;
-}
-
-
-/* =========================================
-   SCROLLBAR
-   ========================================= */
-
-.reservations-scroll .scroll-bar:vertical {
-    -fx-background-color: transparent;
-    -fx-pref-width: 9px;
-}
-
-.reservations-scroll .scroll-bar:vertical .track {
-    -fx-background-color: transparent;
-}
-
-.reservations-scroll .scroll-bar:vertical .thumb {
-    -fx-background-color: #CBD5E1;
-    -fx-background-radius: 10px;
-}
-
-.reservations-scroll .scroll-bar:vertical .thumb:hover {
-    -fx-background-color: #94A3B8;
-}
-
-.reservations-scroll .scroll-bar:vertical .increment-button,
-.reservations-scroll .scroll-bar:vertical .decrement-button {
-    -fx-background-color: transparent;
-    -fx-padding: 0;
-}
-
-.reservations-scroll .scroll-bar:vertical .increment-arrow,
-.reservations-scroll .scroll-bar:vertical .decrement-arrow {
-    -fx-shape: "";
-    -fx-padding: 0;
-}
-
-
-/* =========================================
-   FINAL WIDTH SAFETY
-   ========================================= */
-
-.reservations-scroll {
-    -fx-fit-to-width: true;
-}
-
-.reservations-card {
-    -fx-background-insets: 0;
+/* ===================== FOOTER ===================== */
+.footer-note {
+    -fx-text-fill: #6B84A3;
+    -fx-font-size: 18px;
 }

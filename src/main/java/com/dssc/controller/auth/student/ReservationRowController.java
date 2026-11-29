@@ -1,10 +1,11 @@
-
 package com.dssc.controller.auth.student;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 
+import java.util.Locale;
 import java.util.function.Consumer;
 
 public class ReservationRowController {
@@ -17,87 +18,137 @@ public class ReservationRowController {
     @FXML private Label statusLabel;
 
     @FXML private Button viewDetailsButton;
+    @FXML private Button cancelButton;
 
     private String reservationId;
 
-    // Callback for opening reservation details
     private Consumer<String> detailsHandler;
 
-    /**
-     * Sets the reservation information displayed in this row.
-     * This will be called using actual reservation data later.
-     */
+    // SET RESERVATION DATA
     public void setReservationData(
             String reservationId,
             String classroom,
             String equipment,
             String date,
             String schedule,
-            String status
-    ) {
+            String status) {
+
         this.reservationId = reservationId;
 
-        reservationIdLabel.setText(valueOrFallback(reservationId));
-        classroomLabel.setText(valueOrFallback(classroom));
-        equipmentLabel.setText(valueOrFallback(equipment));
-        dateLabel.setText(valueOrFallback(date));
-        scheduleLabel.setText(valueOrFallback(schedule));
+        reservationIdLabel.setText(
+                valueOrFallback(reservationId)
+        );
+
+        classroomLabel.setText(
+                valueOrFallback(classroom)
+        );
+
+        equipmentLabel.setText(
+                valueOrFallback(equipment)
+        );
+
+        dateLabel.setText(
+                valueOrFallback(date)
+        );
+
+        scheduleLabel.setText(
+                valueOrFallback(schedule)
+        );
 
         setStatus(status);
     }
 
-    /**
-     * Allows the parent page to handle the View Details action.
-     */
-    public void setDetailsHandler(Consumer<String> handler) {
+    // SET DETAILS CALLBACK
+    public void setDetailsHandler(
+            Consumer<String> handler) {
+
         this.detailsHandler = handler;
     }
 
+    // VIEW DETAILS
     @FXML
     private void handleViewDetails() {
-        if (detailsHandler != null && reservationId != null) {
+
+        if (detailsHandler != null
+                && reservationId != null
+                && !reservationId.isBlank()) {
+
             detailsHandler.accept(reservationId);
         }
     }
 
-    private void setStatus(String status) {
-        String normalizedStatus = status == null
-                ? ""
-                : status.trim();
+    // CANCEL BUTTON - NOT YET AVAILABLE
+    @FXML
+    private void handleCancelReservation() {
 
-        statusLabel.setText(
+        // Cancellation functionality is not available yet.
+    }
+
+    // STATUS BADGE
+    private void setStatus(String status) {
+
+        String normalizedStatus =
+                status == null
+                        ? ""
+                        : status.trim();
+
+        String displayStatus =
                 normalizedStatus.isEmpty()
                         ? "Unknown"
-                        : normalizedStatus
-        );
+                        : normalizedStatus;
+
+        statusLabel.setText(displayStatus);
 
         statusLabel.getStyleClass().removeAll(
                 "status-pending",
                 "status-approved",
-                "status-rejected"
+                "status-rejected",
+                "status-unknown"
         );
 
-        switch (normalizedStatus.toLowerCase()) {
+        switch (normalizedStatus.toLowerCase(Locale.ROOT)) {
+
             case "pending" ->
-                    statusLabel.getStyleClass().add("status-pending");
+                    statusLabel.getStyleClass()
+                            .add("status-pending");
 
             case "approved" ->
-                    statusLabel.getStyleClass().add("status-approved");
+                    statusLabel.getStyleClass()
+                            .add("status-approved");
 
             case "rejected" ->
-                    statusLabel.getStyleClass().add("status-rejected");
+                    statusLabel.getStyleClass()
+                            .add("status-rejected");
 
-            default -> {
-                // Unknown status will use the default label style.
-            }
+            default ->
+                    statusLabel.getStyleClass()
+                            .add("status-unknown");
         }
     }
 
+    // FALLBACK TEXT
     private String valueOrFallback(String value) {
+
         if (value == null || value.isBlank()) {
-            return "—";
+            return "-";
         }
 
-        return value;
+        return value.trim();
+    }
+
+    // INITIALIZE BUTTONS
+    @FXML
+    public void initialize() {
+
+        if (cancelButton != null) {
+
+            cancelButton.setDisable(true);
+
+            cancelButton.setTooltip(
+                    new Tooltip(
+                            "Cancellation feature is not available yet."
+                    )
+            );
+        }
     }
 }
