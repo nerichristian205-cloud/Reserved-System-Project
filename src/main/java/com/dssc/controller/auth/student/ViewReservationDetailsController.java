@@ -10,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.Window;
 
 import java.time.format.DateTimeFormatter;
@@ -29,6 +30,9 @@ public class ViewReservationDetailsController {
 
     @FXML
     private StackPane dialogCard;
+
+    @FXML
+    private VBox whiteCard;
 
     @FXML
     private VBox detailsBox;
@@ -79,18 +83,34 @@ public class ViewReservationDetailsController {
     @FXML
     public void initialize() {
 
-        /*
-         * Match the sizing approach used by
-         * ReservationSuccessDialog.
-         *
-         * USE_PREF_SIZE means the card's maximum height
-         * follows its computed/preferred content height,
-         * instead of forcing an arbitrary fixed height.
-         */
+        // Content-based dialog height
         if (dialogCard != null) {
             dialogCard.setMaxHeight(
                     Region.USE_PREF_SIZE
             );
+        }
+
+        if (whiteCard != null) {
+
+            whiteCard.setMaxHeight(
+                    Region.USE_PREF_SIZE
+            );
+
+            // Rounded clipping of the actual white card
+            Rectangle roundedClip = new Rectangle();
+
+            roundedClip.widthProperty().bind(
+                    whiteCard.widthProperty()
+            );
+
+            roundedClip.heightProperty().bind(
+                    whiteCard.heightProperty()
+            );
+
+            roundedClip.setArcWidth(48);
+            roundedClip.setArcHeight(48);
+
+            whiteCard.setClip(roundedClip);
         }
 
         if (detailsBox != null) {
@@ -141,10 +161,8 @@ public class ViewReservationDetailsController {
 
         setStatus(reservation.getStatus());
 
-        /*
-         * Purpose is not currently available
-         * in the Reservation model.
-         */
+        // Purpose is not currently available
+        // in the Reservation model.
         lblPurpose.setText("-");
     }
 

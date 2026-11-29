@@ -18,21 +18,25 @@
 
     <children>
 
+        <!-- OUTER CONTAINER: TRANSPARENT + SHADOW -->
         <StackPane fx:id="dialogCard"
                    maxWidth="500.0"
                    prefWidth="500.0"
-                   styleClass="dlg-card">
+                   styleClass="dlg-card-container">
 
             <children>
 
-                <VBox alignment="TOP_CENTER"
-                      spacing="0.0">
+                <!-- ACTUAL WHITE CARD -->
+                <VBox fx:id="whiteCard"
+                      alignment="TOP_CENTER"
+                      spacing="13.0"
+                      styleClass="dlg-card">
 
                     <padding>
                         <Insets top="32.0"
-                                right="40.0"
-                                bottom="32.0"
-                                left="40.0"/>
+                                right="28.0"
+                                bottom="25.0"
+                                left="28.0"/>
                     </padding>
 
                     <!-- INFORMATION ICON -->
@@ -43,6 +47,7 @@
                                styleClass="dlg-icon-ring">
 
                         <children>
+
                             <StackPane maxHeight="54.0"
                                        maxWidth="54.0"
                                        minHeight="54.0"
@@ -50,11 +55,14 @@
                                        styleClass="dlg-icon-circle">
 
                                 <children>
+
                                     <Label text="i"
                                            styleClass="dlg-icon-text"/>
+
                                 </children>
 
                             </StackPane>
+
                         </children>
 
                     </StackPane>
@@ -64,16 +72,17 @@
                            styleClass="dlg-title">
 
                         <VBox.margin>
-                            <Insets top="16.0"/>
+                            <Insets top="3.0"/>
                         </VBox.margin>
 
                     </Label>
 
+                    <!-- SUBTITLE -->
                     <Label text="Here are the details of your reservation."
                            styleClass="dlg-subtitle">
 
                         <VBox.margin>
-                            <Insets top="8.0"/>
+                            <Insets top="2.0"/>
                         </VBox.margin>
 
                     </Label>
@@ -84,7 +93,7 @@
                           styleClass="dlg-details">
 
                         <VBox.margin>
-                            <Insets top="20.0"/>
+                            <Insets top="7.0"/>
                         </VBox.margin>
 
                         <padding>
@@ -99,6 +108,7 @@
                               styleClass="dlg-info-row">
 
                             <children>
+
                                 <Label text="Reservation ID"
                                        styleClass="dlg-key"/>
 
@@ -106,6 +116,7 @@
 
                                 <Label fx:id="lblReservationId"
                                        styleClass="dlg-value"/>
+
                             </children>
 
                         </HBox>
@@ -115,6 +126,7 @@
                               styleClass="dlg-info-row">
 
                             <children>
+
                                 <Label text="Classroom"
                                        styleClass="dlg-key"/>
 
@@ -122,6 +134,7 @@
 
                                 <Label fx:id="lblClassroom"
                                        styleClass="dlg-value"/>
+
                             </children>
 
                         </HBox>
@@ -131,6 +144,7 @@
                               styleClass="dlg-info-row">
 
                             <children>
+
                                 <Label text="Equipment"
                                        styleClass="dlg-key"/>
 
@@ -140,6 +154,7 @@
                                        maxWidth="300.0"
                                        wrapText="true"
                                        styleClass="dlg-value"/>
+
                             </children>
 
                         </HBox>
@@ -149,6 +164,7 @@
                               styleClass="dlg-info-row">
 
                             <children>
+
                                 <Label text="Date"
                                        styleClass="dlg-key"/>
 
@@ -156,6 +172,7 @@
 
                                 <Label fx:id="lblDate"
                                        styleClass="dlg-value"/>
+
                             </children>
 
                         </HBox>
@@ -165,6 +182,7 @@
                               styleClass="dlg-info-row">
 
                             <children>
+
                                 <Label text="Time"
                                        styleClass="dlg-key"/>
 
@@ -172,6 +190,7 @@
 
                                 <Label fx:id="lblTime"
                                        styleClass="dlg-value"/>
+
                             </children>
 
                         </HBox>
@@ -181,6 +200,7 @@
                               styleClass="dlg-info-row">
 
                             <children>
+
                                 <Label text="Status"
                                        styleClass="dlg-key"/>
 
@@ -191,6 +211,7 @@
                                        minWidth="112.0"
                                        prefWidth="112.0"
                                        styleClass="dlg-status-badge"/>
+
                             </children>
 
                         </HBox>
@@ -235,14 +256,14 @@
                             onAction="#handleClose">
 
                         <VBox.margin>
-                            <Insets top="24.0"/>
+                            <Insets top="11.0"/>
                         </VBox.margin>
 
                     </Button>
 
                 </VBox>
 
-                <!-- X CLOSE BUTTON -->
+                <!-- X BUTTON: SEPARATE FROM WHITE CARD -->
                 <Button fx:id="btnCloseIcon"
                         maxHeight="36.0"
                         maxWidth="36.0"
@@ -253,16 +274,18 @@
                         StackPane.alignment="TOP_RIGHT">
 
                     <StackPane.margin>
-                        <Insets right="18.0"
-                                top="18.0"/>
+                        <Insets right="12.0"
+                                top="12.0"/>
                     </StackPane.margin>
 
                     <graphic>
+
                         <SVGPath content="M0,0 L16,16 M16,0 L0,16"
                                  fill="TRANSPARENT"
                                  stroke="#7687A4"
                                  strokeLineCap="ROUND"
                                  strokeWidth="2.0"/>
+
                     </graphic>
 
                 </Button>
