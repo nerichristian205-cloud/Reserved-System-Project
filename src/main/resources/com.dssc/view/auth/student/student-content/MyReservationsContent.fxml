@@ -12,43 +12,43 @@
 <?import javafx.scene.layout.VBox?>
 
 <VBox fx:id="contentRoot"
-      spacing="22.0"
+      spacing="18.0"
       styleClass="reservations-content"
+      stylesheets="@../../../../css/student/reservations-content.css"
       xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.dssc.controller.auth.student.MyReservationsContentController">
 
     <padding>
-        <Insets top="28.0" right="30.0" bottom="28.0" left="30.0"/>
+        <Insets top="24.0" right="26.0" bottom="24.0" left="26.0"/>
     </padding>
 
     <!-- FILTERS -->
-    <HBox spacing="16.0"
+    <HBox spacing="14.0"
           alignment="CENTER_LEFT"
           styleClass="reservation-filters">
 
         <children>
 
             <ComboBox fx:id="statusFilter"
-                      prefWidth="190.0"
-                      minHeight="48.0"
-                      prefHeight="48.0"
+                      prefWidth="175.0"
+                      minHeight="44.0"
+                      prefHeight="44.0"
                       styleClass="filter-combo"
-                      value="All Status"
                       onAction="#handleFilterChanged"/>
 
             <DatePicker fx:id="dateFilter"
-                        prefWidth="210.0"
-                        minHeight="48.0"
-                        prefHeight="48.0"
-                        promptText="Select Date"
+                        prefWidth="190.0"
+                        minHeight="44.0"
+                        prefHeight="44.0"
+                        promptText="Filter by date"
                         styleClass="filter-date"
                         onAction="#handleFilterChanged"/>
 
             <TextField fx:id="searchField"
-                       prefWidth="300.0"
-                       minHeight="48.0"
-                       prefHeight="48.0"
+                       prefWidth="270.0"
+                       minHeight="44.0"
+                       prefHeight="44.0"
                        promptText="Search reservation ID..."
                        styleClass="filter-field"
                        onKeyReleased="#handleSearch"/>
@@ -62,22 +62,24 @@
 
         <children>
             <Label fx:id="reservationCountLabel"
-                   styleClass="transaction-count"
-                   text="0 Reservations"/>
+                   text="0 Reservations"
+                   styleClass="transaction-count"/>
         </children>
     </HBox>
 
     <!-- TABLE CARD -->
-    <VBox spacing="0.0"
+    <VBox fx:id="tableCard"
+          spacing="0.0"
           styleClass="table-card"
           VBox.vgrow="ALWAYS">
 
         <padding>
-            <Insets top="18.0" right="18.0" bottom="18.0" left="18.0"/>
+            <Insets top="16.0" right="16.0" bottom="16.0" left="16.0"/>
         </padding>
 
         <!-- TABLE HEADER -->
-        <GridPane styleClass="reservations-table-header">
+        <GridPane fx:id="tableHeader"
+                  styleClass="reservations-table-header">
 
             <columnConstraints>
                 <ColumnConstraints percentWidth="15"/>
@@ -122,11 +124,13 @@
             </children>
         </GridPane>
 
-        <!-- DYNAMIC RESERVATION ROWS -->
-        <ScrollPane fitToWidth="true"
+        <!-- DYNAMIC TABLE ROWS -->
+        <ScrollPane fx:id="reservationsScrollPane"
+                    fitToWidth="true"
                     hbarPolicy="NEVER"
                     vbarPolicy="AS_NEEDED"
-                    styleClass="reservations-scroll">
+                    styleClass="reservations-scroll"
+                    VBox.vgrow="ALWAYS">
 
             <VBox fx:id="reservationsTableContainer"
                   spacing="0.0"
@@ -134,10 +138,10 @@
 
         </ScrollPane>
 
-        <!-- EMPTY STATE -->
+        <!-- EMPTY DATABASE STATE -->
         <VBox fx:id="emptyStateContainer"
               alignment="CENTER"
-              spacing="12.0"
+              spacing="10.0"
               visible="false"
               managed="false"
               styleClass="reservations-empty-state">
@@ -151,10 +155,10 @@
             </children>
         </VBox>
 
-        <!-- NO FILTER RESULTS -->
+        <!-- EMPTY FILTER RESULT -->
         <VBox fx:id="noResultsContainer"
               alignment="CENTER"
-              spacing="12.0"
+              spacing="10.0"
               visible="false"
               managed="false"
               styleClass="reservations-empty-state">

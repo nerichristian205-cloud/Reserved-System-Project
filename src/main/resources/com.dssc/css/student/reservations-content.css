@@ -1,306 +1,336 @@
-/* ===================== ROOT ===================== */
-.root-pane {
+
+/* =========================================================
+   DSSC RESERVATION SYSTEM
+   MY RESERVATIONS - CONTENT ONLY
+   ========================================================= */
+
+.reservations-content {
     -fx-background-color: #F4F7FB;
-    -fx-font-family: "Segoe UI", "DejaVu Sans", "Arial";
-    -fx-font-size: 18px;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
 }
 
-/* ===================== SIDEBAR ===================== */
-.sidebar {
-    -fx-background-color: #112A46;
+/* =========================================================
+   FILTERS
+   ========================================================= */
+
+.reservation-filters {
+    -fx-alignment: CENTER_LEFT;
 }
 
-.brand-logo {
-    -fx-background-color: #1A7BFF;
-    -fx-background-radius: 14;
-}
-
-.brand-logo-text {
-    -fx-text-fill: white;
-    -fx-font-size: 30px;
-    -fx-font-weight: bold;
-}
-
-.brand-title {
-    -fx-text-fill: white;
-    -fx-font-size: 25px;
-    -fx-font-weight: bold;
-}
-
-.brand-subtitle {
-    -fx-text-fill: #A9BBD3;
-    -fx-font-size: 18px;
-}
-
-/* NAVIGATION */
-.nav-item {
-    -fx-padding: 0 0 0 27;
-}
-
-.nav-item-active {
-    -fx-padding: 0 0 0 21;
-    -fx-background-color: #173B68;
-    -fx-background-insets: 0 0 0 6;
-    -fx-background-radius: 12;
-    -fx-border-color: transparent transparent transparent #1A7BFF;
-    -fx-border-width: 0 0 0 6;
-    -fx-border-radius: 3 0 0 3;
-}
-
-.nav-icon {
-    -fx-background-color: #A9B9D0;
-    -fx-background-radius: 7;
-}
-
-.nav-item-active .nav-icon {
-    -fx-background-color: #1A7BFF;
-}
-
-.nav-label {
-    -fx-text-fill: #A9BBD3;
-    -fx-font-size: 20px;
-}
-
-.nav-item-active .nav-label {
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-}
-
-.logout {
-    -fx-text-fill: #A9BBD3;
-    -fx-font-size: 19px;
-    -fx-font-weight: bold;
-}
-
-/* ===================== TOP BAR ===================== */
-.main-area {
-    -fx-background-color: #F4F7FB;
-}
-
-.topbar {
+.filter-field,
+.filter-date {
     -fx-background-color: white;
-}
-
-.user-chip {
-    -fx-background-color: #F2F6FB;
-    -fx-background-radius: 29;
-    -fx-padding: 5 61 5 5;
-}
-
-.avatar {
-    -fx-background-color: #153B66;
-    -fx-background-radius: 23;
-}
-
-.avatar-text {
-    -fx-text-fill: white;
-    -fx-font-size: 20px;
-    -fx-font-weight: bold;
-}
-
-.user-name {
-    -fx-text-fill: #112A46;
-    -fx-font-size: 19px;
-    -fx-font-weight: bold;
-}
-
-/* ===================== CONTENT ===================== */
-.content-area {
-    -fx-background-color: #F4F7FB;
-}
-
-/* ===================== FILTERS ===================== */
-.filter-field {
-    -fx-background-color: white;
-    -fx-background-radius: 14;
+    -fx-background-radius: 10;
     -fx-border-color: #C9D9EE;
-    -fx-border-width: 2;
-    -fx-border-radius: 14;
-    -fx-padding: 0 22 0 22;
-    -fx-font-size: 18px;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
     -fx-text-fill: #1E2F46;
     -fx-prompt-text-fill: #8CA0BD;
+    -fx-font-size: 13px;
     -fx-focus-color: transparent;
     -fx-faint-focus-color: transparent;
 }
 
-.filter-field:focused {
-    -fx-background-color: white;
-    -fx-background-insets: 0;
+.filter-field {
+    -fx-padding: 0 14 0 14;
 }
+
+.filter-field:focused,
+.filter-date:focused {
+    -fx-border-color: #1677FF;
+    -fx-background-color: white;
+}
+
+/* STATUS COMBOBOX */
 
 .filter-combo {
     -fx-background-color: white;
-    -fx-background-insets: 0;
-    -fx-background-radius: 14;
+    -fx-background-radius: 10;
     -fx-border-color: #C9D9EE;
-    -fx-border-width: 2;
-    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
     -fx-focus-color: transparent;
     -fx-faint-focus-color: transparent;
-}
-
-.filter-combo:focused {
-    -fx-background-color: white;
-    -fx-background-insets: 0;
 }
 
 .filter-combo .list-cell {
     -fx-background-color: transparent;
-    -fx-text-fill: #8CA0BD;
-    -fx-font-size: 18px;
-    -fx-padding: 0 0 0 20;
+    -fx-text-fill: #1E2F46;
+    -fx-font-size: 13px;
+    -fx-padding: 0 0 0 12;
 }
 
 .filter-combo .arrow-button {
     -fx-background-color: transparent;
-    -fx-padding: 0 18 0 0;
+    -fx-padding: 0 12 0 0;
 }
 
 .filter-combo .arrow {
-    -fx-background-color: #8CA0BD;
+    -fx-background-color: #6D87A5;
 }
 
-/* ===================== TRANSACTION INDICATION ===================== */
+.filter-combo .list-view {
+    -fx-background-color: white;
+    -fx-border-color: #DCE5F0;
+}
+
+.filter-combo .list-view .list-cell {
+    -fx-padding: 9 12;
+}
+
+.filter-combo .list-view .list-cell:hover {
+    -fx-background-color: #EEF5FF;
+}
+
+/* DATE PICKER */
+
+.filter-date {
+    -fx-padding: 0 0 0 10;
+}
+
+.filter-date .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0 9 9 0;
+}
+
+.filter-date .arrow-button .arrow {
+    -fx-background-color: #6D87A5;
+}
+
+.filter-date .text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: #1E2F46;
+    -fx-prompt-text-fill: #8CA0BD;
+    -fx-font-size: 13px;
+    -fx-border-color: transparent;
+    -fx-padding: 0 0 0 4;
+}
+
+/* =========================================================
+   TRANSACTION COUNT
+   ========================================================= */
+
 .transaction-info {
-    -fx-padding: 0 0 0 3;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 0 0 2;
 }
 
 .transaction-count {
     -fx-text-fill: #5F7FA8;
-    -fx-font-size: 18px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
 
-/* ===================== TABLE CARD ===================== */
+/* =========================================================
+   TABLE CARD
+   ========================================================= */
+
 .table-card {
     -fx-background-color: white;
-    -fx-background-radius: 24;
-    -fx-effect: dropshadow(gaussian, rgba(17, 42, 70, 0.08), 24, 0.0, 0, 6);
+    -fx-background-radius: 16;
+    -fx-border-color: #E7EDF5;
+    -fx-border-width: 1;
+    -fx-border-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(17, 42, 70, 0.06), 16, 0.0, 0, 3);
 }
 
-.table-head {
+/* =========================================================
+   TABLE HEADER
+   ========================================================= */
+
+.reservations-table-header {
     -fx-background-color: #F3F6FB;
-    -fx-background-radius: 12;
-    -fx-padding: 0 17 0 24;
+    -fx-background-radius: 9;
+    -fx-padding: 12 8 12 8;
 }
 
-.head-cell {
+.reservations-header-cell {
     -fx-text-fill: #5F7FA8;
-    -fx-font-size: 17px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
-}
-
-.head-cell-status {
-    -fx-text-fill: #5F7FA8;
-    -fx-font-size: 17px;
-    -fx-font-weight: bold;
-    -fx-padding: 0 0 0 11;
-}
-
-.head-cell-action {
-    -fx-text-fill: #5F7FA8;
-    -fx-font-size: 17px;
-    -fx-font-weight: bold;
-    -fx-padding: 0 0 0 6;
-}
-
-/* ===================== ROWS ===================== */
-.res-row {
-    -fx-padding: 0 17 0 24;
-    -fx-border-color: transparent transparent #E3E9F1 transparent;
-    -fx-border-width: 0 0 1 0;
-}
-
-.cell {
-    -fx-text-fill: #1E2F46;
-    -fx-font-size: 18px;
-    -fx-padding: 0 0 12 0;
-}
-
-.cell-id {
-    -fx-text-fill: #112A46;
-    -fx-font-size: 18px;
-    -fx-font-weight: bold;
-    -fx-padding: 0 0 12 0;
-}
-
-/* ===================== STATUS BADGES ===================== */
-.badge-pending,
-.badge-approved,
-.badge-rejected {
-    -fx-background-radius: 18;
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-}
-
-.badge-pending {
-    -fx-background-color: #FFE9B3;
-    -fx-text-fill: #B45309;
-}
-
-.badge-approved {
-    -fx-background-color: #D9F5E3;
-    -fx-text-fill: #1E8A3E;
-}
-
-.badge-rejected {
-    -fx-background-color: #FDE0E0;
-    -fx-text-fill: #C62828;
-}
-
-/* ===================== ACTION BUTTONS ===================== */
-.action-buttons {
+    -fx-padding: 0 7 0 7;
+    -fx-wrap-text: true;
     -fx-alignment: CENTER_LEFT;
 }
 
-/* VIEW DETAILS */
-.btn-details {
-    -fx-background-color: #1A7BFF;
-    -fx-background-insets: 0;
-    -fx-background-radius: 10;
-    -fx-text-fill: white;
-    -fx-font-size: 15px;
+/* =========================================================
+   TABLE SCROLL
+   ========================================================= */
+
+.reservations-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.reservations-scroll > .viewport {
+    -fx-background-color: white;
+}
+
+.reservations-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 9;
+}
+
+.reservations-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: #CCD8E7;
+    -fx-background-radius: 8;
+}
+
+.reservations-scroll .scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+.reservations-scroll .scroll-bar:vertical .increment-button,
+.reservations-scroll .scroll-bar:vertical .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+/* =========================================================
+   DYNAMIC TABLE ROWS
+   ========================================================= */
+
+.table-row-box {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #E6ECF3 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 12 8 12 8;
+}
+
+.table-row-box:hover {
+    -fx-background-color: #FAFCFF;
+}
+
+.cell-text,
+.cell-text-bold {
+    -fx-text-fill: #263B55;
+    -fx-font-size: 12px;
+    -fx-padding: 5 7 5 7;
+    -fx-wrap-text: true;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.cell-text-bold {
+    -fx-text-fill: #112A46;
     -fx-font-weight: bold;
-    -fx-pref-width: 118px;
-    -fx-min-width: 118px;
-    -fx-pref-height: 44px;
-    -fx-min-height: 44px;
+}
+
+/* =========================================================
+   STATUS BADGES
+   ========================================================= */
+
+.status-container {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 3 5 3 5;
+}
+
+.status-pill {
+    -fx-padding: 6 10 6 10;
+    -fx-background-radius: 20;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+}
+
+.status-pending {
+    -fx-background-color: #FFF1CC;
+    -fx-text-fill: #B77912;
+}
+
+.status-approved {
+    -fx-background-color: #DDF5E5;
+    -fx-text-fill: #218346;
+}
+
+.status-rejected {
+    -fx-background-color: #FCE3E3;
+    -fx-text-fill: #C33A3A;
+}
+
+.status-unknown {
+    -fx-background-color: #E8EDF3;
+    -fx-text-fill: #64758A;
+}
+
+/* =========================================================
+   ACTION BUTTONS
+   ========================================================= */
+
+.table-action-container {
+    -fx-alignment: CENTER;
+    -fx-spacing: 6;
+}
+
+.table-action {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
     -fx-cursor: hand;
     -fx-focus-color: transparent;
     -fx-faint-focus-color: transparent;
 }
 
-.btn-details:hover {
+/* VIEW DETAILS */
+
+.details-button {
+    -fx-background-color: #1677FF;
+    -fx-text-fill: white;
+    -fx-border-color: transparent;
+    -fx-min-width: 85;
+    -fx-pref-width: 85;
+}
+
+.details-button:hover {
     -fx-background-color: #1268DE;
 }
 
 /* CANCEL */
-.btn-cancel {
+
+.cancel-button {
     -fx-background-color: white;
-    -fx-background-insets: 0;
-    -fx-background-radius: 10;
-    -fx-border-color: #E53935;
-    -fx-border-width: 2;
-    -fx-border-radius: 10;
     -fx-text-fill: #E53935;
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
-    -fx-pref-width: 90px;
-    -fx-min-width: 90px;
-    -fx-pref-height: 44px;
-    -fx-min-height: 44px;
-    -fx-cursor: hand;
-    -fx-focus-color: transparent;
-    -fx-faint-focus-color: transparent;
+    -fx-border-color: #E53935;
+    -fx-border-width: 1;
+    -fx-min-width: 85;
+    -fx-pref-width: 85;
 }
 
-.btn-cancel:hover {
+.cancel-button:hover {
     -fx-background-color: #FFF0F0;
 }
 
-/* ===================== FOOTER ===================== */
-.footer-note {
-    -fx-text-fill: #6B84A3;
-    -fx-font-size: 18px;
+.cancel-button:disabled {
+    -fx-opacity: 0.55;
+    -fx-cursor: default;
+}
+
+/* =========================================================
+   EMPTY STATES
+   ========================================================= */
+
+.reservations-empty-state {
+    -fx-background-color: white;
+    -fx-alignment: CENTER;
+    -fx-min-height: 260;
+    -fx-pref-height: 260;
+    -fx-padding: 30;
+}
+
+.empty-state-title {
+    -fx-text-fill: #183B63;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.empty-state-message {
+    -fx-text-fill: #8498B1;
+    -fx-font-size: 13px;
+    -fx-wrap-text: true;
+    -fx-text-alignment: CENTER;
 }
