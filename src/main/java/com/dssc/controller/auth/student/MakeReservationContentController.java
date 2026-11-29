@@ -1260,8 +1260,8 @@ public class MakeReservationContentController {
 
     private String validateForm() {
 
-        if (cartItems.isEmpty()) {
-            return "Please add at least one equipment.";
+        if (selectedClassroom == null && cartItems.isEmpty()) {
+            return "Please select a classroom or add at least one equipment.";
         }
 
         if (reservationDate == null) {
