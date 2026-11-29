@@ -82,6 +82,21 @@ public class ReservationServiceImpl implements ReservationService {
             try {
                 connection.setAutoCommit(false);
 
+                // Final availability check before saving reservation
+                boolean available = reservationDAO.areResourcesAvailable(
+                        connection,
+                        reservation.getClassroomId(),
+                        reservation.getReservationDate(),
+                        reservation.getStartTime(),
+                        reservation.getEndTime(),
+                        items
+                );
+
+                if (!available) {
+                    connection.rollback();
+                    return false;
+                }
+
                 int reservationId =
                         reservationDAO.addReservation(connection, reservation);
 

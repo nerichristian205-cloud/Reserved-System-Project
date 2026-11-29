@@ -4,6 +4,7 @@ package com.dssc.dao;
 import com.dssc.model.Reservation;
 import com.dssc.model.ReservationItem;
 
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
@@ -34,9 +35,19 @@ public interface ReservationDAO {
             int reviewedBy
     ) throws SQLException;
 
-    // Checks classroom and equipment availability
-// based on the selected reservation schedule
+    // Checks resource availability using an existing transaction connection
+
     boolean areResourcesAvailable(
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            List<ReservationItem> items
+    ) throws SQLException;
+
+
+    boolean areResourcesAvailable(
+            Connection connection,
             Integer classroomId,
             LocalDate reservationDate,
             LocalTime startTime,
