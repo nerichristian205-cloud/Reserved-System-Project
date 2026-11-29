@@ -99,7 +99,7 @@ public class EquipmentCardController {
         // ======================================================
 
         equipmentAvailableLabel.setText(
-                "Available: " + equipment.getTotalQuantity()
+                "Total Stock: " + equipment.getTotalQuantity()
         );
 
         // ======================================================

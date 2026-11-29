@@ -358,6 +358,12 @@ public class StudentDashboardController {
             // Connect Dashboard Controller
             controller.setDashboardController(this);
 
+            // Restore the previous reservation form if a draft exists
+            if (reservationDraft != null) {
+                controller.restoreReservationState(reservationDraft);
+                clearReservationDraft();
+            }
+
             // Display Make Reservation page
             contentArea.getChildren().setAll(content);
 
@@ -410,6 +416,9 @@ public class StudentDashboardController {
                 // Clear the draft after restoring it
                 clearReservationDraft();
             }
+
+            // Apply the newly selected classroom after restoring the draft
+            controller.setSelectedClassroom(classroom);
 
             // Display Make Reservation page
             contentArea.getChildren().setAll(content);

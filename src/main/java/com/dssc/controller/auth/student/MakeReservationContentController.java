@@ -70,6 +70,7 @@ public class MakeReservationContentController {
     public static class ReservationFormState {
 
         // Stored date at time ng reservation
+        private final Classroom classroom;
         private final LocalDate date;
         private final LocalTime start;
         private final LocalTime end;
@@ -78,7 +79,14 @@ public class MakeReservationContentController {
         private final List<ReservationItem> items;
 
         // Kinukuha at kinokopya ang current reservation details
-        public ReservationFormState(LocalDate date, LocalTime start, LocalTime end, List<ReservationItem> items) {
+        public ReservationFormState(
+                Classroom classroom,
+                LocalDate date,
+                LocalTime start,
+                LocalTime end,
+                List<ReservationItem> items
+        ) {
+            this.classroom = classroom;
             this.date = date;
             this.start = start;
             this.end = end;
@@ -86,12 +94,22 @@ public class MakeReservationContentController {
 
             // Copy bawat equipment item para hindi mawala ang quantity
             for (ReservationItem item : items) {
-                ReservationItem copy = new ReservationItem(item.getEquipmentId(), item.getQuantity());
+                ReservationItem copy = new ReservationItem(
+                        item.getEquipmentId(),
+                        item.getQuantity()
+                );
+
                 copy.setEquipmentName(item.getEquipmentName());
                 copy.setEquipmentCode(item.getEquipmentCode());
+
                 this.items.add(copy);
             }
         }
+
+        public Classroom getClassroom() {
+            return classroom;
+        }
+
 
         // Getter para makuha ang saved reservation date
         public LocalDate getDate() {
@@ -404,6 +422,7 @@ public class MakeReservationContentController {
     // Kinukuha ang current form data para pansamantalang ma-save
     public ReservationFormState captureReservationState() {
         return new ReservationFormState(
+                selectedClassroom,
                 reservationDate,
                 startTime,
                 endTime,
@@ -416,6 +435,25 @@ public class MakeReservationContentController {
         if (state == null) {
             return;
         }
+
+        // Restore selected classroom
+        if (state.getClassroom() != null) {
+            applySelectedClassroom(state.getClassroom());
+        } else {
+            selectedClassroom = null;
+            updateClassroomImagePreview(null);
+
+            if (selectedClassroomNameLabel != null) {
+                selectedClassroomNameLabel.setText("No classroom selected");
+            }
+
+            if (selectedClassroomDetailsLabel != null) {
+                selectedClassroomDetailsLabel.setText(
+                        "Equipment-only reservation"
+                );
+            }
+        }
+
 
         // Restore equipment selections at quantities
         cartItems.clear();
@@ -483,24 +521,18 @@ public class MakeReservationContentController {
     @FXML
     private void handleAddEquipment() {
 
-        if (equipmentCache.isEmpty()) {
-            setStatus("No equipment available in the database.", true);
+        if (dashboardController == null) {
+            setStatus("Unable to open Equipment List.", true);
             return;
         }
 
-        List<Equipment> choices =
-                new ArrayList<>(equipmentCache.values());
+        // Save the current reservation draft before navigating
+        dashboardController.saveReservationDraft(
+                captureReservationState()
+        );
 
-        ChoiceDialog<Equipment> dialog =
-                new ChoiceDialog<>(choices.get(0), choices);
-
-        dialog.setTitle("Add Equipment");
-        dialog.setHeaderText("Select equipment");
-        dialog.setContentText("Equipment:");
-
-        Optional<Equipment> result = dialog.showAndWait();
-
-        result.ifPresent(this::addEquipmentToCart);
+        // Navigate to Equipment List
+        dashboardController.showEquipmentList();
     }
 
     // Public method para ma-add ang equipment mula sa ibang controller
@@ -518,15 +550,67 @@ public class MakeReservationContentController {
             return false;
         }
 
+        // Reservation schedule must be selected first
+        if (reservationDate == null
+                || startTime == null
+                || endTime == null) {
+
+            setStatus(
+                    "Please select the reservation date and time first.",
+                    true
+            );
+
+            return false;
+        }
+
+        if (!startTime.isBefore(endTime)) {
+            setStatus(
+                    "End time must be after start time.",
+                    true
+            );
+
+            return false;
+        }
+
         Equipment selectedEquipment =
                 equipmentCache.get(equipment.getEquipmentId());
 
         if (selectedEquipment == null) {
-            selectedEquipment = equipment;
+            selectedEquipment = equipmentService.findById(
+                    equipment.getEquipmentId()
+            );
+
+            if (selectedEquipment == null) {
+                setStatus(
+                        "Equipment could not be found in the database.",
+                        true
+                );
+
+                return false;
+            }
+
             equipmentCache.put(
                     selectedEquipment.getEquipmentId(),
                     selectedEquipment
             );
+        }
+
+        // Get available quantity directly from the database
+        int databaseAvailable = equipmentService.getAvailableQuantity(
+                selectedEquipment.getEquipmentId(),
+                reservationDate,
+                startTime,
+                endTime
+        );
+
+        if (databaseAvailable <= 0) {
+            setStatus(
+                    selectedEquipment.getEquipmentName()
+                            + " is unavailable for the selected schedule.",
+                    true
+            );
+
+            return false;
         }
 
         // Check whether the equipment already exists in the cart
@@ -535,20 +619,21 @@ public class MakeReservationContentController {
             if (item.getEquipmentId()
                     == selectedEquipment.getEquipmentId()) {
 
-                // Prevent quantity from exceeding total stock
-                if (item.getQuantity()
-                        >= selectedEquipment.getTotalQuantity()) {
+                // Draft cart quantity must not exceed DB availability
+                if (item.getQuantity() >= databaseAvailable) {
 
                     setStatus(
-                            "Maximum quantity reached for "
-                                    + selectedEquipment.getEquipmentName(),
+                            "Only " + databaseAvailable
+                                    + " unit(s) available for "
+                                    + selectedEquipment.getEquipmentName()
+                                    + " during your selected schedule.",
                             true
                     );
 
                     return false;
                 }
 
-                // Increase quantity of existing cart item
+                // Increase existing cart quantity
                 item.setQuantity(item.getQuantity() + 1);
 
                 refreshCartAfterEquipmentChange();
@@ -562,12 +647,11 @@ public class MakeReservationContentController {
             }
         }
 
-        // Create a new reservation item if not in cart
-        ReservationItem newItem =
-                new ReservationItem(
-                        selectedEquipment.getEquipmentId(),
-                        1
-                );
+        // Add a new equipment item if at least one unit is available
+        ReservationItem newItem = new ReservationItem(
+                selectedEquipment.getEquipmentId(),
+                1
+        );
 
         newItem.setEquipmentName(
                 selectedEquipment.getEquipmentName()
@@ -588,6 +672,7 @@ public class MakeReservationContentController {
 
         return true;
     }
+
 
     /**
      * Updates the cart UI and invalidates the previous
@@ -703,18 +788,57 @@ public class MakeReservationContentController {
     ) {
         int newQty = item.getQuantity() + delta;
 
-        Equipment eq =
-                equipmentCache.get(item.getEquipmentId());
-
-        int max =
-                eq != null ? eq.getTotalQuantity() : 0;
-
         if (newQty < 1) {
             return;
         }
 
-        if (max > 0 && newQty > max) {
-            setStatus("Max available: " + max, true);
+        // Decrease is always allowed for an existing cart item
+        if (delta < 0) {
+            item.setQuantity(newQty);
+
+            rebuildEquipmentRows();
+            updateSummary();
+            resetAvailabilityCheck();
+            return;
+        }
+
+        // Date and time must be selected before increasing quantity
+        if (reservationDate == null
+                || startTime == null
+                || endTime == null) {
+
+            setStatus(
+                    "Please select a reservation date and time first.",
+                    true
+            );
+            return;
+        }
+
+        Equipment eq =
+                equipmentCache.get(item.getEquipmentId());
+
+        if (eq == null) {
+            setStatus(
+                    "Equipment information could not be loaded.",
+                    true
+            );
+            return;
+        }
+
+        // Check schedule availability directly from the database
+        int available = equipmentService.getAvailableQuantity(
+                item.getEquipmentId(),
+                reservationDate,
+                startTime,
+                endTime
+        );
+
+        if (newQty > available) {
+            setStatus(
+                    "Only " + available
+                            + " unit(s) available for the selected schedule.",
+                    true
+            );
             return;
         }
 

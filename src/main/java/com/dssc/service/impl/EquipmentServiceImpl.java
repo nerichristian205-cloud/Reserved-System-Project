@@ -1,3 +1,4 @@
+
 package com.dssc.service.impl;
 
 import com.dssc.dao.EquipmentDAO;
@@ -5,6 +6,8 @@ import com.dssc.model.Equipment;
 import com.dssc.service.EquipmentService;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Collections;
 import java.util.List;
 
@@ -43,6 +46,26 @@ public class EquipmentServiceImpl implements EquipmentService {
         } catch (SQLException e) {
             System.err.println("Error finding equipment by code: " + e.getMessage());
             return null;
+        }
+    }
+
+    @Override
+    public int getAvailableQuantity(
+            int equipmentId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime
+    ) {
+        try {
+            return equipmentDAO.getAvailableQuantity(
+                    equipmentId,
+                    reservationDate,
+                    startTime,
+                    endTime
+            );
+        } catch (SQLException e) {
+            System.err.println("Error checking equipment availability: " + e.getMessage());
+            return 0;
         }
     }
 
