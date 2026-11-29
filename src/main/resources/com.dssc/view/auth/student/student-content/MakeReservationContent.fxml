@@ -235,13 +235,20 @@
                                         <Region styleClass="summary-divider" />
                                     </children>
                                 </VBox>
-                                <VBox fx:id="availabilityBox" alignment="CENTER_LEFT" spacing="4.0" styleClass="availability-box">
-                                    <VBox.margin>
-                                        <Insets top="12.0" />
-                                    </VBox.margin>
+                                <VBox fx:id="availabilityBox"
+                                      alignment="CENTER_LEFT"
+                                      spacing="4.0"
+                                      styleClass="availability-box">
                                     <children>
-                                        <Label fx:id="availabilityTitleLabel" styleClass="availability-title" text="✓ All resources are available" />
-                                        <Label fx:id="availabilityMessageLabel" styleClass="availability-message" text="for the selected schedule." />
+                                        <Label fx:id="availabilityTitleLabel"
+                                               styleClass="availability-title"
+                                               wrapText="true"
+                                               text="✓ All resources are available" />
+
+                                        <Label fx:id="availabilityMessageLabel"
+                                               styleClass="availability-message"
+                                               wrapText="true"
+                                               text="for the selected schedule." />
                                     </children>
                                 </VBox>
                                 <HBox alignment="CENTER_LEFT" spacing="30.0">
