@@ -1068,36 +1068,65 @@ public class MakeReservationContentController {
                                 LocalTime.of(23, 59)
                         );
 
-                // Build available time list
+                // Build available and booked time lists
                 StringBuilder message = new StringBuilder();
 
-                message.append(
-                        "Available classroom times:\n"
-                );
+               // ===============================
+              // AVAILABLE CLASSROOM TIMES
+             // ===============================
+                message.append("Available classroom times:\n");
 
                 if (availableSlots.isEmpty()) {
 
-                    message.append(
-                            "No available time slots for this date."
-                    );
+                    message.append("No available time slots for this date.\n");
 
                 } else {
 
                     for (AvailableTimeSlot slot : availableSlots) {
 
-                        // Format times using AM/PM
                         String formattedStart =
-                                slot.getStartTime()
-                                        .format(TIME_FORMATTER);
+                                slot.getStartTime().format(TIME_FORMATTER);
 
                         String formattedEnd =
-                                slot.getEndTime()
-                                        .format(TIME_FORMATTER);
+                                slot.getEndTime().format(TIME_FORMATTER);
 
                         message.append("• ")
                                 .append(formattedStart)
                                 .append(" - ")
                                 .append(formattedEnd)
+                                .append("\n");
+                    }
+                }
+
+             // ===============================
+              // BOOKED CLASSROOM TIMES
+              // ===============================
+                message.append("\nBooked classroom times:\n");
+
+                List<Reservation> bookedReservations =
+                        reservationService.getReservationsByClassroomAndDate(
+                                classroomId,
+                                reservationDate
+                        );
+
+                if (bookedReservations.isEmpty()) {
+
+                    message.append("No booked times for this date.\n");
+
+                } else {
+
+                    for (Reservation booked : bookedReservations) {
+
+                        String bookedStart =
+                                booked.getStartTime().format(TIME_FORMATTER);
+
+                        String bookedEnd =
+                                booked.getEndTime().format(TIME_FORMATTER);
+
+                        message.append("• ")
+                                .append(bookedStart)
+                                .append(" - ")
+                                .append(bookedEnd)
                                 .append("\n");
                     }
                 }

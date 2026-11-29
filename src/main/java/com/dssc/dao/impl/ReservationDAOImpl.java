@@ -169,7 +169,7 @@ public class ReservationDAOImpl implements ReservationDAO {
             LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
             WHERE r.classroom_id = ?
               AND r.reservation_date = ?
-              AND r.status IN ('Pending', 'Approved')
+              AND r.status = 'Approved'
             ORDER BY r.start_time ASC
             """;
 
