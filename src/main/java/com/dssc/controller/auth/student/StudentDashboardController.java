@@ -331,6 +331,11 @@ public class StudentDashboardController {
     @FXML
     private void handleMakeReservationNav() {
 
+        // Hindi na ire-reload kung nasa Make Reservation page na
+        if (activeButton == makeReservationButton) {
+            return;
+        }
+
         String fxmlPath =
                 "/com.dssc/view/auth/student/student-content/MakeReservationContent.fxml";
 
@@ -369,48 +374,6 @@ public class StudentDashboardController {
         }
     }
 
-    public void showMakeReservation(Equipment equipment) {
-
-        if (equipment == null) {
-            return;
-        }
-
-        String fxmlPath =
-                "/com.dssc/view/auth/student/student-content/MakeReservationContent.fxml";
-
-        try {
-
-            URL resource = getClass().getResource(fxmlPath);
-
-            if (resource == null) {
-                System.err.println("MakeReservationContent.fxml not found!");
-                return;
-            }
-
-            FXMLLoader loader = new FXMLLoader(resource);
-
-            Parent content = loader.load();
-
-            MakeReservationContentController controller =
-                    loader.getController();
-
-            controller.setDashboardController(this);
-
-            // Ipinapasa ang equipment at idinadagdag sa reservation cart
-            controller.addEquipmentFromNavigation(equipment);
-
-            contentArea.getChildren().setAll(content);
-
-            pageTitleLabel.setText("Make Reservation");
-
-            setActiveButton(makeReservationButton);
-
-        } catch (IOException e) {
-
-            System.err.println("Failed to load Make Reservation page.");
-            e.printStackTrace();
-        }
-    }
 
     public void showMakeReservation(Classroom classroom) {
 

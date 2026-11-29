@@ -72,41 +72,17 @@
                                         <Label styleClass="res-card-title" text="1 Classroom" />
                                         <HBox alignment="CENTER_LEFT" spacing="16.0">
                                             <children>
-                                                <StackPane styleClass="mini-room">
+                                                <StackPane fx:id="classroomImagePreview" styleClass="mini-room">
                                                     <children>
-                                                        <Region styleClass="mini-room-floor" StackPane.alignment="BOTTOM_CENTER" />
-                                                        <VBox spacing="3.0" styleClass="mini-room-board" StackPane.alignment="TOP_CENTER">
-                                                            <children>
-                                                                <Region styleClass="mini-board-line-short" />
-                                                                <Region styleClass="mini-board-line-long" />
-                                                            </children>
-                                                        </VBox>
-                                                        <VBox spacing="2.0" styleClass="mini-room-desks" StackPane.alignment="BOTTOM_LEFT">
-                                                            <children>
-                                                                <HBox spacing="5.0">
-                                                                    <children>
-                                                                        <Region styleClass="mini-desk" />
-                                                                        <Region styleClass="mini-desk" />
-                                                                        <Region styleClass="mini-desk" />
-                                                                        <Region styleClass="mini-desk" />
-                                                                    </children>
-                                                                </HBox>
-                                                                <HBox spacing="5.0">
-                                                                    <children>
-                                                                        <Region styleClass="mini-desk" />
-                                                                        <Region styleClass="mini-desk" />
-                                                                        <Region styleClass="mini-desk" />
-                                                                        <Region styleClass="mini-desk" />
-                                                                    </children>
-                                                                </HBox>
-                                                            </children>
-                                                        </VBox>
+                                                        <Label fx:id="noClassroomImageLabel"
+                                                               text="NO IMAGE"
+                                                               styleClass="no-image-label" />
                                                     </children>
                                                 </StackPane>
                                                 <VBox alignment="CENTER_LEFT" spacing="3.0" HBox.hgrow="ALWAYS">
                                                     <children>
-                                                        <Label fx:id="selectedClassroomNameLabel" styleClass="selected-room-name" text="Room 204" />
-                                                        <Label fx:id="selectedClassroomDetailsLabel" styleClass="selected-room-details" text="CR-204 · Capacity: 40" />
+                                                        <Label fx:id="selectedClassroomNameLabel" styleClass="selected-room-name" text="No classroom selected" />
+                                                        <Label fx:id="selectedClassroomDetailsLabel" styleClass="selected-room-details" text="Equipment-only reservation" />
                                                     </children>
                                                 </VBox>
                                                 <Button fx:id="changeClassroomButton" mnemonicParsing="false" onAction="#handleChangeClassroom" prefHeight="35.0" prefWidth="81.0" styleClass="btn-outline" text="Change" />
@@ -228,7 +204,7 @@
                                 <VBox styleClass="summary-field">
                                     <children>
                                         <Label styleClass="summary-field-label" text="Classroom" />
-                                        <Label fx:id="summaryClassroomLabel" styleClass="summary-field-value" text="Room 204" />
+                                        <Label fx:id="summaryClassroomLabel" styleClass="summary-field-value" text="Not selected" />
                                     </children>
                                 </VBox>
                                 <VBox styleClass="summary-field">

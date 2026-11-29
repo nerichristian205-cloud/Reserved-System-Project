@@ -28,6 +28,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -39,6 +41,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.io.File;
+
 
 public class MakeReservationContentController {
 
@@ -125,6 +129,13 @@ public class MakeReservationContentController {
             new LinkedHashMap<>();
 
     // ---------- FXML fields (MATCH SA FXML MO) ----------
+
+    @FXML
+    private StackPane classroomImagePreview;
+
+    @FXML
+    private Label noClassroomImageLabel;
+
     @FXML
     private VBox equipmentRowsContainer;
 
@@ -179,14 +190,11 @@ public class MakeReservationContentController {
 
     /* ================= STEP 1: CLASSROOM ================= */
 
+    // Naglo-load ng classrooms nang walang automatic selection
+
     private void loadClassrooms() {
         try {
-            List<Classroom> classrooms =
-                    classroomService.getAllClassrooms();
-
-            if (!classrooms.isEmpty()) {
-                applySelectedClassroom(classrooms.get(0));
-            }
+            classroomService.getAllClassrooms();
 
         } catch (Exception e) {
             System.err.println(
@@ -220,6 +228,9 @@ public class MakeReservationContentController {
     private void applySelectedClassroom(Classroom classroom) {
         this.selectedClassroom = classroom;
 
+        // I-update ang preview gamit ang image ng selected classroom
+        updateClassroomImagePreview(classroom.getImagePath());
+
         if (selectedClassroomNameLabel != null) {
             selectedClassroomNameLabel.setText(
                     classroom.getClassroomName()
@@ -237,6 +248,76 @@ public class MakeReservationContentController {
         updateSummary();
     }
 
+
+    // Ipinapakita ang classroom image o NO IMAGE placeholder
+    private void updateClassroomImagePreview(String imagePath) {
+
+        if (classroomImagePreview == null
+                || noClassroomImageLabel == null) {
+            return;
+        }
+
+        // Remove the previous image, if any
+        classroomImagePreview.getChildren().removeIf(
+                node -> node instanceof ImageView
+        );
+
+        // Show NO IMAGE by default
+        noClassroomImageLabel.setVisible(true);
+        noClassroomImageLabel.setManaged(true);
+
+        // Check if image path is empty
+        if (imagePath == null || imagePath.isBlank()) {
+            return;
+        }
+
+        try {
+            String path = imagePath.trim();
+
+            Image image;
+
+            // Load image using its file URL or local file path
+            if (path.startsWith("file:/")) {
+                image = new Image(path, true);
+            } else {
+                File imageFile = new File(path);
+
+                if (!imageFile.exists() || !imageFile.isFile()) {
+                    return;
+                }
+
+                image = new Image(
+                        imageFile.toURI().toString(),
+                        true
+                );
+            }
+
+            // Check whether the image loaded successfully
+            if (image.isError()) {
+                return;
+            }
+
+            ImageView imageView = new ImageView(image);
+
+            imageView.setFitWidth(100);
+            imageView.setFitHeight(50);
+            imageView.setPreserveRatio(true);
+            imageView.setSmooth(true);
+
+            // Hide placeholder and display image
+            noClassroomImageLabel.setVisible(false);
+            noClassroomImageLabel.setManaged(false);
+
+            classroomImagePreview.getChildren().add(imageView);
+
+        } catch (Exception e) {
+            System.err.println(
+                    "Error loading classroom image: "
+                            + e.getMessage()
+            );
+        }
+    }
+
     public void setSelectedClassroom(Classroom classroom) {
         if (classroom != null) {
             applySelectedClassroom(classroom);
@@ -247,6 +328,10 @@ public class MakeReservationContentController {
     private void handleRemoveClassroom() {
         // Remove the selected classroom
         selectedClassroom = null;
+
+        // Ibalik ang preview sa NO IMAGE
+        updateClassroomImagePreview(null);
+
 
         // Update classroom labels
         selectedClassroomNameLabel.setText("No classroom selected");
