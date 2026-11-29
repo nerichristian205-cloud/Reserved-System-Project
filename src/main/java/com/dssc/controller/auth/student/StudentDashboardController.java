@@ -406,10 +406,7 @@ public class StudentDashboardController {
             // Pass Dashboard Controller
             controller.setDashboardController(this);
 
-            // Pass selected classroom
-            controller.setSelectedClassroom(classroom);
-
-            // Restore the previous reservation form if a draft exists
+        // Restore the previous reservation form if a draft exists
             if (reservationDraft != null) {
                 controller.restoreReservationState(reservationDraft);
 
@@ -417,7 +414,7 @@ public class StudentDashboardController {
                 clearReservationDraft();
             }
 
-            // Apply the newly selected classroom after restoring the draft
+        // Apply the newly selected classroom after restoring the draft
             controller.setSelectedClassroom(classroom);
 
             // Display Make Reservation page
