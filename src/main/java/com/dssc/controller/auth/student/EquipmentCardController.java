@@ -132,26 +132,22 @@ public class EquipmentCardController {
         // Apply correct badge class
         switch (normalizedStatus) {
 
-            case "available" ->
-                    equipmentStatusLabel.getStyleClass()
-                            .add("badge-available");
+            case "available" -> equipmentStatusLabel.getStyleClass()
+                    .add("badge-available");
 
-            case "unavailable" ->
-                    equipmentStatusLabel.getStyleClass()
-                            .add("badge-unavailable");
+            case "unavailable" -> equipmentStatusLabel.getStyleClass()
+                    .add("badge-unavailable");
 
-            case "low stock", "lowstock" ->
-                    equipmentStatusLabel.getStyleClass()
-                            .add("badge-lowstock");
+            case "low stock", "lowstock" -> equipmentStatusLabel.getStyleClass()
+                    .add("badge-lowstock");
 
-            default ->
-                    equipmentStatusLabel.getStyleClass()
-                            .add("badge-lowstock");
+            default -> equipmentStatusLabel.getStyleClass()
+                    .add("badge-lowstock");
         }
 
         // ======================================================
         // EQUIPMENT IMAGE
-       // ======================================================
+        // ======================================================
         setEquipmentImage(equipment.getImagePath());
 
         // ======================================================
@@ -165,8 +161,8 @@ public class EquipmentCardController {
     }
 
     // ==========================================================
-   // SET EQUIPMENT IMAGE
-   // ==========================================================
+    // SET EQUIPMENT IMAGE
+    // ==========================================================
     private void setEquipmentImage(String imagePath) {
 
         javafx.scene.image.Image image = imageService.loadImage(imagePath);
@@ -210,16 +206,16 @@ public class EquipmentCardController {
     // ADD TO RESERVATION BUTTON
     // ==========================================================
 
+    // Ipinapasa ang napiling equipment sa reservation page
     @FXML
     private void handleAddToReservation(ActionEvent event) {
 
-        if (equipment == null) {
+        if (equipment == null || dashboardController == null) {
             return;
         }
 
-        System.out.println(
-                "Adding to reservation: "
-                        + equipment.getEquipmentCode()
+        dashboardController.showMakeReservationWithEquipment(
+                equipment
         );
     }
 }

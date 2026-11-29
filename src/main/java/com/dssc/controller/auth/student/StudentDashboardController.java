@@ -369,6 +369,49 @@ public class StudentDashboardController {
         }
     }
 
+    public void showMakeReservation(Equipment equipment) {
+
+        if (equipment == null) {
+            return;
+        }
+
+        String fxmlPath =
+                "/com.dssc/view/auth/student/student-content/MakeReservationContent.fxml";
+
+        try {
+
+            URL resource = getClass().getResource(fxmlPath);
+
+            if (resource == null) {
+                System.err.println("MakeReservationContent.fxml not found!");
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
+
+            Parent content = loader.load();
+
+            MakeReservationContentController controller =
+                    loader.getController();
+
+            controller.setDashboardController(this);
+
+            // Ipinapasa ang equipment at idinadagdag sa reservation cart
+            controller.addEquipmentFromNavigation(equipment);
+
+            contentArea.getChildren().setAll(content);
+
+            pageTitleLabel.setText("Make Reservation");
+
+            setActiveButton(makeReservationButton);
+
+        } catch (IOException e) {
+
+            System.err.println("Failed to load Make Reservation page.");
+            e.printStackTrace();
+        }
+    }
+
     public void showMakeReservation(Classroom classroom) {
 
         String fxmlPath =
@@ -412,6 +455,55 @@ public class StudentDashboardController {
             pageTitleLabel.setText("Make Reservation");
 
             // Set active sidebar button
+            setActiveButton(makeReservationButton);
+
+        } catch (IOException e) {
+
+            System.err.println("Failed to load Make Reservation page.");
+            e.printStackTrace();
+        }
+    }
+
+    // Binubuksan ang reservation form at ipinapasa ang napiling equipment
+    public void showMakeReservationWithEquipment(Equipment equipment) {
+
+        if (equipment == null) {
+            return;
+        }
+
+        String fxmlPath =
+                "/com.dssc/view/auth/student/student-content/MakeReservationContent.fxml";
+
+        try {
+
+            URL resource = getClass().getResource(fxmlPath);
+
+            if (resource == null) {
+                System.err.println("MakeReservationContent.fxml not found!");
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
+
+            Parent content = loader.load();
+
+            MakeReservationContentController controller =
+                    loader.getController();
+
+            controller.setDashboardController(this);
+
+            // Restore the previous reservation form if a draft exists
+            if (reservationDraft != null) {
+                controller.restoreReservationState(reservationDraft);
+                clearReservationDraft();
+            }
+
+            controller.addEquipmentFromNavigation(equipment);
+
+            contentArea.getChildren().setAll(content);
+
+            pageTitleLabel.setText("Make Reservation");
+
             setActiveButton(makeReservationButton);
 
         } catch (IOException e) {

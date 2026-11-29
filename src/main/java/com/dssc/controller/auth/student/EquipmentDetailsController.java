@@ -164,6 +164,21 @@ public class EquipmentDetailsController {
         }
     }
 
+
+    // Ipinapasa ang napiling equipment sa reservation page
+    @FXML
+    private void handleAddToReservation() {
+
+        if (dashboardController == null || currentEquipment == null) {
+            return;
+        }
+
+        dashboardController.showMakeReservationWithEquipment(
+                currentEquipment
+        );
+    }
+
+
     // Convert null or blank values to readable text
     private String safe(String value) {
 

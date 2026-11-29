@@ -158,6 +158,7 @@
                                     text="Add to Reservation"
                                     maxWidth="1.7976931348623157E308"
                                     HBox.hgrow="ALWAYS"
+                                    onAction="#handleAddToReservation"
                                     styleClass="select-button"/>
 
                             <!-- BACK TO EQUIPMENT LIST -->

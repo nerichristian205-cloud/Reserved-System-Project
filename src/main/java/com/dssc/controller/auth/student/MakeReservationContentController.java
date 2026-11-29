@@ -344,8 +344,10 @@ public class MakeReservationContentController {
         }
     }
 
+
     @FXML
     private void handleAddEquipment() {
+
         if (equipmentCache.isEmpty()) {
             setStatus("No equipment available in the database.", true);
             return;
@@ -363,66 +365,106 @@ public class MakeReservationContentController {
 
         Optional<Equipment> result = dialog.showAndWait();
 
-        result.ifPresent(equipment -> {
+        result.ifPresent(this::addEquipmentToCart);
+    }
 
-            for (ReservationItem item : cartItems) {
+    // Public method para ma-add ang equipment mula sa ibang controller
+    public boolean addEquipmentFromNavigation(Equipment equipment) {
+        return addEquipmentToCart(equipment);
+    }
 
-                if (item.getEquipmentId()
-                        == equipment.getEquipmentId()) {
+    /**
+     * Encapsulates the process of adding equipment
+     * to the reservation cart.
+     */
+    private boolean addEquipmentToCart(Equipment equipment) {
 
-                    if (item.getQuantity()
-                            < equipment.getTotalQuantity()) {
+        if (equipment == null) {
+            return false;
+        }
 
-                        item.setQuantity(item.getQuantity() + 1);
+        Equipment selectedEquipment =
+                equipmentCache.get(equipment.getEquipmentId());
 
-                    } else {
-                        setStatus(
-                                "Maximum quantity reached for "
-                                        + equipment.getEquipmentName(),
-                                true
-                        );
-                        return;
-                    }
+        if (selectedEquipment == null) {
+            selectedEquipment = equipment;
+            equipmentCache.put(
+                    selectedEquipment.getEquipmentId(),
+                    selectedEquipment
+            );
+        }
 
-                    rebuildEquipmentRows();
-                    updateSummary();
-                    resetAvailabilityCheck();
+        // Check whether the equipment already exists in the cart
+        for (ReservationItem item : cartItems) {
+
+            if (item.getEquipmentId()
+                    == selectedEquipment.getEquipmentId()) {
+
+                // Prevent quantity from exceeding total stock
+                if (item.getQuantity()
+                        >= selectedEquipment.getTotalQuantity()) {
 
                     setStatus(
-                            "Added " + equipment.getEquipmentName(),
-                            false
+                            "Maximum quantity reached for "
+                                    + selectedEquipment.getEquipmentName(),
+                            true
                     );
 
-                    return;
+                    return false;
                 }
+
+                // Increase quantity of existing cart item
+                item.setQuantity(item.getQuantity() + 1);
+
+                refreshCartAfterEquipmentChange();
+
+                setStatus(
+                        "Added " + selectedEquipment.getEquipmentName(),
+                        false
+                );
+
+                return true;
             }
+        }
 
-            ReservationItem item =
-                    new ReservationItem(
-                            equipment.getEquipmentId(),
-                            1
-                    );
+        // Create a new reservation item if not in cart
+        ReservationItem newItem =
+                new ReservationItem(
+                        selectedEquipment.getEquipmentId(),
+                        1
+                );
 
-            item.setEquipmentName(
-                    equipment.getEquipmentName()
-            );
+        newItem.setEquipmentName(
+                selectedEquipment.getEquipmentName()
+        );
 
-            item.setEquipmentCode(
-                    equipment.getEquipmentCode()
-            );
+        newItem.setEquipmentCode(
+                selectedEquipment.getEquipmentCode()
+        );
 
-            cartItems.add(item);
+        cartItems.add(newItem);
 
-            rebuildEquipmentRows();
-            updateSummary();
-            resetAvailabilityCheck();
+        refreshCartAfterEquipmentChange();
 
-            setStatus(
-                    "Added " + equipment.getEquipmentName(),
-                    false
-            );
-        });
+        setStatus(
+                "Added " + selectedEquipment.getEquipmentName(),
+                false
+        );
+
+        return true;
     }
+
+    /**
+     * Updates the cart UI and invalidates the previous
+     * availability check whenever the cart changes.
+     */
+    private void refreshCartAfterEquipmentChange() {
+
+        rebuildEquipmentRows();
+        updateSummary();
+        resetAvailabilityCheck();
+    }
+
 
     private void rebuildEquipmentRows() {
         if (equipmentRowsContainer == null) {
