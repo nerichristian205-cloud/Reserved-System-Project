@@ -67,15 +67,11 @@
 
         </VBox>
 
-
         <!-- Close Button -->
         <Button fx:id="closeSuccessButton"
                 text="×"
                 styleClass="success-close-button"
-                StackPane.alignment="TOP_RIGHT"
-                translateX="-12"
-                translateY="12"/>
-
+                StackPane.alignment="TOP_RIGHT"/>
 
     </StackPane>
 
