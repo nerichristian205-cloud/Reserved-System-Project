@@ -1,4 +1,3 @@
-
 package com.dssc.controller.auth.student;
 
 import com.dssc.dao.impl.ReservationDAOImpl;
@@ -11,6 +10,7 @@ import com.dssc.util.SessionManager;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -20,6 +20,9 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
+import javafx.scene.effect.ColorAdjust;
+import javafx.scene.effect.Effect;
+import javafx.scene.effect.GaussianBlur;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
@@ -569,6 +572,9 @@ public class MyReservationsContentController {
             return;
         }
 
+        Node ownerRoot = null;
+        Effect previousEffect = null;
+
         try {
 
             FXMLLoader loader = new FXMLLoader(
@@ -610,8 +616,24 @@ public class MyReservationsContentController {
             modalStage.setScene(scene);
             modalStage.setResizable(false);
 
-         // Calculate the popup size from its content
+            // Calculate the popup size from its content
             modalStage.sizeToScene();
+
+            // Dim + blur the main window instead of the popup background
+            if (reservationsTableContainer.getScene() != null) {
+
+                ownerRoot = reservationsTableContainer
+                        .getScene()
+                        .getRoot();
+
+                previousEffect = ownerRoot.getEffect();
+
+                ColorAdjust dim = new ColorAdjust();
+                dim.setBrightness(-0.35);
+                dim.setInput(new GaussianBlur(8));
+
+                ownerRoot.setEffect(dim);
+            }
 
             modalStage.showAndWait();
 
@@ -624,6 +646,13 @@ public class MyReservationsContentController {
                     "Unable to open reservation details.",
                     "Please try again."
             );
+
+        } finally {
+
+            // Always restore the main window, even if loading fails
+            if (ownerRoot != null) {
+                ownerRoot.setEffect(previousEffect);
+            }
         }
     }
 

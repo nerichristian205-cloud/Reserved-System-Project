@@ -1,11 +1,14 @@
-
 /* =========================================================
    VIEW RESERVATION DETAILS
    DSSC RESERVATION SYSTEM
    ========================================================= */
 
+/* Transparent overlay: the dim/blur is applied to the owner
+   window by the controller, not by this popup. The padding
+   leaves room so the drop shadow is not clipped by the stage. */
 .dlg-overlay {
-    -fx-background-color: rgba(9, 21, 40, 0.587);
+    -fx-background-color: transparent;
+    -fx-padding: 40;
     -fx-font-family: "Segoe UI", "DejaVu Sans", Arial;
     -fx-font-size: 13px;
     -fx-alignment: center;

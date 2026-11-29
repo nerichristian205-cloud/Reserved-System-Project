@@ -1,4 +1,3 @@
-
 package com.dssc.view.dialog;
 
 import com.dssc.controller.auth.student.StudentDashboardController;
@@ -118,6 +117,7 @@ public class ReservationSuccessDialog {
             }
 
             // Display overlay on the existing dashboard
+            // (the dashboard controller handles the background blur)
             dashboardController.showReservationSuccessOverlay(
                     overlayContent
             );

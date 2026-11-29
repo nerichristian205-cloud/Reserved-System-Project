@@ -1,4 +1,3 @@
-
 package com.dssc.controller.auth.student;
 
 import com.dssc.model.User;
@@ -13,14 +12,19 @@ import java.util.Objects;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.effect.GaussianBlur;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 public class StudentDashboardController {
+
+    // Blur strength of the dashboard while the success overlay is open
+    private static final double OVERLAY_BLUR_RADIUS = 8;
 
     @FXML
     private BorderPane rootPane;
@@ -589,6 +593,9 @@ public class StudentDashboardController {
         // Place the overlay above the dashboard
         successOverlayLayer.toFront();
 
+        // Blur the dashboard behind the overlay
+        setBackgroundBlur(true);
+
         // Refresh overlay layout
         successOverlayLayer.requestLayout();
 
@@ -606,6 +613,9 @@ public class StudentDashboardController {
             return;
         }
 
+        // Remove the blur from the dashboard
+        setBackgroundBlur(false);
+
         // Hide the overlay layer
         successOverlayLayer.setVisible(false);
         successOverlayLayer.setManaged(false);
@@ -619,6 +629,29 @@ public class StudentDashboardController {
         }
 
         System.out.println("Reservation success overlay closed.");
+    }
+
+    // Blurs (or un-blurs) everything behind the success overlay.
+    // The overlay keeps its own dim color from CSS, so only a blur is added.
+    private void setBackgroundBlur(boolean enabled) {
+
+        GaussianBlur blur = enabled
+                ? new GaussianBlur(OVERLAY_BLUR_RADIUS)
+                : null;
+
+        if (overlayRoot != null) {
+
+            for (Node child : overlayRoot.getChildren()) {
+
+                if (child != successOverlayLayer) {
+                    child.setEffect(blur);
+                }
+            }
+
+        } else if (rootPane != null) {
+
+            rootPane.setEffect(blur);
+        }
     }
 
     // =========================================
