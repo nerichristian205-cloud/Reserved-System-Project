@@ -1,701 +1,173 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane fx:id="root"
-            prefHeight="1080.0"
-            prefWidth="1920.0"
-            styleClass="root-pane"
-            stylesheets="@my-reservations.css"
-            xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1">
+<VBox fx:id="contentRoot"
+      spacing="22.0"
+      styleClass="reservations-content"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.dssc.controller.auth.student.MyReservationsContentController">
 
-    <!-- SIDEBAR -->
-    <left>
-        <VBox fx:id="sidebar"
-              maxWidth="330.0"
-              minWidth="330.0"
-              prefWidth="330.0"
-              styleClass="sidebar">
+    <padding>
+        <Insets top="28.0" right="30.0" bottom="28.0" left="30.0"/>
+    </padding>
+
+    <!-- FILTERS -->
+    <HBox spacing="16.0"
+          alignment="CENTER_LEFT"
+          styleClass="reservation-filters">
+
+        <children>
+
+            <ComboBox fx:id="statusFilter"
+                      prefWidth="190.0"
+                      minHeight="48.0"
+                      prefHeight="48.0"
+                      styleClass="filter-combo"
+                      value="All Status"
+                      onAction="#handleFilterChanged"/>
+
+            <DatePicker fx:id="dateFilter"
+                        prefWidth="210.0"
+                        minHeight="48.0"
+                        prefHeight="48.0"
+                        promptText="Select Date"
+                        styleClass="filter-date"
+                        onAction="#handleFilterChanged"/>
+
+            <TextField fx:id="searchField"
+                       prefWidth="300.0"
+                       minHeight="48.0"
+                       prefHeight="48.0"
+                       promptText="Search reservation ID..."
+                       styleClass="filter-field"
+                       onKeyReleased="#handleSearch"/>
+
+        </children>
+    </HBox>
+
+    <!-- TRANSACTION COUNT -->
+    <HBox alignment="CENTER_LEFT"
+          styleClass="transaction-info">
+
+        <children>
+            <Label fx:id="reservationCountLabel"
+                   styleClass="transaction-count"
+                   text="0 Reservations"/>
+        </children>
+    </HBox>
+
+    <!-- TABLE CARD -->
+    <VBox spacing="0.0"
+          styleClass="table-card"
+          VBox.vgrow="ALWAYS">
+
+        <padding>
+            <Insets top="18.0" right="18.0" bottom="18.0" left="18.0"/>
+        </padding>
+
+        <!-- TABLE HEADER -->
+        <GridPane styleClass="reservations-table-header">
+
+            <columnConstraints>
+                <ColumnConstraints percentWidth="15"/>
+                <ColumnConstraints percentWidth="14"/>
+                <ColumnConstraints percentWidth="18"/>
+                <ColumnConstraints percentWidth="13"/>
+                <ColumnConstraints percentWidth="14"/>
+                <ColumnConstraints percentWidth="12"/>
+                <ColumnConstraints percentWidth="14"/>
+            </columnConstraints>
 
             <children>
 
-                <!-- BRAND -->
-                <HBox alignment="CENTER_LEFT" spacing="19.0">
-                    <padding>
-                        <Insets left="36.0" top="33.0"/>
-                    </padding>
+                <Label text="Reservation ID"
+                       styleClass="reservations-header-cell"
+                       GridPane.columnIndex="0"/>
 
-                    <children>
-                        <StackPane minWidth="60.0"
-                                   minHeight="60.0"
-                                   prefWidth="60.0"
-                                   prefHeight="60.0"
-                                   styleClass="brand-logo">
-                            <children>
-                                <Label styleClass="brand-logo-text" text="D"/>
-                            </children>
-                        </StackPane>
+                <Label text="Classroom"
+                       styleClass="reservations-header-cell"
+                       GridPane.columnIndex="1"/>
 
-                        <VBox alignment="CENTER_LEFT">
-                            <children>
-                                <Label styleClass="brand-title" text="DSSC"/>
-                                <Label styleClass="brand-subtitle" text="Reserve"/>
-                            </children>
-                        </VBox>
-                    </children>
-                </HBox>
+                <Label text="Equipment"
+                       styleClass="reservations-header-cell"
+                       GridPane.columnIndex="2"/>
 
-                <!-- NAVIGATION -->
-                <VBox spacing="15.0">
-                    <padding>
-                        <Insets left="18.0" right="18.0"/>
-                    </padding>
+                <Label text="Date"
+                       styleClass="reservations-header-cell"
+                       GridPane.columnIndex="3"/>
 
-                    <VBox.margin>
-                        <Insets top="44.0"/>
-                    </VBox.margin>
+                <Label text="Schedule"
+                       styleClass="reservations-header-cell"
+                       GridPane.columnIndex="4"/>
 
-                    <children>
-                        <HBox fx:id="navDashboard"
-                              alignment="CENTER_LEFT"
-                              minHeight="60.0"
-                              prefHeight="60.0"
-                              spacing="18.0"
-                              styleClass="nav-item">
-                            <children>
-                                <Region minWidth="24.0"
-                                        minHeight="24.0"
-                                        prefWidth="24.0"
-                                        prefHeight="24.0"
-                                        styleClass="nav-icon"/>
-                                <Label styleClass="nav-label" text="Dashboard"/>
-                            </children>
-                        </HBox>
+                <Label text="Status"
+                       styleClass="reservations-header-cell"
+                       GridPane.columnIndex="5"/>
 
-                        <HBox fx:id="navClassrooms"
-                              alignment="CENTER_LEFT"
-                              minHeight="60.0"
-                              prefHeight="60.0"
-                              spacing="18.0"
-                              styleClass="nav-item">
-                            <children>
-                                <Region minWidth="24.0"
-                                        minHeight="24.0"
-                                        prefWidth="24.0"
-                                        prefHeight="24.0"
-                                        styleClass="nav-icon"/>
-                                <Label styleClass="nav-label" text="Classrooms"/>
-                            </children>
-                        </HBox>
-
-                        <HBox fx:id="navEquipment"
-                              alignment="CENTER_LEFT"
-                              minHeight="60.0"
-                              prefHeight="60.0"
-                              spacing="18.0"
-                              styleClass="nav-item">
-                            <children>
-                                <Region minWidth="24.0"
-                                        minHeight="24.0"
-                                        prefWidth="24.0"
-                                        prefHeight="24.0"
-                                        styleClass="nav-icon"/>
-                                <Label styleClass="nav-label" text="Equipment"/>
-                            </children>
-                        </HBox>
-
-                        <HBox fx:id="navMakeReservation"
-                              alignment="CENTER_LEFT"
-                              minHeight="60.0"
-                              prefHeight="60.0"
-                              spacing="18.0"
-                              styleClass="nav-item">
-                            <children>
-                                <Region minWidth="24.0"
-                                        minHeight="24.0"
-                                        prefWidth="24.0"
-                                        prefHeight="24.0"
-                                        styleClass="nav-icon"/>
-                                <Label styleClass="nav-label" text="Make Reservation"/>
-                            </children>
-                        </HBox>
-
-                        <HBox fx:id="navMyReservations"
-                              alignment="CENTER_LEFT"
-                              minHeight="60.0"
-                              prefHeight="60.0"
-                              spacing="18.0"
-                              styleClass="nav-item-active">
-                            <children>
-                                <Region minWidth="24.0"
-                                        minHeight="24.0"
-                                        prefWidth="24.0"
-                                        prefHeight="24.0"
-                                        styleClass="nav-icon"/>
-                                <Label styleClass="nav-label" text="My Reservations"/>
-                            </children>
-                        </HBox>
-                    </children>
-                </VBox>
-
-                <Region VBox.vgrow="ALWAYS"/>
-
-                <!-- LOG OUT -->
-                <Label fx:id="logoutLabel"
-                       styleClass="logout"
-                       text="Log out">
-                    <VBox.margin>
-                        <Insets bottom="36.0" left="45.0"/>
-                    </VBox.margin>
-                </Label>
+                <Label text="Actions"
+                       styleClass="reservations-header-cell"
+                       GridPane.columnIndex="6"/>
 
             </children>
-        </VBox>
-    </left>
+        </GridPane>
 
-    <!-- MAIN CONTENT -->
-    <center>
-        <VBox styleClass="main-area">
+        <!-- DYNAMIC RESERVATION ROWS -->
+        <ScrollPane fitToWidth="true"
+                    hbarPolicy="NEVER"
+                    vbarPolicy="AS_NEEDED"
+                    styleClass="reservations-scroll">
+
+            <VBox fx:id="reservationsTableContainer"
+                  spacing="0.0"
+                  styleClass="reservations-table-body"/>
+
+        </ScrollPane>
+
+        <!-- EMPTY STATE -->
+        <VBox fx:id="emptyStateContainer"
+              alignment="CENTER"
+              spacing="12.0"
+              visible="false"
+              managed="false"
+              styleClass="reservations-empty-state">
+
             <children>
-
-                <!-- TOP BAR: NO PAGE TITLE -->
-                <HBox alignment="CENTER_LEFT"
-                      maxHeight="96.0"
-                      minHeight="96.0"
-                      prefHeight="96.0"
-                      styleClass="topbar">
-
-                    <padding>
-                        <Insets left="45.0" right="45.0"/>
-                    </padding>
-
-                    <children>
-                        <Region HBox.hgrow="ALWAYS"/>
-
-                        <HBox alignment="CENTER_LEFT"
-                              spacing="14.0"
-                              styleClass="user-chip">
-                            <children>
-                                <StackPane minWidth="46.0"
-                                           minHeight="46.0"
-                                           prefWidth="46.0"
-                                           prefHeight="46.0"
-                                           styleClass="avatar">
-                                    <children>
-                                        <Label styleClass="avatar-text" text="J"/>
-                                    </children>
-                                </StackPane>
-
-                                <Label fx:id="userLabel"
-                                       styleClass="user-name"
-                                       text="Juan D. · Student"/>
-                            </children>
-                        </HBox>
-                    </children>
-                </HBox>
-
-                <!-- PAGE CONTENT -->
-                <VBox spacing="20.0"
-                      styleClass="content-area"
-                      VBox.vgrow="ALWAYS">
-
-                    <padding>
-                        <Insets left="45.0" right="45.0" top="35.0"/>
-                    </padding>
-
-                    <children>
-
-                        <!-- FILTERS: STATUS, DATE, SEARCH -->
-                        <HBox alignment="CENTER_LEFT" spacing="22.0">
-                            <children>
-
-                                <ComboBox fx:id="statusFilter"
-                                          maxHeight="59.0"
-                                          minHeight="59.0"
-                                          prefHeight="59.0"
-                                          prefWidth="256.0"
-                                          styleClass="filter-combo"
-                                          value="All Status"/>
-
-                                <TextField fx:id="dateFilter"
-                                           maxHeight="59.0"
-                                           minHeight="59.0"
-                                           prefHeight="59.0"
-                                           prefWidth="287.0"
-                                           promptText="Date: mm/dd/yyyy"
-                                           styleClass="filter-field"/>
-
-                                <TextField fx:id="searchField"
-                                           maxHeight="59.0"
-                                           minHeight="59.0"
-                                           prefHeight="59.0"
-                                           prefWidth="452.0"
-                                           promptText="Search reservation ID..."
-                                           styleClass="filter-field"/>
-                            </children>
-                        </HBox>
-
-                        <!-- TRANSACTION INDICATION -->
-                        <HBox alignment="CENTER_LEFT" styleClass="transaction-info">
-                            <children>
-                                <Label fx:id="transactionCountLabel"
-                                       styleClass="transaction-count"
-                                       text="16 transactions"/>
-                            </children>
-                        </HBox>
-
-                        <!-- RESERVATIONS TABLE CARD -->
-                        <VBox fx:id="tableCard"
-                              maxHeight="720.0"
-                              minHeight="720.0"
-                              prefHeight="720.0"
-                              styleClass="table-card">
-
-                            <padding>
-                                <Insets bottom="32.0"
-                                        left="33.0"
-                                        right="33.0"
-                                        top="30.0"/>
-                            </padding>
-
-                            <children>
-
-                                <!-- TABLE HEADER -->
-                                <HBox alignment="CENTER_LEFT"
-                                      maxHeight="54.0"
-                                      minHeight="54.0"
-                                      prefHeight="54.0"
-                                      styleClass="table-head">
-
-                                    <VBox.margin>
-                                        <Insets bottom="10.0"/>
-                                    </VBox.margin>
-
-                                    <children>
-                                        <Label prefWidth="168.0"
-                                               styleClass="head-cell"
-                                               text="Reservation ID"/>
-
-                                        <Label prefWidth="210.0"
-                                               styleClass="head-cell"
-                                               text="Classroom"/>
-
-                                        <Label prefWidth="300.0"
-                                               styleClass="head-cell"
-                                               text="Equipment"/>
-
-                                        <Label prefWidth="165.0"
-                                               styleClass="head-cell"
-                                               text="Date"/>
-
-                                        <Label prefWidth="120.0"
-                                               styleClass="head-cell"
-                                               text="Start"/>
-
-                                        <Label prefWidth="94.0"
-                                               styleClass="head-cell"
-                                               text="End"/>
-
-                                        <Label prefWidth="170.0"
-                                               styleClass="head-cell-status"
-                                               text="Status"/>
-
-                                        <Label prefWidth="250.0"
-                                               styleClass="head-cell-action"
-                                               text="Action"/>
-                                    </children>
-                                </HBox>
-
-                                <!-- RSV-021 -->
-                                <HBox fx:id="row021"
-                                      alignment="CENTER_LEFT"
-                                      maxHeight="99.0"
-                                      minHeight="99.0"
-                                      prefHeight="99.0"
-                                      styleClass="res-row">
-                                    <children>
-                                        <Label prefWidth="168.0"
-                                               styleClass="cell-id"
-                                               text="RSV-021"/>
-
-                                        <Label prefWidth="210.0"
-                                               styleClass="cell"
-                                               text="Room 204"/>
-
-                                        <Label prefWidth="300.0"
-                                               styleClass="cell"
-                                               text="Projector, Speaker"/>
-
-                                        <Label prefWidth="165.0"
-                                               styleClass="cell"
-                                               text="Nov 12, 2026"/>
-
-                                        <Label prefWidth="120.0"
-                                               styleClass="cell"
-                                               text="8:00 AM"/>
-
-                                        <Label prefWidth="94.0"
-                                               styleClass="cell"
-                                               text="10:00 AM"/>
-
-                                        <HBox alignment="CENTER_LEFT" prefWidth="170.0">
-                                            <children>
-                                                <Label alignment="CENTER"
-                                                       minWidth="128.0"
-                                                       minHeight="36.0"
-                                                       prefWidth="128.0"
-                                                       prefHeight="36.0"
-                                                       styleClass="badge-pending"
-                                                       text="Pending"/>
-                                            </children>
-                                        </HBox>
-
-                                        <HBox alignment="CENTER_LEFT"
-                                              spacing="10.0"
-                                              prefWidth="250.0"
-                                              styleClass="action-buttons">
-                                            <children>
-                                                <Button fx:id="viewDetailsBtn021"
-                                                        styleClass="btn-details"
-                                                        text="View Details"/>
-
-                                                <Button fx:id="cancelBtn021"
-                                                        styleClass="btn-cancel"
-                                                        text="Cancel"/>
-                                            </children>
-                                        </HBox>
-                                    </children>
-                                </HBox>
-
-                                <!-- RSV-018 -->
-                                <HBox fx:id="row018"
-                                      alignment="CENTER_LEFT"
-                                      maxHeight="99.0"
-                                      minHeight="99.0"
-                                      prefHeight="99.0"
-                                      styleClass="res-row">
-                                    <children>
-                                        <Label prefWidth="168.0"
-                                               styleClass="cell-id"
-                                               text="RSV-018"/>
-
-                                        <Label prefWidth="210.0"
-                                               styleClass="cell"
-                                               text="Room 110"/>
-
-                                        <Label prefWidth="300.0"
-                                               styleClass="cell"
-                                               text="Laptop"/>
-
-                                        <Label prefWidth="165.0"
-                                               styleClass="cell"
-                                               text="Nov 3, 2026"/>
-
-                                        <Label prefWidth="120.0"
-                                               styleClass="cell"
-                                               text="1:00 PM"/>
-
-                                        <Label prefWidth="94.0"
-                                               styleClass="cell"
-                                               text="3:00 PM"/>
-
-                                        <HBox alignment="CENTER_LEFT" prefWidth="170.0">
-                                            <children>
-                                                <Label alignment="CENTER"
-                                                       minWidth="128.0"
-                                                       minHeight="36.0"
-                                                       prefWidth="128.0"
-                                                       prefHeight="36.0"
-                                                       styleClass="badge-approved"
-                                                       text="Approved"/>
-                                            </children>
-                                        </HBox>
-
-                                        <HBox alignment="CENTER_LEFT"
-                                              spacing="10.0"
-                                              prefWidth="250.0"
-                                              styleClass="action-buttons">
-                                            <children>
-                                                <Button fx:id="viewDetailsBtn018"
-                                                        styleClass="btn-details"
-                                                        text="View Details"/>
-
-                                                <Button fx:id="cancelBtn018"
-                                                        styleClass="btn-cancel"
-                                                        text="Cancel"/>
-                                            </children>
-                                        </HBox>
-                                    </children>
-                                </HBox>
-
-                                <!-- RSV-015 -->
-                                <HBox fx:id="row015"
-                                      alignment="CENTER_LEFT"
-                                      maxHeight="99.0"
-                                      minHeight="99.0"
-                                      prefHeight="99.0"
-                                      styleClass="res-row">
-                                    <children>
-                                        <Label prefWidth="168.0"
-                                               styleClass="cell-id"
-                                               text="RSV-015"/>
-
-                                        <Label prefWidth="210.0"
-                                               styleClass="cell"
-                                               text="Computer Lab 1"/>
-
-                                        <Label prefWidth="300.0"
-                                               styleClass="cell"
-                                               text="TV Monitor"/>
-
-                                        <Label prefWidth="165.0"
-                                               styleClass="cell"
-                                               text="Oct 28, 2026"/>
-
-                                        <Label prefWidth="120.0"
-                                               styleClass="cell"
-                                               text="9:00 AM"/>
-
-                                        <Label prefWidth="94.0"
-                                               styleClass="cell"
-                                               text="11:00 AM"/>
-
-                                        <HBox alignment="CENTER_LEFT" prefWidth="170.0">
-                                            <children>
-                                                <Label alignment="CENTER"
-                                                       minWidth="128.0"
-                                                       minHeight="36.0"
-                                                       prefWidth="128.0"
-                                                       prefHeight="36.0"
-                                                       styleClass="badge-approved"
-                                                       text="Approved"/>
-                                            </children>
-                                        </HBox>
-
-                                        <HBox alignment="CENTER_LEFT"
-                                              spacing="10.0"
-                                              prefWidth="250.0"
-                                              styleClass="action-buttons">
-                                            <children>
-                                                <Button fx:id="viewDetailsBtn015"
-                                                        styleClass="btn-details"
-                                                        text="View Details"/>
-
-                                                <Button fx:id="cancelBtn015"
-                                                        styleClass="btn-cancel"
-                                                        text="Cancel"/>
-                                            </children>
-                                        </HBox>
-                                    </children>
-                                </HBox>
-
-                                <!-- RSV-011 -->
-                                <HBox fx:id="row011"
-                                      alignment="CENTER_LEFT"
-                                      maxHeight="99.0"
-                                      minHeight="99.0"
-                                      prefHeight="99.0"
-                                      styleClass="res-row">
-                                    <children>
-                                        <Label prefWidth="168.0"
-                                               styleClass="cell-id"
-                                               text="RSV-011"/>
-
-                                        <Label prefWidth="210.0"
-                                               styleClass="cell"
-                                               text="Room 305"/>
-
-                                        <Label prefWidth="300.0"
-                                               styleClass="cell"
-                                               text="Microphone"/>
-
-                                        <Label prefWidth="165.0"
-                                               styleClass="cell"
-                                               text="Oct 20, 2026"/>
-
-                                        <Label prefWidth="120.0"
-                                               styleClass="cell"
-                                               text="2:00 PM"/>
-
-                                        <Label prefWidth="94.0"
-                                               styleClass="cell"
-                                               text="4:00 PM"/>
-
-                                        <HBox alignment="CENTER_LEFT" prefWidth="170.0">
-                                            <children>
-                                                <Label alignment="CENTER"
-                                                       minWidth="128.0"
-                                                       minHeight="36.0"
-                                                       prefWidth="128.0"
-                                                       prefHeight="36.0"
-                                                       styleClass="badge-rejected"
-                                                       text="Rejected"/>
-                                            </children>
-                                        </HBox>
-
-                                        <HBox alignment="CENTER_LEFT"
-                                              spacing="10.0"
-                                              prefWidth="250.0"
-                                              styleClass="action-buttons">
-                                            <children>
-                                                <Button fx:id="viewDetailsBtn011"
-                                                        styleClass="btn-details"
-                                                        text="View Details"/>
-
-                                                <Button fx:id="cancelBtn011"
-                                                        styleClass="btn-cancel"
-                                                        text="Cancel"/>
-                                            </children>
-                                        </HBox>
-                                    </children>
-                                </HBox>
-
-                                <!-- RSV-009 -->
-                                <HBox fx:id="row009"
-                                      alignment="CENTER_LEFT"
-                                      maxHeight="99.0"
-                                      minHeight="99.0"
-                                      prefHeight="99.0"
-                                      styleClass="res-row">
-                                    <children>
-                                        <Label prefWidth="168.0"
-                                               styleClass="cell-id"
-                                               text="RSV-009"/>
-
-                                        <Label prefWidth="210.0"
-                                               styleClass="cell"
-                                               text="AVR"/>
-
-                                        <Label prefWidth="300.0"
-                                               styleClass="cell"
-                                               text="Speaker, Microphone"/>
-
-                                        <Label prefWidth="165.0"
-                                               styleClass="cell"
-                                               text="Oct 12, 2026"/>
-
-                                        <Label prefWidth="120.0"
-                                               styleClass="cell"
-                                               text="10:00 AM"/>
-
-                                        <Label prefWidth="94.0"
-                                               styleClass="cell"
-                                               text="12:00 PM"/>
-
-                                        <HBox alignment="CENTER_LEFT" prefWidth="170.0">
-                                            <children>
-                                                <Label alignment="CENTER"
-                                                       minWidth="128.0"
-                                                       minHeight="36.0"
-                                                       prefWidth="128.0"
-                                                       prefHeight="36.0"
-                                                       styleClass="badge-approved"
-                                                       text="Approved"/>
-                                            </children>
-                                        </HBox>
-
-                                        <HBox alignment="CENTER_LEFT"
-                                              spacing="10.0"
-                                              prefWidth="250.0"
-                                              styleClass="action-buttons">
-                                            <children>
-                                                <Button fx:id="viewDetailsBtn009"
-                                                        styleClass="btn-details"
-                                                        text="View Details"/>
-
-                                                <Button fx:id="cancelBtn009"
-                                                        styleClass="btn-cancel"
-                                                        text="Cancel"/>
-                                            </children>
-                                        </HBox>
-                                    </children>
-                                </HBox>
-
-                                <!-- RSV-004 -->
-                                <HBox fx:id="row004"
-                                      alignment="CENTER_LEFT"
-                                      maxHeight="99.0"
-                                      minHeight="99.0"
-                                      prefHeight="99.0"
-                                      styleClass="res-row">
-                                    <children>
-                                        <Label prefWidth="168.0"
-                                               styleClass="cell-id"
-                                               text="RSV-004"/>
-
-                                        <Label prefWidth="210.0"
-                                               styleClass="cell"
-                                               text="Room 118"/>
-
-                                        <Label prefWidth="300.0"
-                                               styleClass="cell"
-                                               text="Document Camera"/>
-
-                                        <Label prefWidth="165.0"
-                                               styleClass="cell"
-                                               text="Oct 5, 2026"/>
-
-                                        <Label prefWidth="120.0"
-                                               styleClass="cell"
-                                               text="3:00 PM"/>
-
-                                        <Label prefWidth="94.0"
-                                               styleClass="cell"
-                                               text="5:00 PM"/>
-
-                                        <HBox alignment="CENTER_LEFT" prefWidth="170.0">
-                                            <children>
-                                                <Label alignment="CENTER"
-                                                       minWidth="128.0"
-                                                       minHeight="36.0"
-                                                       prefWidth="128.0"
-                                                       prefHeight="36.0"
-                                                       styleClass="badge-rejected"
-                                                       text="Rejected"/>
-                                            </children>
-                                        </HBox>
-
-                                        <HBox alignment="CENTER_LEFT"
-                                              spacing="10.0"
-                                              prefWidth="250.0"
-                                              styleClass="action-buttons">
-                                            <children>
-                                                <Button fx:id="viewDetailsBtn004"
-                                                        styleClass="btn-details"
-                                                        text="View Details"/>
-
-                                                <Button fx:id="cancelBtn004"
-                                                        styleClass="btn-cancel"
-                                                        text="Cancel"/>
-                                            </children>
-                                        </HBox>
-                                    </children>
-                                </HBox>
-
-                            </children>
-                        </VBox>
-
-                        <!-- FOOTER NOTE -->
-                        <Label styleClass="footer-note"
-                               text="Showing only your own reservation records.">
-                            <VBox.margin>
-                                <Insets top="7.0"/>
-                            </VBox.margin>
-                        </Label>
-
-                    </children>
-                </VBox>
+                <Label text="No Reservations Yet"
+                       styleClass="empty-state-title"/>
+
+                <Label text="Your reservation records will appear here."
+                       styleClass="empty-state-message"/>
             </children>
         </VBox>
-    </center>
-</BorderPane>
+
+        <!-- NO FILTER RESULTS -->
+        <VBox fx:id="noResultsContainer"
+              alignment="CENTER"
+              spacing="12.0"
+              visible="false"
+              managed="false"
+              styleClass="reservations-empty-state">
+
+            <children>
+                <Label text="No Matching Reservations"
+                       styleClass="empty-state-title"/>
+
+                <Label text="Try changing your search or filters."
+                       styleClass="empty-state-message"/>
+            </children>
+        </VBox>
+
+    </VBox>
+
+</VBox>
