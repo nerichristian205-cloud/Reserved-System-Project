@@ -9,7 +9,10 @@ import com.dssc.model.User;
 import com.dssc.util.SessionManager;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -20,6 +23,10 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -185,7 +192,9 @@ public class MyReservationsContentController {
                                 reservation.getStatus(),
                                 "-",
                                 submittedDate,
-                                reservation.getAdminRemarks()
+                                reservation.getAdminRemarks(),
+                                reservation,
+                                equipmentItems
                         )
                 );
             }
@@ -543,49 +552,75 @@ public class MyReservationsContentController {
         return actions;
     }
 
-    // VIEW DETAILS
+    // VIEW RESERVATION DETAILS MODAL
     private void handleViewDetails(
-            ReservationDisplayData reservation) {
+            ReservationDisplayData displayData) {
 
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        if (displayData == null
+                || displayData.getSourceReservation() == null) {
 
-        alert.setTitle("Reservation Details");
+            showError(
+                    "Reservation Error",
+                    "Reservation information is unavailable.",
+                    "Please reload your reservations and try again."
+            );
 
-        alert.setHeaderText(
-                "Reservation "
-                        + safeText(reservation.getReservationId())
-        );
+            return;
+        }
 
-        String details =
-                "Reservation ID: "
-                        + safeText(reservation.getReservationId())
+        try {
 
-                        + "\n\nStatus: "
-                        + safeText(reservation.getStatus())
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/com.dssc/view/auth/student/student-content/"
+                                    + "ViewReservationDetails.fxml"
+                    )
+            );
 
-                        + "\n\nClassroom: "
-                        + safeText(reservation.getClassroom())
+            Parent root = loader.load();
 
-                        + "\n\nEquipment: "
-                        + safeText(reservation.getEquipment())
+            ViewReservationDetailsController controller =
+                    loader.getController();
 
-                        + "\n\nDate: "
-                        + formatDate(reservation.getReservationDate())
+            controller.setReservationDetails(
+                    displayData.getSourceReservation(),
+                    displayData.getSourceEquipment()
+            );
 
-                        + "\n\nSchedule: "
-                        + safeText(reservation.getSchedule())
+            Stage modalStage = new Stage();
 
-                        + "\n\nPurpose: "
-                        + safeText(reservation.getPurpose())
+            modalStage.initStyle(StageStyle.TRANSPARENT);
+            modalStage.initModality(Modality.WINDOW_MODAL);
 
-                        + "\n\nSubmitted Date: "
-                        + safeText(reservation.getSubmittedDate())
+            if (reservationsTableContainer.getScene() != null
+                    && reservationsTableContainer.getScene().getWindow()
+                    != null) {
 
-                        + "\n\nAdmin Remarks: "
-                        + safeText(reservation.getAdminRemarks());
+                modalStage.initOwner(
+                        reservationsTableContainer
+                                .getScene()
+                                .getWindow()
+                );
+            }
 
-        alert.setContentText(details);
-        alert.showAndWait();
+            Scene scene = new Scene(root);
+            scene.setFill(Color.TRANSPARENT);
+
+            modalStage.setScene(scene);
+            modalStage.setResizable(false);
+
+            modalStage.showAndWait();
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            showError(
+                    "Display Error",
+                    "Unable to open reservation details.",
+                    "Please try again."
+            );
+        }
     }
 
     // ERROR ALERT
@@ -645,7 +680,7 @@ public class MyReservationsContentController {
         setContainerState(noResultsContainer, false);
     }
 
-    // NO RESULTS
+    // NO RESULTS STATE
     private void showNoResultsState() {
         setContainerState(emptyStateContainer, false);
         setContainerState(noResultsContainer, true);
@@ -682,6 +717,10 @@ public class MyReservationsContentController {
         private final String submittedDate;
         private final String adminRemarks;
 
+        // Original database records for the details modal
+        private final Reservation sourceReservation;
+        private final List<ReservationItem> sourceEquipment;
+
         public ReservationDisplayData(
                 String reservationId,
                 String classroom,
@@ -691,7 +730,9 @@ public class MyReservationsContentController {
                 String status,
                 String purpose,
                 String submittedDate,
-                String adminRemarks) {
+                String adminRemarks,
+                Reservation sourceReservation,
+                List<ReservationItem> sourceEquipment) {
 
             this.reservationId = reservationId;
             this.classroom = classroom;
@@ -702,6 +743,12 @@ public class MyReservationsContentController {
             this.purpose = purpose;
             this.submittedDate = submittedDate;
             this.adminRemarks = adminRemarks;
+
+            this.sourceReservation = sourceReservation;
+
+            this.sourceEquipment = sourceEquipment == null
+                    ? new ArrayList<>()
+                    : new ArrayList<>(sourceEquipment);
         }
 
         public String getReservationId() {
@@ -738,6 +785,14 @@ public class MyReservationsContentController {
 
         public String getAdminRemarks() {
             return adminRemarks;
+        }
+
+        public Reservation getSourceReservation() {
+            return sourceReservation;
+        }
+
+        public List<ReservationItem> getSourceEquipment() {
+            return new ArrayList<>(sourceEquipment);
         }
     }
 }
