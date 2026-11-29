@@ -1,7 +1,7 @@
 
-/* ================================
-   MY RESERVATIONS CONTENT
-   ================================ */
+/* =========================================
+   MY RESERVATIONS - PAGE
+   ========================================= */
 
 .reservations-scroll {
     -fx-background-color: transparent;
@@ -13,283 +13,434 @@
     -fx-background-color: transparent;
 }
 
-.reservations-scroll > .scroll-bar:vertical {
+.reservations-page {
+    -fx-background-color: transparent;
+}
+
+
+/* =========================================
+   FILTER BAR
+   ========================================= */
+
+.filter-bar {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 12px;
+}
+
+.filter-control {
+    -fx-pref-height: 42px;
+    -fx-min-height: 42px;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-text-fill: #334155;
+}
+
+.filter-control:hover {
+    -fx-border-color: #CBD5E1;
+}
+
+.filter-control:focused {
+    -fx-border-color: #2563EB;
+    -fx-border-width: 1.3px;
+}
+
+
+/* =========================================
+   COMBO BOX
+   ========================================= */
+
+.filter-control .list-cell {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-text-fill: #334155;
+    -fx-background-color: transparent;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+.combo-box-popup .list-cell {
+    -fx-padding: 9px 12px;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #EFF6FF;
+    -fx-text-fill: #1D4ED8;
+}
+
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: #DBEAFE;
+    -fx-text-fill: #1D4ED8;
+}
+
+
+/* =========================================
+   DATE PICKER
+   ========================================= */
+
+.date-picker .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.date-picker .arrow-button:hover {
+    -fx-background-color: #EFF6FF;
+}
+
+.date-picker-popup {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+}
+
+.date-picker-popup .month-year-pane {
+    -fx-background-color: #F8FAFC;
+}
+
+.date-picker-popup .day-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #334155;
+}
+
+.date-picker-popup .day-cell:hover {
+    -fx-background-color: #DBEAFE;
+}
+
+.date-picker-popup .selected {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+}
+
+
+/* =========================================
+   SEARCH FIELD
+   ========================================= */
+
+.search-field {
+    -fx-pref-height: 42px;
+    -fx-min-height: 42px;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-padding: 0 14px;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-text-fill: #334155;
+    -fx-prompt-text-fill: #94A3B8;
+}
+
+.search-field:hover {
+    -fx-border-color: #CBD5E1;
+}
+
+.search-field:focused {
+    -fx-border-color: #2563EB;
+    -fx-border-width: 1.3px;
+}
+
+
+/* =========================================
+   RESET FILTERS BUTTON
+   ========================================= */
+
+.reset-button {
+    -fx-pref-height: 42px;
+    -fx-min-height: 42px;
+    -fx-padding: 0 16px;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #475569;
+    -fx-cursor: HAND;
+}
+
+.reset-button:hover {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #CBD5E1;
+}
+
+.reset-button:pressed {
+    -fx-background-color: #F1F5F9;
+}
+
+
+/* =========================================
+   RESERVATIONS CARD
+   ========================================= */
+
+.reservations-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14px;
+    -fx-border-color: #E8EDF3;
+    -fx-border-radius: 14px;
+    -fx-border-width: 1px;
+}
+
+
+/* =========================================
+   CARD HEADER
+   ========================================= */
+
+.card-header {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 20px 22px;
+    -fx-background-color: #FFFFFF;
+}
+
+.card-title {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 17px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #1E293B;
+}
+
+.card-subtitle {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+}
+
+.count-badge {
+    -fx-padding: 7px 12px;
+    -fx-background-color: #EFF6FF;
+    -fx-background-radius: 20px;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #2563EB;
+}
+
+
+/* =========================================
+   TABLE HEADER
+   ========================================= */
+
+.table-header {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #E8EDF3;
+    -fx-border-width: 1px 0 1px 0;
+}
+
+.table-header-label {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #64748B;
+}
+
+
+/* =========================================
+   TABLE CONTENT
+   ========================================= */
+
+.table-content {
+    -fx-background-color: #FFFFFF;
+}
+
+.table-row-box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #F1F5F9;
+    -fx-border-width: 0 0 1px 0;
+    -fx-padding: 12px 0;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.table-row-box:hover {
+    -fx-background-color: #F8FAFC;
+}
+
+
+/* =========================================
+   TABLE CELL TEXT
+   ========================================= */
+
+.cell-text {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 11px;
+    -fx-text-fill: #475569;
+    -fx-padding: 0 5px;
+}
+
+.cell-text-bold {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #334155;
+    -fx-padding: 0 5px;
+}
+
+
+/* =========================================
+   STATUS BADGES
+   ========================================= */
+
+.status-pill {
+    -fx-padding: 5px 9px;
+    -fx-background-radius: 20px;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 10px;
+    -fx-font-weight: 700;
+}
+
+.status-pending {
+    -fx-background-color: #FEF3C7;
+    -fx-text-fill: #92400E;
+}
+
+.status-approved {
+    -fx-background-color: #DCFCE7;
+    -fx-text-fill: #166534;
+}
+
+.status-rejected {
+    -fx-background-color: #FEE2E2;
+    -fx-text-fill: #991B1B;
+}
+
+.status-unknown {
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: #475569;
+}
+
+
+/* =========================================
+   TABLE ACTIONS
+   ========================================= */
+
+.table-action-container {
+    -fx-spacing: 6px;
+    -fx-alignment: CENTER;
+}
+
+.table-action {
+    -fx-pref-width: 64px;
+    -fx-min-width: 64px;
+    -fx-pref-height: 26px;
+    -fx-min-height: 26px;
+    -fx-padding: 0 6px;
+    -fx-background-radius: 6px;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 10px;
+    -fx-font-weight: 600;
+    -fx-cursor: HAND;
+}
+
+.details-button {
+    -fx-background-color: #EFF6FF;
+    -fx-text-fill: #2563EB;
+    -fx-border-color: #DBEAFE;
+    -fx-border-radius: 6px;
+}
+
+.details-button:hover {
+    -fx-background-color: #DBEAFE;
+}
+
+.cancel-button {
+    -fx-background-color: #FFF1F2;
+    -fx-text-fill: #DC2626;
+    -fx-border-color: #FFE4E6;
+    -fx-border-radius: 6px;
+}
+
+.cancel-button:disabled {
+    -fx-opacity: 0.65;
+    -fx-cursor: DEFAULT;
+}
+
+
+/* =========================================
+   EMPTY STATE / NO RESULTS
+   ========================================= */
+
+.empty-state-container,
+.no-results-container {
+    -fx-alignment: CENTER;
+    -fx-padding: 50px 25px;
+    -fx-spacing: 12px;
+    -fx-background-color: #FFFFFF;
+}
+
+.empty-state-title,
+.no-results-title {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 16px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #334155;
+}
+
+.empty-state-description,
+.no-results-description {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+    -fx-text-alignment: CENTER;
+}
+
+
+/* =========================================
+   SCROLLBAR
+   ========================================= */
+
+.reservations-scroll .scroll-bar:vertical {
     -fx-background-color: transparent;
     -fx-pref-width: 9px;
 }
 
-.reservations-scroll > .scroll-bar:vertical .thumb {
-    -fx-background-color: #cbd5e1;
-    -fx-background-radius: 10px;
-}
-
-.reservations-scroll > .scroll-bar:vertical .thumb:hover {
-    -fx-background-color: #94a3b8;
-}
-
-.reservations-scroll > .scroll-bar:vertical .track {
+.reservations-scroll .scroll-bar:vertical .track {
     -fx-background-color: transparent;
 }
 
-.reservations-scroll > .scroll-bar:horizontal {
-    -fx-opacity: 0;
-    -fx-pref-height: 0;
+.reservations-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: #CBD5E1;
+    -fx-background-radius: 10px;
 }
+
+.reservations-scroll .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #94A3B8;
+}
+
+.reservations-scroll .scroll-bar:vertical .increment-button,
+.reservations-scroll .scroll-bar:vertical .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.reservations-scroll .scroll-bar:vertical .increment-arrow,
+.reservations-scroll .scroll-bar:vertical .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
+}
+
+
+/* =========================================
+   RESPONSIVE / SMALLER WINDOW
+   ========================================= */
 
 .reservations-page {
-    -fx-background-color: #f5f7fb;
+    -fx-min-width: 600px;
 }
-
-/* ================================
-   FILTER BAR
-   ================================ */
 
 .filter-bar {
-    -fx-background-color: #ffffff;
-    -fx-padding: 16px;
-    -fx-background-radius: 12px;
-    -fx-border-color: #e5eaf1;
-    -fx-border-radius: 12px;
+    -fx-wrap-text: false;
 }
-
-.filter-control,
-.search-field {
-    -fx-background-color: #ffffff;
-    -fx-border-color: #dce3ec;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-    -fx-pref-height: 42px;
-    -fx-font-size: 13px;
-}
-
-.filter-control {
-    -fx-padding: 0 10px;
-}
-
-.search-field {
-    -fx-padding: 0 12px;
-}
-
-.filter-control:focused,
-.search-field:focused {
-    -fx-border-color: #3b82f6;
-    -fx-border-width: 1.2px;
-}
-
-.search-field .prompt-text {
-    -fx-text-fill: #94a3b8;
-}
-
-/* RESET BUTTON */
-
-.reset-button {
-    -fx-background-color: #f1f5f9;
-    -fx-text-fill: #475569;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-padding: 0 14px;
-    -fx-pref-height: 42px;
-    -fx-background-radius: 8px;
-    -fx-cursor: hand;
-}
-
-.reset-button:hover {
-    -fx-background-color: #e2e8f0;
-}
-
-/* ================================
-   RESERVATION CARD
-   ================================ */
 
 .reservations-card {
-    -fx-background-color: #ffffff;
-    -fx-background-radius: 14px;
-    -fx-border-color: #e5eaf1;
-    -fx-border-radius: 14px;
-}
-
-.card-header {
-    -fx-padding: 20px;
-    -fx-border-color: transparent transparent #edf1f5 transparent;
-    -fx-border-width: 0 0 1px 0;
-}
-
-.card-title {
-    -fx-font-size: 17px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #172033;
-}
-
-.card-subtitle {
-    -fx-font-size: 12px;
-    -fx-text-fill: #64748b;
-}
-
-.count-badge {
-    -fx-background-color: #eff6ff;
-    -fx-text-fill: #2563eb;
-    -fx-padding: 7px 12px;
-    -fx-background-radius: 20px;
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-}
-
-/* ================================
-   TABLE HEADER
-   ================================ */
-
-.table-header {
-    -fx-background-color: #f8fafc;
-    -fx-padding: 15px 12px;
-}
-
-.table-header .label {
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #64748b;
-    -fx-padding: 0 5px;
-}
-
-/* ================================
-   TABLE CONTENT
-   ================================ */
-
-.table-content {
-    -fx-background-color: #ffffff;
-}
-
-/* Reservation rows will be created dynamically
-   by the controller in the next step. */
-
-.reservation-row {
-    -fx-padding: 15px 12px;
-    -fx-border-color: transparent transparent #edf1f5 transparent;
-    -fx-border-width: 0 0 1px 0;
-}
-
-.reservation-row:hover {
-    -fx-background-color: #f8fafc;
-}
-
-/* ================================
-   EMPTY STATES
-   ================================ */
-
-.empty-state {
-    -fx-padding: 55px 25px;
-    -fx-background-color: #ffffff;
-}
-
-.empty-title {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #334155;
-}
-
-.empty-description {
-    -fx-font-size: 12px;
-    -fx-text-fill: #94a3b8;
-    -fx-text-alignment: center;
-}
-
-/* ================================
-   VIEW DETAILS BUTTON
-   ================================ */
-
-.view-details-button {
-    -fx-background-color: #eff6ff;
-    -fx-text-fill: #2563eb;
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-    -fx-padding: 8px 12px;
-    -fx-background-radius: 7px;
-    -fx-cursor: hand;
-}
-
-.view-details-button:hover {
-    -fx-background-color: #dbeafe;
-}
-
-/* ================================
-   STATUS BADGES
-   ================================ */
-
-.status-pending {
-    -fx-background-color: #fff7ed;
-    -fx-text-fill: #c2410c;
-    -fx-padding: 6px 10px;
-    -fx-background-radius: 20px;
-    -fx-font-size: 10px;
-    -fx-font-weight: bold;
-}
-
-.status-approved {
-    -fx-background-color: #ecfdf5;
-    -fx-text-fill: #047857;
-    -fx-padding: 6px 10px;
-    -fx-background-radius: 20px;
-    -fx-font-size: 10px;
-    -fx-font-weight: bold;
-}
-
-.status-rejected {
-    -fx-background-color: #fef2f2;
-    -fx-text-fill: #dc2626;
-    -fx-padding: 6px 10px;
-    -fx-background-radius: 20px;
-    -fx-font-size: 10px;
-    -fx-font-weight: bold;
-}
-
-
-/* =========================
-   RESERVATION ROW
-========================= */
-
-.reservation-row {
-    -fx-background-color: #ffffff;
-    -fx-border-color: transparent transparent #edf0f5 transparent;
-    -fx-border-width: 0 0 1 0;
-    -fx-alignment: CENTER_LEFT;
-}
-
-.reservation-row:hover {
-    -fx-background-color: #f8faff;
-}
-
-.row-reservation-id {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #315bdb;
-}
-
-.row-text {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 12px;
-    -fx-text-fill: #475569;
-    -fx-wrap-text: true;
-}
-
-.status-container {
-    -fx-alignment: CENTER_LEFT;
-}
-
-.view-details-button {
-    -fx-background-color: #eef3ff;
-    -fx-text-fill: #315bdb;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-    -fx-background-radius: 7px;
-    -fx-padding: 8px 10px;
-    -fx-cursor: hand;
-}
-
-.view-details-button:hover {
-    -fx-background-color: #dce7ff;
-}
-
-.view-details-button:pressed {
-    -fx-background-color: #cbdcff;
+    -fx-min-width: 550px;
 }
