@@ -1,4 +1,3 @@
-
 package com.dssc.controller.auth.student;
 
 import javafx.fxml.FXML;
@@ -26,6 +25,7 @@ public class MyReservationsContentController {
     @FXML
     private Label reservationCountLabel;
 
+
     // =========================================
     // CONTENT CONTAINERS
     // =========================================
@@ -38,6 +38,7 @@ public class MyReservationsContentController {
 
     @FXML
     private VBox noResultsContainer;
+
 
     // =========================================
     // INITIALIZATION
@@ -53,11 +54,16 @@ public class MyReservationsContentController {
         System.out.println("My Reservations UI initialized.");
     }
 
+
     // =========================================
     // STATUS FILTER
     // =========================================
 
     private void initializeStatusFilter() {
+
+        if (statusFilter == null) {
+            return;
+        }
 
         statusFilter.getItems().setAll(
                 "All Statuses",
@@ -69,18 +75,40 @@ public class MyReservationsContentController {
         statusFilter.setValue("All Statuses");
     }
 
+
     // =========================================
     // INITIAL PAGE STATE
     // =========================================
 
     private void initializePageState() {
 
-        reservationCountLabel.setText("0 Reservations");
+        if (reservationsTableContainer != null) {
+            reservationsTableContainer.getChildren().clear();
+        }
 
-        reservationsTableContainer.getChildren().clear();
+        updateReservationCount(0);
 
         showEmptyState();
     }
+
+
+    // =========================================
+    // RESERVATION COUNT
+    // =========================================
+
+    private void updateReservationCount(int count) {
+
+        if (reservationCountLabel == null) {
+            return;
+        }
+
+        String text = count == 1
+                ? "1 Reservation"
+                : count + " Reservations";
+
+        reservationCountLabel.setText(text);
+    }
+
 
     // =========================================
     // FILTER HANDLER
@@ -90,8 +118,8 @@ public class MyReservationsContentController {
     private void handleFilterChanged() {
 
         applyFilters();
-
     }
+
 
     // =========================================
     // SEARCH HANDLER
@@ -101,8 +129,8 @@ public class MyReservationsContentController {
     private void handleSearch() {
 
         applyFilters();
-
     }
+
 
     // =========================================
     // RESET FILTERS
@@ -111,15 +139,23 @@ public class MyReservationsContentController {
     @FXML
     private void handleResetFilters() {
 
-        statusFilter.setValue("All Statuses");
+        if (statusFilter != null) {
+            statusFilter.setValue("All Statuses");
+        }
 
-        dateFilter.setValue(null);
+        if (dateFilter != null) {
+            dateFilter.setValue(null);
+        }
 
-        searchField.clear();
+        if (searchField != null) {
+            searchField.clear();
+        }
 
         applyFilters();
 
+        System.out.println("Reservation filters reset.");
     }
+
 
     // =========================================
     // APPLY FILTERS
@@ -130,18 +166,29 @@ public class MyReservationsContentController {
         /*
          * Database integration is not implemented yet.
          *
-         * No sample reservation records are created.
-         * Filters are prepared for future database-backed
-         * reservation records.
+         * No sample or dummy reservation records are created.
+         *
+         * Once the database integration is implemented,
+         * this method will:
+         *
+         * 1. Retrieve the current student's reservations.
+         * 2. Apply the selected status filter.
+         * 3. Apply the selected reservation date.
+         * 4. Apply Reservation ID search.
+         * 5. Display matching records.
+         * 6. Show the appropriate page state.
          */
 
-        reservationsTableContainer.getChildren().clear();
+        if (reservationsTableContainer != null) {
+            reservationsTableContainer.getChildren().clear();
+        }
 
-        reservationCountLabel.setText("0 Reservations");
+        updateReservationCount(0);
 
+        // No actual reservation records have been loaded yet.
         showEmptyState();
-
     }
+
 
     // =========================================
     // EMPTY STATE
@@ -149,13 +196,11 @@ public class MyReservationsContentController {
 
     private void showEmptyState() {
 
-        emptyStateContainer.setVisible(true);
-        emptyStateContainer.setManaged(true);
+        setContainerState(emptyStateContainer, true);
 
-        noResultsContainer.setVisible(false);
-        noResultsContainer.setManaged(false);
-
+        setContainerState(noResultsContainer, false);
     }
+
 
     // =========================================
     // NO RESULTS STATE
@@ -163,12 +208,28 @@ public class MyReservationsContentController {
 
     private void showNoResultsState() {
 
-        emptyStateContainer.setVisible(false);
-        emptyStateContainer.setManaged(false);
+        setContainerState(emptyStateContainer, false);
 
-        noResultsContainer.setVisible(true);
-        noResultsContainer.setManaged(true);
+        setContainerState(noResultsContainer, true);
+    }
 
+
+    // =========================================
+    // REUSABLE CONTAINER STATE
+    // =========================================
+
+    private void setContainerState(
+            VBox container,
+            boolean visible
+    ) {
+
+        if (container == null) {
+            return;
+        }
+
+        container.setVisible(visible);
+
+        container.setManaged(visible);
     }
 
 }
