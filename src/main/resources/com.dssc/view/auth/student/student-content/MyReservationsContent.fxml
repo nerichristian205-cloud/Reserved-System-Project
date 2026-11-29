@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+
+<ScrollPane
+        fitToWidth="true"
+        hbarPolicy="NEVER"
+        vbarPolicy="AS_NEEDED"
+        styleClass="reservations-scroll"
+        stylesheets="@../../../../css/student/reservations-content.css"
+        xmlns="http://javafx.com/javafx/21"
+        xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="com.dssc.controller.auth.student.MyReservationsContentController">
+
+
+    <VBox spacing="22" styleClass="reservations-page">
+        <padding>
+            <Insets top="24" right="28" bottom="28" left="28"/>
+        </padding>
+
+        <!-- FILTER BAR -->
+        <HBox spacing="12" alignment="CENTER_LEFT"
+              styleClass="filter-bar">
+
+
+            <ComboBox fx:id="statusFilter"
+                      onAction="#handleFilterChanged"
+                      promptText="All Statuses"
+                      prefWidth="170"
+                      styleClass="filter-control"/>
+
+            <DatePicker fx:id="dateFilter"
+                        onAction="#handleFilterChanged"
+                        promptText="Filter by date"
+                        prefWidth="170"
+                        styleClass="filter-control"/>
+
+
+            <TextField fx:id="searchField"
+                       onKeyReleased="#handleSearch"
+                       promptText="Search Reservation ID..."
+                       HBox.hgrow="ALWAYS"
+                       styleClass="search-field"/>
+
+
+
+            <Button text="Reset Filters"
+                    fx:id="resetFiltersButton"
+                    onAction="#handleResetFilters"
+                    styleClass="reset-button"/>
+
+
+        </HBox>
+
+        <!-- RESERVATIONS CARD -->
+        <VBox spacing="0" styleClass="reservations-card">
+
+            <!-- CARD HEADER -->
+            <HBox alignment="CENTER_LEFT"
+                  spacing="12"
+                  styleClass="card-header">
+
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="Reservation Records"
+                           styleClass="card-title"/>
+
+                    <Label text="View and monitor your submitted reservation requests."
+                           styleClass="card-subtitle"/>
+                </VBox>
+
+                <Label fx:id="reservationCountLabel"
+                       text="0 Reservations"
+                       styleClass="count-badge"/>
+
+            </HBox>
+
+            <!-- TABLE HEADER -->
+            <GridPane styleClass="table-header">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="15"/>
+                    <ColumnConstraints percentWidth="14"/>
+                    <ColumnConstraints percentWidth="18"/>
+                    <ColumnConstraints percentWidth="13"/>
+                    <ColumnConstraints percentWidth="14"/>
+                    <ColumnConstraints percentWidth="12"/>
+                    <ColumnConstraints percentWidth="14"/>
+                </columnConstraints>
+
+                <Label text="Reservation ID" GridPane.columnIndex="0"/>
+                <Label text="Classroom" GridPane.columnIndex="1"/>
+                <Label text="Equipment" GridPane.columnIndex="2"/>
+                <Label text="Date" GridPane.columnIndex="3"/>
+                <Label text="Schedule" GridPane.columnIndex="4"/>
+                <Label text="Status" GridPane.columnIndex="5"/>
+                <Label text="Action" GridPane.columnIndex="6"/>
+            </GridPane>
+
+            <!-- DYNAMIC RECORDS CONTAINER -->
+            <VBox fx:id="reservationsTableContainer"
+                  spacing="0"
+                  styleClass="table-content"/>
+
+            <!-- EMPTY STATE -->
+            <VBox fx:id="emptyStateContainer"
+                  alignment="CENTER"
+                  spacing="12"
+                  styleClass="empty-state">
+
+                <Label text="No Reservations Yet"
+                       styleClass="empty-title"/>
+
+                <Label text="Your submitted reservation requests will appear here."
+                       styleClass="empty-description"
+                       wrapText="true"/>
+
+            </VBox>
+
+            <!-- NO RESULTS STATE -->
+            <VBox fx:id="noResultsContainer"
+                  alignment="CENTER"
+                  spacing="10"
+                  styleClass="empty-state">
+
+                <Label text="No Matching Reservations"
+                       styleClass="empty-title"/>
+
+                <Label text="Try adjusting your filters or search keyword."
+                       styleClass="empty-description"
+                       wrapText="true"/>
+
+            </VBox>
+
+        </VBox>
+
+    </VBox>
+</ScrollPane>
