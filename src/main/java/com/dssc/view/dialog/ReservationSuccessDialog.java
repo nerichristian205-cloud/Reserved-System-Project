@@ -1,3 +1,4 @@
+
 package com.dssc.view.dialog;
 
 import com.dssc.controller.auth.student.StudentDashboardController;
@@ -56,6 +57,10 @@ public class ReservationSuccessDialog {
                     "makeAnotherButton"
             );
 
+            Button closeSuccessButton = (Button) loader.getNamespace().get(
+                    "closeSuccessButton"
+            );
+
             // Dynamic reservation message
             if (reservationMessage != null) {
                 reservationMessage.setText(
@@ -85,6 +90,15 @@ public class ReservationSuccessDialog {
                     if (onMakeAnother != null) {
                         onMakeAnother.run();
                     }
+                });
+            }
+
+            // Close Success Overlay
+            if (closeSuccessButton != null) {
+                closeSuccessButton.setOnAction(event -> {
+
+                    dashboardController.hideReservationSuccessOverlay();
+
                 });
             }
 
