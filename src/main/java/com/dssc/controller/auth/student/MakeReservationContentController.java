@@ -550,28 +550,6 @@ public class MakeReservationContentController {
             return false;
         }
 
-        // Reservation schedule must be selected first
-        if (reservationDate == null
-                || startTime == null
-                || endTime == null) {
-
-            setStatus(
-                    "Please select the reservation date and time first.",
-                    true
-            );
-
-            return false;
-        }
-
-        if (!startTime.isBefore(endTime)) {
-            setStatus(
-                    "End time must be after start time.",
-                    true
-            );
-
-            return false;
-        }
-
         Equipment selectedEquipment =
                 equipmentCache.get(equipment.getEquipmentId());
 
@@ -595,22 +573,39 @@ public class MakeReservationContentController {
             );
         }
 
-        // Get available quantity directly from the database
-        int databaseAvailable = equipmentService.getAvailableQuantity(
-                selectedEquipment.getEquipmentId(),
-                reservationDate,
-                startTime,
-                endTime
-        );
+        // Default availability is based on total equipment stock
+        int databaseAvailable = selectedEquipment.getTotalQuantity();
 
-        if (databaseAvailable <= 0) {
-            setStatus(
-                    selectedEquipment.getEquipmentName()
-                            + " is unavailable for the selected schedule.",
-                    true
+// Check schedule-based availability only when a complete schedule is selected
+        if (reservationDate != null
+                && startTime != null
+                && endTime != null) {
+
+            if (!startTime.isBefore(endTime)) {
+                setStatus(
+                        "End time must be after start time.",
+                        true
+                );
+
+                return false;
+            }
+
+            databaseAvailable = equipmentService.getAvailableQuantity(
+                    selectedEquipment.getEquipmentId(),
+                    reservationDate,
+                    startTime,
+                    endTime
             );
 
-            return false;
+            if (databaseAvailable <= 0) {
+                setStatus(
+                        selectedEquipment.getEquipmentName()
+                                + " is unavailable for the selected schedule.",
+                        true
+                );
+
+                return false;
+            }
         }
 
         // Check whether the equipment already exists in the cart
@@ -645,6 +640,16 @@ public class MakeReservationContentController {
 
                 return true;
             }
+        }
+
+        if (databaseAvailable <= 0) {
+            setStatus(
+                    selectedEquipment.getEquipmentName()
+                            + " is currently out of stock.",
+                    true
+            );
+
+            return false;
         }
 
         // Add a new equipment item if at least one unit is available
@@ -802,17 +807,6 @@ public class MakeReservationContentController {
             return;
         }
 
-        // Date and time must be selected before increasing quantity
-        if (reservationDate == null
-                || startTime == null
-                || endTime == null) {
-
-            setStatus(
-                    "Please select a reservation date and time first.",
-                    true
-            );
-            return;
-        }
 
         Equipment eq =
                 equipmentCache.get(item.getEquipmentId());
@@ -825,13 +819,29 @@ public class MakeReservationContentController {
             return;
         }
 
-        // Check schedule availability directly from the database
-        int available = equipmentService.getAvailableQuantity(
-                item.getEquipmentId(),
-                reservationDate,
-                startTime,
-                endTime
-        );
+        // Default availability is based on total equipment stock
+        int available = eq.getTotalQuantity();
+
+// Check schedule-based availability only when a complete schedule is selected
+        if (reservationDate != null
+                && startTime != null
+                && endTime != null) {
+
+            if (!startTime.isBefore(endTime)) {
+                setStatus(
+                        "End time must be after start time.",
+                        true
+                );
+                return;
+            }
+
+            available = equipmentService.getAvailableQuantity(
+                    item.getEquipmentId(),
+                    reservationDate,
+                    startTime,
+                    endTime
+            );
+        }
 
         if (newQty > available) {
             setStatus(
