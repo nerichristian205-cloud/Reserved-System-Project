@@ -1392,6 +1392,7 @@ public class MakeReservationContentController {
         }
     }
 
+
     private String validateForm() {
 
         if (selectedClassroom == null && cartItems.isEmpty()) {
@@ -1402,6 +1403,11 @@ public class MakeReservationContentController {
             return "Please select a date.";
         }
 
+        // Past dates are not allowed
+        if (reservationDate.isBefore(LocalDate.now())) {
+            return "Reservation date cannot be in the past.";
+        }
+
         if (startTime == null || endTime == null) {
             return "Please select start and end time.";
         }
@@ -1410,8 +1416,15 @@ public class MakeReservationContentController {
             return "End time must be after start time.";
         }
 
+        // Prevent booking a time that has already started today
+        if (reservationDate.equals(LocalDate.now())
+                && startTime.isBefore(LocalTime.now())) {
+            return "Start time has already passed. Please select a future time.";
+        }
+
         return null;
     }
+
 
     private void resetForm() {
 
