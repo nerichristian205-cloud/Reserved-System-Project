@@ -28,7 +28,7 @@
 
             <ComboBox fx:id="statusFilter"
                       onAction="#handleFilterChanged"
-                      promptText="All Statuses"
+                      promptText="All Status"
                       prefWidth="170"
                       styleClass="filter-control"/>
 

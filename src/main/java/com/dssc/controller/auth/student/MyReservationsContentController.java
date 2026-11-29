@@ -11,11 +11,16 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.DateCell;
+import javafx.util.StringConverter;
 
+
+import java.util.Locale;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class MyReservationsContentController {
@@ -76,7 +81,7 @@ public class MyReservationsContentController {
     public void initialize() {
 
         initializeStatusFilter();
-
+        initializeDateFilter();
         initializePageState();
 
         System.out.println("My Reservations UI initialized.");
@@ -94,15 +99,84 @@ public class MyReservationsContentController {
         }
 
         statusFilter.getItems().setAll(
-                "All Statuses",
+                "All Status",
                 "Pending",
                 "Approved",
                 "Rejected"
         );
 
-        statusFilter.setValue("All Statuses");
+        statusFilter.setValue("All Status");
     }
 
+    // =========================================
+// DATE FILTER / CALENDAR SETUP
+// =========================================
+
+    private void initializeDateFilter() {
+
+        if (dateFilter == null) {
+            return;
+        }
+
+        // Same date format as Make Reservation
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("MMM dd, yyyy");
+
+        // Calendar-only input
+        dateFilter.setEditable(false);
+
+        // Date display and conversion
+        dateFilter.setConverter(
+                new StringConverter<LocalDate>() {
+
+                    @Override
+                    public String toString(LocalDate date) {
+
+                        return date == null
+                                ? ""
+                                : date.format(formatter);
+                    }
+
+                    @Override
+                    public LocalDate fromString(String text) {
+
+                        if (text == null || text.isBlank()) {
+                            return null;
+                        }
+
+                        return LocalDate.parse(
+                                text,
+                                formatter
+                        );
+                    }
+                }
+        );
+
+        // Disable past dates
+        dateFilter.setDayCellFactory(
+                picker -> new DateCell() {
+
+                    @Override
+                    public void updateItem(
+                            LocalDate date,
+                            boolean empty
+                    ) {
+
+                        super.updateItem(date, empty);
+
+                        if (empty || date == null) {
+                            setDisable(false);
+                            setStyle("");
+                            return;
+                        }
+
+                        setDisable(
+                                date.isBefore(LocalDate.now())
+                        );
+                    }
+                }
+        );
+    }
 
     // =========================================
     // INITIAL PAGE STATE
@@ -168,7 +242,7 @@ public class MyReservationsContentController {
     private void handleResetFilters() {
 
         if (statusFilter != null) {
-            statusFilter.setValue("All Statuses");
+            statusFilter.setValue("All Status");
         }
 
         if (dateFilter != null) {
@@ -212,36 +286,51 @@ public class MyReservationsContentController {
 
         String selectedStatus = statusFilter != null
                 ? statusFilter.getValue()
-                : "All Statuses";
+                : "All Status";
 
         LocalDate selectedDate = dateFilter != null
                 ? dateFilter.getValue()
                 : null;
 
         String searchKeyword = searchField != null
-                ? searchField.getText().trim().toLowerCase()
+                && searchField.getText() != null
+                ? searchField.getText()
+                .trim()
+                .toLowerCase(Locale.ROOT)
                 : "";
 
-        // Apply status, date, and Reservation ID filters.
         List<ReservationDisplayData> filteredReservations =
                 reservations.stream()
+
+                        // Ignore invalid null records
+                        .filter(Objects::nonNull)
+
+                        // STATUS FILTER
                         .filter(reservation ->
-                                selectedStatus == null
-                                        || selectedStatus.equals("All Statuses")
-                                        || reservation.getStatus()
+                                "All Status".equals(selectedStatus)
+                                        || selectedStatus == null
+                                        || safeText(reservation.getStatus())
                                         .equalsIgnoreCase(selectedStatus)
                         )
+
+                        // DATE FILTER
                         .filter(reservation ->
                                 selectedDate == null
-                                        || reservation.getReservationDate()
-                                        .equals(selectedDate)
+                                        || selectedDate.equals(
+                                        reservation.getReservationDate()
+                                )
                         )
+
+                        // RESERVATION ID SEARCH
                         .filter(reservation ->
                                 searchKeyword.isEmpty()
-                                        || reservation.getReservationId()
-                                        .toLowerCase()
+                                        || safeText(
+                                        reservation.getReservationId()
+                                )
+                                        .toLowerCase(Locale.ROOT)
                                         .contains(searchKeyword)
                         )
+
                         .collect(Collectors.toList());
 
         updateReservationCount(filteredReservations.size());
@@ -295,23 +384,25 @@ public class MyReservationsContentController {
         // Reservation ID
         Label reservationIdLabel =
                 createCellLabel(
-                        reservation.getReservationId(),
+                        safeText(reservation.getReservationId()),
                         "cell-text-bold"
                 );
 
         // Classroom
         Label classroomLabel =
                 createCellLabel(
-                        reservation.getClassroom(),
+                        safeText(reservation.getClassroom()),
                         "cell-text"
                 );
 
         // Equipment
         Label equipmentLabel =
                 createCellLabel(
-                        reservation.getEquipment(),
+                        safeText(reservation.getEquipment()),
                         "cell-text"
                 );
+
+        equipmentLabel.setWrapText(true);
 
         equipmentLabel.setWrapText(true);
 
@@ -325,7 +416,7 @@ public class MyReservationsContentController {
         // Schedule
         Label scheduleLabel =
                 createCellLabel(
-                        reservation.getSchedule(),
+                        safeText(reservation.getSchedule()),
                         "cell-text"
                 );
 
@@ -477,6 +568,10 @@ public class MyReservationsContentController {
     // VIEW RESERVATION DETAILS
     // =========================================
 
+    // =========================================
+// VIEW RESERVATION DETAILS
+// =========================================
+
     private void handleViewDetails(
             ReservationDisplayData reservation) {
 
@@ -485,34 +580,56 @@ public class MyReservationsContentController {
         alert.setTitle("Reservation Details");
 
         alert.setHeaderText(
-                "Reservation " + reservation.getReservationId()
+                "Reservation " +
+                        safeText(reservation.getReservationId())
         );
 
         String details =
                 "Reservation ID: "
-                        + reservation.getReservationId()
+                        + safeText(reservation.getReservationId())
+
                         + "\n\nStatus: "
-                        + reservation.getStatus()
+                        + safeText(reservation.getStatus())
+
                         + "\n\nClassroom: "
-                        + reservation.getClassroom()
+                        + safeText(reservation.getClassroom())
+
                         + "\n\nEquipment: "
-                        + reservation.getEquipment()
+                        + safeText(reservation.getEquipment())
+
                         + "\n\nDate: "
                         + formatDate(reservation.getReservationDate())
+
                         + "\n\nSchedule: "
-                        + reservation.getSchedule()
+                        + safeText(reservation.getSchedule())
+
                         + "\n\nPurpose: "
-                        + reservation.getPurpose()
+                        + safeText(reservation.getPurpose())
+
                         + "\n\nSubmitted Date: "
-                        + reservation.getSubmittedDate()
+                        + safeText(reservation.getSubmittedDate())
+
                         + "\n\nAdmin Remarks: "
-                        + reservation.getAdminRemarks();
+                        + safeText(reservation.getAdminRemarks());
 
         alert.setContentText(details);
 
         alert.showAndWait();
     }
 
+
+
+
+    // =========================================
+// SAFE TEXT VALIDATION
+// =========================================
+
+    private String safeText(String value) {
+
+        return value == null || value.isBlank()
+                ? "-"
+                : value.trim();
+    }
 
     // =========================================
     // DATE FORMATTING

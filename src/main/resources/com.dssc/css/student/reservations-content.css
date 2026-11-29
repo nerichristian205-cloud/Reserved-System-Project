@@ -444,3 +444,117 @@
 .reservations-card {
     -fx-min-width: 550px;
 }
+
+/* =========================================
+   FINAL POLISH - FILTER CONTROLS
+   ========================================= */
+
+.filter-control,
+.search-field,
+.reset-button {
+    -fx-focus-traversable: true;
+}
+
+
+/* =========================================
+   DATE PICKER - DISABLED PAST DATES
+   ========================================= */
+
+.date-picker-popup .day-cell:disabled {
+    -fx-opacity: 0.45;
+    -fx-text-fill: #94A3B8;
+    -fx-background-color: #F8FAFC;
+}
+
+.date-picker-popup .day-cell:selected {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+}
+
+.date-picker-popup .day-cell:today {
+    -fx-border-color: #2563EB;
+    -fx-border-radius: 4px;
+}
+
+
+/* =========================================
+   TABLE HEADER POLISH
+   ========================================= */
+
+.table-header {
+    -fx-padding: 12px 0;
+}
+
+.table-header > label {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #64748B;
+    -fx-padding: 0 5px;
+}
+
+
+/* =========================================
+   EMPTY STATE POLISH
+   ========================================= */
+
+.empty-state {
+    -fx-alignment: CENTER;
+    -fx-padding: 50px 25px;
+    -fx-spacing: 12px;
+    -fx-background-color: #FFFFFF;
+}
+
+.empty-title {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 16px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #334155;
+}
+
+.empty-description {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+    -fx-text-alignment: CENTER;
+}
+
+
+/* =========================================
+   ACTION BUTTON INTERACTION
+   ========================================= */
+
+.details-button {
+    -fx-cursor: HAND;
+}
+
+.details-button:pressed {
+    -fx-opacity: 0.85;
+}
+
+.cancel-button:disabled {
+    -fx-opacity: 0.55;
+}
+
+
+/* =========================================
+   FILTER RESET INTERACTION
+   ========================================= */
+
+.reset-button:focused {
+    -fx-border-color: #2563EB;
+    -fx-border-width: 1px;
+}
+
+
+/* =========================================
+   RESPONSIVE WIDTH SAFETY
+   ========================================= */
+
+.reservations-scroll {
+    -fx-fit-to-width: true;
+}
+
+.reservations-card {
+    -fx-background-insets: 0;
+}
