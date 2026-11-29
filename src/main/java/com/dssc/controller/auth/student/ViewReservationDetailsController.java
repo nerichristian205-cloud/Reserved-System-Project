@@ -7,7 +7,9 @@ import com.dssc.model.ReservationItem;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
 import java.time.format.DateTimeFormatter;
@@ -24,6 +26,12 @@ public class ViewReservationDetailsController {
 
     @FXML
     private StackPane overlay;
+
+    @FXML
+    private StackPane dialogCard;
+
+    @FXML
+    private VBox detailsBox;
 
     @FXML
     private Label lblReservationId;
@@ -71,8 +79,26 @@ public class ViewReservationDetailsController {
     @FXML
     public void initialize() {
 
-        // Initial values are placeholders only.
-        // Actual values are populated using setReservationDetails().
+        /*
+         * Match the sizing approach used by
+         * ReservationSuccessDialog.
+         *
+         * USE_PREF_SIZE means the card's maximum height
+         * follows its computed/preferred content height,
+         * instead of forcing an arbitrary fixed height.
+         */
+        if (dialogCard != null) {
+            dialogCard.setMaxHeight(
+                    Region.USE_PREF_SIZE
+            );
+        }
+
+        if (detailsBox != null) {
+            detailsBox.setMaxHeight(
+                    Region.USE_PREF_SIZE
+            );
+        }
+
         clearDetails();
     }
 
@@ -116,12 +142,8 @@ public class ViewReservationDetailsController {
         setStatus(reservation.getStatus());
 
         /*
-         * The current Reservation model does not contain
-         * a purpose field yet.
-         *
-         * Do not display fabricated or hardcoded reservation
-         * purpose data. It will be populated once the actual
-         * database purpose field is integrated.
+         * Purpose is not currently available
+         * in the Reservation model.
          */
         lblPurpose.setText("-");
     }
@@ -155,7 +177,8 @@ public class ViewReservationDetailsController {
     // FORMAT DATE
     // =====================================================
 
-    private String formatDate(java.time.LocalDate date) {
+    private String formatDate(
+            java.time.LocalDate date) {
 
         if (date == null) {
             return "-";
@@ -173,7 +196,9 @@ public class ViewReservationDetailsController {
             java.time.LocalTime startTime,
             java.time.LocalTime endTime) {
 
-        if (startTime == null || endTime == null) {
+        if (startTime == null
+                || endTime == null) {
+
             return "-";
         }
 
@@ -210,12 +235,15 @@ public class ViewReservationDetailsController {
 
 
     // =====================================================
-    // GET STATUS STYLE CLASS
+    // STATUS STYLE
     // =====================================================
 
-    private String getStatusStyleClass(String status) {
+    private String getStatusStyleClass(
+            String status) {
 
-        return switch (status.toLowerCase(Locale.ROOT)) {
+        return switch (
+                status.toLowerCase(Locale.ROOT)
+                ) {
 
             case "pending" ->
                     "dlg-badge-pending";
@@ -269,7 +297,7 @@ public class ViewReservationDetailsController {
 
 
     // =====================================================
-    // SAFE DISPLAY VALUE
+    // SAFE TEXT
     // =====================================================
 
     private String safeText(String value) {

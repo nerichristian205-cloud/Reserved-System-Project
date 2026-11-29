@@ -552,6 +552,7 @@ public class MyReservationsContentController {
         return actions;
     }
 
+
     // VIEW RESERVATION DETAILS MODAL
     private void handleViewDetails(
             ReservationDisplayData displayData) {
@@ -609,6 +610,9 @@ public class MyReservationsContentController {
             modalStage.setScene(scene);
             modalStage.setResizable(false);
 
+         // Calculate the popup size from its content
+            modalStage.sizeToScene();
+
             modalStage.showAndWait();
 
         } catch (Exception e) {
@@ -622,6 +626,7 @@ public class MyReservationsContentController {
             );
         }
     }
+
 
     // ERROR ALERT
     private void showError(

@@ -14,15 +14,10 @@
 
 .dlg-card {
     -fx-background-color: #FFFFFF;
-    -fx-background-radius: 28;
-    -fx-effect: dropshadow(
-            gaussian,
-            rgba(0, 0, 0, 0.30),
-            35,
-            0.0,
-            0,
-            12
-    );
+    -fx-background-radius: 24px;
+    -fx-background-insets: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.30), 35, 0.0, 0, 12);
+    -fx-max-width: 500px;
 }
 
 /* INFORMATION ICON */
