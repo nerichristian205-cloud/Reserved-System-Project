@@ -7,12 +7,15 @@ import com.dssc.database.DatabaseConnection;
 import com.dssc.model.Reservation;
 import com.dssc.model.ReservationItem;
 import com.dssc.service.ReservationService;
+import com.dssc.model.AvailableTimeSlot;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+
 
 public class ReservationServiceImpl implements ReservationService {
 
@@ -161,6 +164,112 @@ public class ReservationServiceImpl implements ReservationService {
             // to prevent submitting unchecked reservations
             return false;
         }
+    }
+
+
+    @Override
+    public List<Reservation> getReservationsByClassroomAndDate(
+            int classroomId,
+            LocalDate reservationDate
+    ) throws SQLException {
+
+        // I-forward ang request sa DAO
+        // Kapag may database error, ipapasa ito sa caller
+        return reservationDAO.getReservationsByClassroomAndDate(
+                classroomId,
+                reservationDate
+        );
+    }
+
+    @Override
+    public List<AvailableTimeSlot> getAvailableTimeSlots(
+            int classroomId,
+            LocalDate reservationDate,
+            LocalTime openingTime,
+            LocalTime closingTime
+    ) throws SQLException {
+
+        // Lalagyan ng available time slots
+        List<AvailableTimeSlot> availableSlots = new ArrayList<>();
+
+        // I-validate ang operating hours
+        if (openingTime == null
+                || closingTime == null
+                || !openingTime.isBefore(closingTime)) {
+            return availableSlots;
+        }
+
+        // Kunin ang occupied reservations sa selected classroom at date
+        List<Reservation> reservations =
+                getReservationsByClassroomAndDate(
+                        classroomId,
+                        reservationDate
+                );
+
+        // Simula ng available time range
+        LocalTime currentTime = openingTime;
+
+        // I-process ang reservations ayon sa start time
+        for (Reservation reservation : reservations) {
+
+            LocalTime reservationStart = reservation.getStartTime();
+            LocalTime reservationEnd = reservation.getEndTime();
+
+            // I-ignore ang invalid reservation time
+            if (reservationStart == null
+                    || reservationEnd == null
+                    || !reservationStart.isBefore(reservationEnd)) {
+                continue;
+            }
+
+            // I-ignore ang reservation na outside operating hours
+            if (!reservationStart.isBefore(closingTime)
+                    || !reservationEnd.isAfter(openingTime)) {
+                continue;
+            }
+
+            // I-adjust ang occupied range sa operating hours
+            LocalTime occupiedStart = reservationStart.isBefore(openingTime)
+                    ? openingTime
+                    : reservationStart;
+
+            LocalTime occupiedEnd = reservationEnd.isAfter(closingTime)
+                    ? closingTime
+                    : reservationEnd;
+
+            // Kapag may gap bago ang reservation, idagdag bilang available
+            if (occupiedStart.isAfter(currentTime)) {
+                availableSlots.add(
+                        new AvailableTimeSlot(
+                                currentTime,
+                                occupiedStart
+                        )
+                );
+            }
+
+            // I-update ang cursor sa dulo ng occupied schedule
+            if (occupiedEnd.isAfter(currentTime)) {
+                currentTime = occupiedEnd;
+            }
+
+            // Stop kapag umabot na sa closing time
+            if (!currentTime.isBefore(closingTime)) {
+                break;
+            }
+        }
+
+        // Idagdag ang remaining time hanggang closing time
+        if (currentTime.isBefore(closingTime)) {
+            availableSlots.add(
+                    new AvailableTimeSlot(
+                            currentTime,
+                            closingTime
+                    )
+            );
+        }
+
+        // Ibalik ang computed available schedules
+        return availableSlots;
     }
 
     @Override

@@ -146,6 +146,59 @@ public class ReservationDAOImpl implements ReservationDAO {
         return null;
     }
 
+
+    @Override
+    public List<Reservation> getReservationsByClassroomAndDate(
+            int classroomId,
+            LocalDate reservationDate
+    ) throws SQLException {
+
+        // Lalagyan ng reservations na makukuha mula sa database
+        List<Reservation> reservations = new ArrayList<>();
+
+        // Kunin lamang ang reservations sa classroom at date na pinili
+        // Pending at Approved lamang ang considered na occupied
+        String sql = """
+            SELECT r.*,
+                   u.full_name AS user_name,
+                   c.classroom_name,
+                   reviewer.full_name AS reviewer_name
+            FROM Reservation r
+            JOIN User u ON r.user_id = u.user_id
+            LEFT JOIN Classroom c ON r.classroom_id = c.classroom_id
+            LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
+            WHERE r.classroom_id = ?
+              AND r.reservation_date = ?
+              AND r.status IN ('Pending', 'Approved')
+            ORDER BY r.start_time ASC
+            """;
+
+        // Kumonekta sa database at isagawa ang query
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            // I-set ang classroom ID
+            statement.setInt(1, classroomId);
+
+            // I-set ang napiling reservation date
+            statement.setDate(2, Date.valueOf(reservationDate));
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                // Kunin ang bawat reservation sa result
+                while (resultSet.next()) {
+
+                    // Gamitin ang existing mapper para gawing Reservation object
+                    reservations.add(mapResultSet(resultSet));
+                }
+            }
+        }
+
+        // Ibalik ang list ng reservations
+        return reservations;
+    }
+
+
     @Override
     public int addReservation(
             Connection connection,

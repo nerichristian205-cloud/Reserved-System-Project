@@ -5,10 +5,7 @@ import com.dssc.dao.impl.ClassroomDAOImpl;
 import com.dssc.dao.impl.EquipmentDAOImpl;
 import com.dssc.dao.impl.ReservationDAOImpl;
 import com.dssc.dao.impl.ReservationItemDAOImpl;
-import com.dssc.model.Classroom;
-import com.dssc.model.Equipment;
-import com.dssc.model.Reservation;
-import com.dssc.model.ReservationItem;
+import com.dssc.model.*;
 import com.dssc.service.ClassroomService;
 import com.dssc.service.EquipmentService;
 import com.dssc.service.ReservationService;
@@ -61,6 +58,8 @@ public class MakeReservationContentController {
 
     // ---------- Encapsulated state ----------
     private Classroom selectedClassroom;
+    // Version ng image request para hindi makialam ang lumang loading sa bagong selection
+    private int classroomImageRequestId = 0;
     private LocalDate reservationDate;
     private LocalTime startTime;
     private LocalTime endTime;
@@ -252,21 +251,24 @@ public class MakeReservationContentController {
     // Ipinapakita ang classroom image o NO IMAGE placeholder
     private void updateClassroomImagePreview(String imagePath) {
 
+        // Gumagawa ng unique ID para sa kasalukuyang image request
+        int currentRequestId = ++classroomImageRequestId;
+
         if (classroomImagePreview == null
                 || noClassroomImageLabel == null) {
             return;
         }
 
-        // Remove the previous image, if any
+        // Inaalis ang dating image sa preview
         classroomImagePreview.getChildren().removeIf(
                 node -> node instanceof ImageView
         );
 
-        // Show NO IMAGE by default
+        // NO IMAGE muna ang ipapakita habang naglo-load
         noClassroomImageLabel.setVisible(true);
         noClassroomImageLabel.setManaged(true);
 
-        // Check if image path is empty
+        // Kapag walang image path, placeholder lang ang ipapakita
         if (imagePath == null || imagePath.isBlank()) {
             return;
         }
@@ -275,7 +277,7 @@ public class MakeReservationContentController {
             String path = imagePath.trim();
             Image image;
 
-            // Load image using its file URL or local file path
+            // Binabasa ang image gamit ang file URL o local file path
             if (path.startsWith("file:/")) {
                 image = new Image(path, true);
             } else {
@@ -300,35 +302,32 @@ public class MakeReservationContentController {
 
             classroomImagePreview.getChildren().add(imageView);
 
-            // Check image loading completion and errors
+            // Sinisigurado na ang kasalukuyang request lang ang makakapag-update
             image.progressProperty().addListener(
                     (observable, oldValue, newValue) -> {
 
-                        if (newValue.doubleValue() >= 1.0) {
+                        // Hindi pinapansin ang lumang image request
+                        if (currentRequestId != classroomImageRequestId) {
+                            return;
+                        }
 
-                            if (image.isError()) {
-                                classroomImagePreview.getChildren()
-                                        .remove(imageView);
+                        if (newValue.doubleValue() >= 1.0
+                                && !image.isError()) {
 
-                                noClassroomImageLabel.setVisible(true);
-                                noClassroomImageLabel.setManaged(true);
-
-                                System.err.println(
-                                        "Error loading classroom image: "
-                                                + image.getException()
-                                );
-
-                            } else {
-                                noClassroomImageLabel.setVisible(false);
-                                noClassroomImageLabel.setManaged(false);
-                            }
+                            noClassroomImageLabel.setVisible(false);
+                            noClassroomImageLabel.setManaged(false);
                         }
                     }
             );
 
-            // Handle image loading errors
+            // Hinahandle ang error kung hindi ma-load ang image
             image.errorProperty().addListener(
                     (observable, oldValue, newValue) -> {
+
+                        // Hindi pinapansin ang error ng lumang request
+                        if (currentRequestId != classroomImageRequestId) {
+                            return;
+                        }
 
                         if (newValue) {
                             classroomImagePreview.getChildren()
@@ -345,23 +344,23 @@ public class MakeReservationContentController {
                     }
             );
 
-            // Check if loading already finished
-            if (image.getProgress() >= 1.0) {
+            // Sinisigurado kung tapos na ang loading bago pa naidagdag ang listener
+            if (currentRequestId == classroomImageRequestId
+                    && image.getProgress() >= 1.0
+                    && !image.isError()) {
 
-                if (image.isError()) {
-                    classroomImagePreview.getChildren()
-                            .remove(imageView);
-
-                    noClassroomImageLabel.setVisible(true);
-                    noClassroomImageLabel.setManaged(true);
-
-                } else {
-                    noClassroomImageLabel.setVisible(false);
-                    noClassroomImageLabel.setManaged(false);
-                }
+                noClassroomImageLabel.setVisible(false);
+                noClassroomImageLabel.setManaged(false);
             }
 
         } catch (Exception e) {
+            // Ipinapakita ang placeholder kapag may loading exception
+            if (currentRequestId == classroomImageRequestId) {
+
+                noClassroomImageLabel.setVisible(true);
+                noClassroomImageLabel.setManaged(true);
+            }
+
             System.err.println(
                     "Error loading classroom image: "
                             + e.getMessage()
@@ -761,12 +760,22 @@ public class MakeReservationContentController {
 
     private void loadTimeSlots() {
 
-        // Generate hourly time slots from 12:00 AM to 11:00 PM
-        List<LocalTime> slots = new ArrayList<>();
+        // Generate hourly start time choices from 12 AM to 11 PM
+        List<LocalTime> startSlots = new ArrayList<>();
 
         for (int hour = 0; hour < 24; hour++) {
-            slots.add(LocalTime.of(hour, 0));
+            startSlots.add(LocalTime.of(hour, 0));
         }
+
+        // Generate end time choices, including 11:59 PM
+        List<LocalTime> endSlots = new ArrayList<>();
+
+        for (int hour = 1; hour < 24; hour++) {
+            endSlots.add(LocalTime.of(hour, 0));
+        }
+
+        // Add end-of-day option
+        endSlots.add(LocalTime.of(23, 59));
 
         // Format time display using 12-hour format (AM/PM)
         StringConverter<LocalTime> conv =
@@ -794,19 +803,19 @@ public class MakeReservationContentController {
                     }
                 };
 
-        // START TIME
+        // START TIME: 12:00 AM hanggang 11:00 PM
         if (startTimeComboBox != null) {
             startTimeComboBox.setItems(
-                    FXCollections.observableArrayList(slots)
+                    FXCollections.observableArrayList(startSlots)
             );
 
             startTimeComboBox.setConverter(conv);
         }
 
-        // END TIME
+        // END TIME: hourly choices at 11:59 PM
         if (endTimeComboBox != null) {
             endTimeComboBox.setItems(
-                    FXCollections.observableArrayList(slots)
+                    FXCollections.observableArrayList(endSlots)
             );
 
             endTimeComboBox.setConverter(conv);
@@ -982,14 +991,14 @@ public class MakeReservationContentController {
         }
     }
 
+
     @FXML
     private void handleCheckAvailability() {
 
-        // Step 1: Validate the reservation form first
+        // Validate muna ang reservation details
         String problem = validateForm();
 
         if (problem != null) {
-
             setAvailability(
                     false,
                     "✗ " + problem,
@@ -1003,48 +1012,126 @@ public class MakeReservationContentController {
             return;
         }
 
-        // Step 2: Get the selected classroom ID
-        // Null means equipment-only reservation
+        // Kunin ang classroom ID, null kung equipment-only
         Integer classroomId = selectedClassroom != null
                 ? selectedClassroom.getClassroomId()
                 : null;
 
-        // Step 3: Check actual availability from the database
-        boolean available =
-                reservationService.areResourcesAvailable(
-                        classroomId,
-                        reservationDate,
-                        startTime,
-                        endTime,
-                        new ArrayList<>(cartItems)
+        try {
+
+            // Check kung available ang classroom at equipment
+            boolean available =
+                    reservationService.areResourcesAvailable(
+                            classroomId,
+                            reservationDate,
+                            startTime,
+                            endTime,
+                            new ArrayList<>(cartItems)
+                    );
+
+            // Kapag available lahat ng resources
+            if (available) {
+
+                setAvailability(
+                        true,
+                        "✓ All resources are available",
+                        "Your selected schedule is available."
                 );
 
-        // Step 4: Display the actual database result
-        if (available) {
+                if (submitReservationButton != null) {
+                    submitReservationButton.setDisable(false);
+                }
 
-            setAvailability(
-                    true,
-                    "✓ All resources are available",
-                    "for the selected schedule."
-            );
-
-            if (submitReservationButton != null) {
-                submitReservationButton.setDisable(false);
+                return;
             }
 
-        } else {
-
-            setAvailability(
-                    false,
-                    "✗ Resources unavailable",
-                    "The classroom or equipment is unavailable "
-                            + "for the selected schedule. "
-                            + "Please choose another schedule or resource."
-            );
-
+            // Kapag may conflict, disable muna ang Submit
             if (submitReservationButton != null) {
                 submitReservationButton.setDisable(true);
             }
+
+            // Default conflict message
+            String conflictMessage =
+                    "The classroom or equipment is unavailable "
+                            + "for the selected schedule. "
+                            + "Please choose another schedule or resource.";
+
+            // Kung may classroom na selected,
+            // kunin ang available time ranges sa araw na iyon
+            if (classroomId != null) {
+
+                List<AvailableTimeSlot> availableSlots =
+                        reservationService.getAvailableTimeSlots(
+                                classroomId,
+                                reservationDate,
+                                LocalTime.MIDNIGHT,
+                                LocalTime.of(23, 59)
+                        );
+
+                // Build available time list
+                StringBuilder message = new StringBuilder();
+
+                message.append(
+                        "Available classroom times:\n"
+                );
+
+                if (availableSlots.isEmpty()) {
+
+                    message.append(
+                            "No available time slots for this date."
+                    );
+
+                } else {
+
+                    for (AvailableTimeSlot slot : availableSlots) {
+
+                        // Format times using AM/PM
+                        String formattedStart =
+                                slot.getStartTime()
+                                        .format(TIME_FORMATTER);
+
+                        String formattedEnd =
+                                slot.getEndTime()
+                                        .format(TIME_FORMATTER);
+
+                        message.append("• ")
+                                .append(formattedStart)
+                                .append(" - ")
+                                .append(formattedEnd)
+                                .append("\n");
+                    }
+                }
+
+                conflictMessage = message.toString();
+            }
+
+            // Display conflict and available times
+            setAvailability(
+                    false,
+                    "✗ Resources unavailable",
+                    conflictMessage
+            );
+
+        } catch (Exception e) {
+
+            // Kapag may database/service error,
+            // huwag ipagpalagay na available ang reservation
+            if (submitReservationButton != null) {
+                submitReservationButton.setDisable(true);
+            }
+
+            setAvailability(
+                    false,
+                    "Unable to check availability",
+                    "An error occurred while checking availability. "
+                            + "Please try again."
+            );
+
+            System.err.println(
+                    "Availability check error: " + e.getMessage()
+            );
+
+            e.printStackTrace();
         }
     }
 
@@ -1096,7 +1183,7 @@ public class MakeReservationContentController {
                     ? selectedClassroom.getClassroomName()
                     : null;
 
-// Create reservation
+        // Create reservation
             Reservation reservation =
                     new Reservation(
                             code,

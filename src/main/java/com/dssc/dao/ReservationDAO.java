@@ -43,4 +43,11 @@ public interface ReservationDAO {
             LocalTime endTime,
             List<ReservationItem> items
     ) throws SQLException;
+
+    // Kinukuha ang reservations ng classroom sa napiling date
+    List<Reservation> getReservationsByClassroomAndDate(
+            int classroomId,
+            LocalDate reservationDate
+    ) throws SQLException;
+    
 }
