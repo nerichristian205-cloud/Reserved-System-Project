@@ -13,6 +13,7 @@ import com.dssc.service.impl.ClassroomServiceImpl;
 import com.dssc.service.impl.EquipmentServiceImpl;
 import com.dssc.service.impl.ReservationServiceImpl;
 import com.dssc.util.SessionManager;
+import com.dssc.view.dialog.ReservationSuccessDialog;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -36,7 +37,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.io.File;
 
@@ -1366,12 +1366,13 @@ public class MakeReservationContentController {
                     );
 
             if (ok) {
-                setStatus(
-                        "✓ Reservation submitted! Code: " + code,
-                        false
-                );
+                ReservationSuccessDialog dialog =
+                        new ReservationSuccessDialog(
+                                code,
+                                this::resetForm
+                        );
 
-                resetForm();
+                dialog.show();
 
             } else {
                 setStatus(
