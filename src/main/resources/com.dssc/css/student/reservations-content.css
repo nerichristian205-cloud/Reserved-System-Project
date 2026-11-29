@@ -91,148 +91,232 @@
 
 
 /* =========================================
-   DATE PICKER - CONTROL
+   DATE PICKER
    ========================================= */
 
-.date-picker {
+/* DatePicker Control */
+
+.date-picker.filter-control {
+    -fx-background-color: #FFFFFF;
+    -fx-background-insets: 0;
+    -fx-background-radius: 12px;
+    -fx-border-color: #CBD6E4;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 12px;
     -fx-pref-height: 42px;
     -fx-min-height: 42px;
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #E2E8F0;
-    -fx-border-radius: 10px;
-    -fx-border-width: 1px;
+    -fx-padding: 0;
 }
 
-.date-picker:hover {
-    -fx-border-color: #CBD5E1;
+.date-picker.filter-control:hover {
+    -fx-border-color: #A9C8F5;
 }
 
-.date-picker:focused {
-    -fx-border-color: #2563EB;
-    -fx-border-width: 1.3px;
+.date-picker.filter-control:focused {
+    -fx-border-color: #1677FF;
 }
 
-/* Date text field */
+/* Date Text Field */
 
-.date-picker .text-field {
+.date-picker.filter-control > .text-field {
     -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 12px 0 0 12px;
     -fx-border-color: transparent;
-    -fx-background-radius: 10px;
+    -fx-padding: 0 0 0 10px;
     -fx-font-family: "Segoe UI";
     -fx-font-size: 13px;
     -fx-text-fill: #334155;
     -fx-prompt-text-fill: #94A3B8;
-    -fx-padding: 0 10px;
 }
 
-/* Calendar button */
+/* Calendar Button */
 
-.date-picker .arrow-button {
+.date-picker.filter-control > .arrow-button {
     -fx-background-color: transparent;
-    -fx-background-radius: 0 9px 9px 0;
-    -fx-pref-width: 40px;
-    -fx-min-width: 40px;
-    -fx-max-width: 40px;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0 12px 12px 0;
+    -fx-padding: 0 12px 0 8px;
     -fx-cursor: HAND;
 }
 
-.date-picker .arrow-button:hover {
-    -fx-background-color: #EFF6FF;
+.date-picker.filter-control > .arrow-button:hover {
+    -fx-background-color: #EEF5FF;
 }
 
-/* Modern calendar icon */
+/* Calendar Icon */
 
-.date-picker .arrow-button .arrow {
-    -fx-background-color: #64748B;
-    -fx-shape: "M3 2 H5 V4 H11 V2 H13 V4 H15 V15 H1 V4 H3 Z";
-    -fx-scale-shape: true;
-    -fx-pref-width: 14px;
-    -fx-pref-height: 14px;
+.date-picker.filter-control > .arrow-button > .arrow {
+    -fx-background-color: #647C96;
 }
 
-.date-picker .arrow-button:hover .arrow {
-    -fx-background-color: #2563EB;
+.date-picker.filter-control:hover
+> .arrow-button > .arrow {
+    -fx-background-color: #1677FF;
 }
 
 
 /* =========================================
-   DATE PICKER - POPUP
+   CALENDAR POPUP
    ========================================= */
 
 .date-picker-popup {
     -fx-background-color: #FFFFFF;
-    -fx-background-radius: 12px;
-    -fx-border-color: #E2E8F0;
-    -fx-border-radius: 12px;
-    -fx-padding: 5px;
+    -fx-background-insets: 0;
+    -fx-background-radius: 14px;
+    -fx-border-color: #DCE5EF;
+    -fx-border-width: 1px;
+    -fx-border-radius: 14px;
+    -fx-padding: 8px;
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(15, 42, 71, 0.12),
+            18,
+            0.15,
+            0,
+            5
+    );
 }
 
-/* Month and year header */
+/* Month and Year Header */
 
-.date-picker-popup .month-year-pane {
-    -fx-background-color: #F8FAFC;
-    -fx-background-radius: 8px 8px 0 0;
-    -fx-padding: 10px;
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px 10px 0 0;
+    -fx-padding: 10px 8px 12px 8px;
 }
 
-/* Month / Year text */
+/* Month / Year Label */
 
-.date-picker-popup .month-year-pane .label {
-    -fx-text-fill: #1E293B;
+.date-picker-popup > .month-year-pane > .label {
     -fx-font-family: "Segoe UI";
-    -fx-font-size: 14px;
-    -fx-font-weight: 700;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F2A47;
 }
 
-/* Previous / Next buttons */
+/* Navigation Buttons */
 
-.date-picker-popup .month-year-pane .arrow-button {
-    -fx-background-color: transparent;
-    -fx-background-radius: 6px;
-    -fx-padding: 6px;
+.date-picker-popup
+> .month-year-pane
+> .spinner
+> .button {
+    -fx-background-color: #F3F7FC;
+    -fx-background-radius: 8px;
+    -fx-padding: 7px;
     -fx-cursor: HAND;
 }
 
-.date-picker-popup .month-year-pane .arrow-button:hover {
-    -fx-background-color: #DBEAFE;
+.date-picker-popup
+> .month-year-pane
+> .spinner
+> .button:hover {
+    -fx-background-color: #EEF5FF;
 }
 
-/* Previous month arrow */
+/* Navigation Arrows */
 
-.date-picker-popup .month-year-pane .left-arrow {
-    -fx-background-color: #475569;
-    -fx-shape: "M10 0 L0 5 L10 10 Z";
-    -fx-pref-width: 8px;
-    -fx-pref-height: 8px;
-}
+.date-picker-popup
+> .month-year-pane
+> .spinner
+> .button
+> .left-arrow,
 
-/* Next month arrow */
-
-.date-picker-popup .month-year-pane .right-arrow {
-    -fx-background-color: #475569;
-    -fx-shape: "M0 0 L10 5 L0 10 Z";
-    -fx-pref-width: 8px;
-    -fx-pref-height: 8px;
+.date-picker-popup
+> .month-year-pane
+> .spinner
+> .button
+> .right-arrow {
+    -fx-background-color: #1677FF;
 }
 
 
 /* =========================================
-   DATE PICKER - DAY NAMES
+   CALENDAR DAY NAMES
    ========================================= */
 
 .date-picker-popup .day-name-cell {
-    -fx-text-fill: #64748B;
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #8DA2B9;
     -fx-font-family: "Segoe UI";
     -fx-font-size: 11px;
-    -fx-font-weight: 700;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 0;
 }
 
 
 /* =========================================
-   DATE PICKER - CALENDAR DAYS
+   CALENDAR GRID
    ========================================= */
 
+.date-picker-popup .calendar-grid {
+    -fx-background-color: #FFFFFF;
+}
+
+
+/* =========================================
+   CALENDAR DAYS
+   ========================================= */
+
+.date-picker-popup .day-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 18px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 18px;
+    -fx-padding: 0;
+    -fx-pref-width: 36px;
+    -fx-pref-height: 36px;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12px;
+    -fx-text-fill: #0F2A47;
+    -fx-cursor: HAND;
+}
+
+/* Hover */
+
+.date-picker-popup .day-cell:hover {
+    -fx-background-color: #EEF5FF;
+    -fx-text-fill: #1677FF;
+}
+
+/* Selected Date */
+
+.date-picker-popup .day-cell:selected {
+    -fx-background-color: #1677FF;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+/* Today */
+
+.date-picker-popup .day-cell:today {
+    -fx-border-color: #1677FF;
+    -fx-border-width: 1px;
+    -fx-border-radius: 18px;
+}
+
+/* Today + Selected */
+
+.date-picker-popup .day-cell:today:selected {
+    -fx-background-color: #1677FF;
+    -fx-border-color: #1677FF;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Disabled Dates */
+
+.date-picker-popup .day-cell:disabled {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #C5D0DD;
+    -fx-opacity: 0.65;
+    -fx-cursor: DEFAULT;
+}
+
+/* Dates Outside Current Month */
+
+.date-picker-popup .day-cell:outside {
+    -fx-text-fill: #C5D0DD;
+}
 .date-picker-popup .day-cell {
     -fx-background-color: #FFFFFF;
     -fx-text-fill: #334155;
