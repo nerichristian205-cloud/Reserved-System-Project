@@ -273,7 +273,6 @@ public class MakeReservationContentController {
 
         try {
             String path = imagePath.trim();
-
             Image image;
 
             // Load image using its file URL or local file path
@@ -292,11 +291,6 @@ public class MakeReservationContentController {
                 );
             }
 
-            // Check whether the image loaded successfully
-            if (image.isError()) {
-                return;
-            }
-
             ImageView imageView = new ImageView(image);
 
             imageView.setFitWidth(100);
@@ -304,11 +298,68 @@ public class MakeReservationContentController {
             imageView.setPreserveRatio(true);
             imageView.setSmooth(true);
 
-            // Hide placeholder and display image
-            noClassroomImageLabel.setVisible(false);
-            noClassroomImageLabel.setManaged(false);
-
             classroomImagePreview.getChildren().add(imageView);
+
+            // Check image loading completion and errors
+            image.progressProperty().addListener(
+                    (observable, oldValue, newValue) -> {
+
+                        if (newValue.doubleValue() >= 1.0) {
+
+                            if (image.isError()) {
+                                classroomImagePreview.getChildren()
+                                        .remove(imageView);
+
+                                noClassroomImageLabel.setVisible(true);
+                                noClassroomImageLabel.setManaged(true);
+
+                                System.err.println(
+                                        "Error loading classroom image: "
+                                                + image.getException()
+                                );
+
+                            } else {
+                                noClassroomImageLabel.setVisible(false);
+                                noClassroomImageLabel.setManaged(false);
+                            }
+                        }
+                    }
+            );
+
+            // Handle image loading errors
+            image.errorProperty().addListener(
+                    (observable, oldValue, newValue) -> {
+
+                        if (newValue) {
+                            classroomImagePreview.getChildren()
+                                    .remove(imageView);
+
+                            noClassroomImageLabel.setVisible(true);
+                            noClassroomImageLabel.setManaged(true);
+
+                            System.err.println(
+                                    "Error loading classroom image: "
+                                            + image.getException()
+                            );
+                        }
+                    }
+            );
+
+            // Check if loading already finished
+            if (image.getProgress() >= 1.0) {
+
+                if (image.isError()) {
+                    classroomImagePreview.getChildren()
+                            .remove(imageView);
+
+                    noClassroomImageLabel.setVisible(true);
+                    noClassroomImageLabel.setManaged(true);
+
+                } else {
+                    noClassroomImageLabel.setVisible(false);
+                    noClassroomImageLabel.setManaged(false);
+                }
+            }
 
         } catch (Exception e) {
             System.err.println(
