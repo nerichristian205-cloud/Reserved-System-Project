@@ -91,7 +91,7 @@
 
 
 /* =========================================
-   DATE PICKER
+   DATE PICKER - MATCH MAKE RESERVATION
    ========================================= */
 
 /* DatePicker Control */
@@ -216,17 +216,11 @@
 
 /* Navigation Arrows */
 
-.date-picker-popup
-> .month-year-pane
-> .spinner
-> .button
-> .left-arrow,
+.date-picker-popup .left-arrow {
+    -fx-background-color: #1677FF;
+}
 
-.date-picker-popup
-> .month-year-pane
-> .spinner
-> .button
-> .right-arrow {
+.date-picker-popup .right-arrow {
     -fx-background-color: #1677FF;
 }
 
@@ -316,50 +310,6 @@
 
 .date-picker-popup .day-cell:outside {
     -fx-text-fill: #C5D0DD;
-}
-.date-picker-popup .day-cell {
-    -fx-background-color: #FFFFFF;
-    -fx-text-fill: #334155;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 12px;
-    -fx-background-radius: 6px;
-    -fx-border-color: transparent;
-    -fx-padding: 5px;
-}
-
-.date-picker-popup .day-cell:hover {
-    -fx-background-color: #DBEAFE;
-    -fx-text-fill: #1D4ED8;
-}
-
-/* Selected date */
-
-.date-picker-popup .day-cell:selected {
-    -fx-background-color: #2563EB;
-    -fx-text-fill: #FFFFFF;
-    -fx-background-radius: 6px;
-}
-
-/* Current date */
-
-.date-picker-popup .day-cell:today {
-    -fx-border-color: #2563EB;
-    -fx-border-radius: 6px;
-    -fx-border-width: 1px;
-}
-
-/* Past dates / disabled dates */
-
-.date-picker-popup .day-cell:disabled {
-    -fx-opacity: 0.45;
-    -fx-background-color: #F8FAFC;
-    -fx-text-fill: #94A3B8;
-}
-
-/* Other month dates */
-
-.date-picker-popup .day-cell:outside {
-    -fx-text-fill: #CBD5E1;
 }
 
 
