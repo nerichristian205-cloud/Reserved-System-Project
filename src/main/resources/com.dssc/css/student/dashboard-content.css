@@ -1,3 +1,4 @@
+
 /* ==========================================================
    DSSC Reserve - Dashboard page
    Design base: 1280 x 720
@@ -110,13 +111,14 @@
     -fx-font-size: 13px;
 }
 
-/* ... keep your existing styles ... */
+/* ---------- Stat icon colors ---------- */
+.stat-icon-purple {
+    -fx-background-color: #8B5CF6;
+}
 
-/* DAGDAG MO ITONG DALAWA SA DULO O MALAPIT SA IBANG STAT ICONS */
-.stat-icon-purple { -fx-background-color: #8B5CF6; }
-.stat-icon-red    { -fx-background-color: #EF4444; }
-
-/* ... rest of your existing styles ... */
+.stat-icon-red {
+    -fx-background-color: #EF4444;
+}
 
 /* ---------- Stat cards ---------- */
 .stat-card {
@@ -136,10 +138,21 @@
     -fx-max-height: 44;
 }
 
-.stat-icon-blue   { -fx-background-color: #1677FF; }
-.stat-icon-navy   { -fx-background-color: #17365D; }
-.stat-icon-orange { -fx-background-color: #F59E0B; }
-.stat-icon-green  { -fx-background-color: #22C55E; }
+.stat-icon-blue {
+    -fx-background-color: #1677FF;
+}
+
+.stat-icon-navy {
+    -fx-background-color: #17365D;
+}
+
+.stat-icon-orange {
+    -fx-background-color: #F59E0B;
+}
+
+.stat-icon-green {
+    -fx-background-color: #22C55E;
+}
 
 .stat-value {
     -fx-text-fill: #0F2A47;
@@ -152,9 +165,38 @@
     -fx-font-size: 12px;
 }
 
-/* ---------- Quick actions ---------- */
+/* ---------- Quick actions card ---------- */
 .quick-actions-card {
     -fx-padding: 16 22 14 22;
+}
+
+/* ---------- Quick Actions: Normal State ---------- */
+.quick-actions-card .btn-primary,
+.quick-actions-card .btn-outline {
+    -fx-background-color: white;
+    -fx-text-fill: #1677FF;
+    -fx-border-color: #1677FF;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-cursor: hand;
+}
+
+/* ---------- Quick Actions: Hover State ---------- */
+.quick-actions-card .btn-primary:hover,
+.quick-actions-card .btn-outline:hover {
+    -fx-background-color: #1677FF;
+    -fx-text-fill: white;
+    -fx-border-color: #1677FF;
+}
+
+/* ---------- Quick Actions: Pressed State ---------- */
+.quick-actions-card .btn-primary:pressed,
+.quick-actions-card .btn-outline:pressed {
+    -fx-background-color: #0F63DB;
+    -fx-text-fill: white;
+    -fx-border-color: #0F63DB;
 }
 
 /* ---------- Recent reservations ---------- */
@@ -166,7 +208,7 @@
     -fx-padding: 0 0 13 0;
 }
 
-/* ---------- Table (header + rows) ---------- */
+/* ---------- Table header ---------- */
 .table-header {
     -fx-background-color: #F4F7FB;
     -fx-background-radius: 8;
@@ -179,6 +221,7 @@
     -fx-padding: 0 0 0 16;
 }
 
+/* ---------- Table rows ---------- */
 .table-row-box {
     -fx-border-color: transparent transparent #DDE5EE transparent;
     -fx-border-width: 0 0 1 0;
@@ -193,4 +236,3 @@
 .cell-text-bold {
     -fx-font-weight: bold;
 }
-
