@@ -190,3 +190,15 @@
     -fx-background-color: #e5484d;
     -fx-text-fill: white;
 }
+
+
+/* =========================================
+   RESERVATION SUCCESS OVERLAY LAYER
+   ========================================= */
+
+.success-overlay-layer {
+    -fx-background-color: transparent;
+    -fx-alignment: center;
+    -fx-max-width: Infinity;
+    -fx-max-height: Infinity;
+}

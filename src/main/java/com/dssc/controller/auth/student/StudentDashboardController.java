@@ -544,28 +544,54 @@ public class StudentDashboardController {
    // RESERVATION SUCCESS OVERLAY
    // =========================================
 
+
     public void showReservationSuccessOverlay(Parent overlayContent) {
 
         if (successOverlayLayer == null || overlayContent == null) {
+            System.err.println("Cannot display reservation success overlay.");
             return;
         }
 
+        // Attach the success popup content
         successOverlayLayer.getChildren().setAll(overlayContent);
 
+        // Make the overlay occupy its layout space
         successOverlayLayer.setManaged(true);
+
+        // Display the overlay
         successOverlayLayer.setVisible(true);
+
+        // Ensure the overlay is displayed above the dashboard
+        successOverlayLayer.toFront();
+
+        // Refresh layout before displaying
+        successOverlayLayer.requestLayout();
+        overlayRoot.requestLayout();
+
+        System.out.println("Reservation success overlay displayed.");
     }
 
+
+     //recent
     public void hideReservationSuccessOverlay() {
 
         if (successOverlayLayer == null) {
             return;
         }
 
+        // Hide the overlay
         successOverlayLayer.setVisible(false);
         successOverlayLayer.setManaged(false);
+
+        // Remove popup content
         successOverlayLayer.getChildren().clear();
+
+        // Refresh layout after closing
+        overlayRoot.requestLayout();
+
+        System.out.println("Reservation success overlay closed.");
     }
+
 
     // =========================================
     // REUSABLE CONTENT LOADER
