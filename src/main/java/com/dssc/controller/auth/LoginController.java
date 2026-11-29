@@ -52,11 +52,11 @@ public class LoginController {
         txtPasswordVisible.setVisible(false);
         lblMessage.setText("");
 
-        // Remember Me initialization
         prefs = Preferences.userNodeForPackage(Main.class);
 
         String savedIdentifier = prefs.get("savedIdentifier", "");
-        boolean isRemembered = prefs.getBoolean("isRemembered", false);
+        boolean isRemembered =
+                prefs.getBoolean("isRemembered", false);
 
         if (isRemembered) {
             txtIdentifier.setText(savedIdentifier);
@@ -94,9 +94,11 @@ public class LoginController {
         }
     }
 
-    // Login
+    // Login using database credentials
     @FXML
     private void handleLogin(ActionEvent event) {
+
+        lblMessage.setText("");
 
         String identifier = txtIdentifier.getText().trim();
 
@@ -105,52 +107,103 @@ public class LoginController {
                 : txtPasswordVisible.getText();
 
         String validationError =
-                new LoginValidator().validateLogin(identifier, password);
+                new LoginValidator().validateLogin(
+                        identifier,
+                        password
+                );
 
         if (validationError != null) {
             lblMessage.setText(validationError);
             return;
         }
 
-        User user = loginService.login(identifier, password);
-
-        if (user == null) {
-            lblMessage.setText("Invalid credentials or inactive account.");
-            return;
-        }
-
-        // Remember Me
-        if (cbRemember.isSelected()) {
-
-            prefs.put("savedIdentifier", identifier);
-            prefs.putBoolean("isRemembered", true);
-
-        } else {
-
-            prefs.remove("savedIdentifier");
-            prefs.putBoolean("isRemembered", false);
-        }
-
-        SessionManager.setCurrentUser(user);
+        btnLogin.setDisable(true);
 
         try {
 
-            if (user.getRoleId() == 1) {
+            User user = loginService.login(
+                    identifier,
+                    password
+            );
 
-                loadDashboard(
-                        "/com.dssc/view/auth/student/StudentDashboard.fxml",
-                        event
+            if (user == null) {
+                lblMessage.setText(
+                        "Invalid credentials or inactive account."
                 );
+                return;
+            }
+
+            // Remember Me
+            if (cbRemember.isSelected()) {
+
+                prefs.put("savedIdentifier", identifier);
+                prefs.putBoolean("isRemembered", true);
 
             } else {
 
-                lblMessage.setText("Dashboard not available for this role.");
+                prefs.remove("savedIdentifier");
+                prefs.putBoolean("isRemembered", false);
+            }
+
+            // Store logged-in user
+            SessionManager.setCurrentUser(user);
+
+            // Role-based navigation
+            switch (user.getRoleId()) {
+
+                case 1:
+                    loadDashboard(
+                            "/com.dssc/view/auth/student/"
+                                    + "StudentDashboard.fxml",
+                            event
+                    );
+                    break;
+
+                case 2:
+                    lblMessage.setText(
+                            "Faculty dashboard is not yet available."
+                    );
+                    SessionManager.clearSession();
+                    break;
+
+                case 3:
+                    lblMessage.setText(
+                            "Admin dashboard is not yet available."
+                    );
+                    SessionManager.clearSession();
+                    break;
+
+                default:
+                    lblMessage.setText(
+                            "Your account role is not supported."
+                    );
+                    SessionManager.clearSession();
+                    break;
             }
 
         } catch (IOException e) {
 
             e.printStackTrace();
-            lblMessage.setText("Unable to open dashboard.");
+
+            SessionManager.clearSession();
+
+            lblMessage.setText(
+                    "Unable to open the dashboard."
+            );
+
+        } catch (RuntimeException e) {
+
+            e.printStackTrace();
+
+            SessionManager.clearSession();
+
+            lblMessage.setText(
+                    "An unexpected login error occurred."
+            );
+
+        } finally {
+
+            btnLogin.setDisable(false);
         }
     }
 
@@ -171,7 +224,8 @@ public class LoginController {
 
             Scene scene = new Scene(root);
 
-            new WindowDragHelper().makeDraggable(scene, stage);
+            new WindowDragHelper()
+                    .makeDraggable(scene, stage);
 
             stage.setScene(scene);
             stage.centerOnScreen();
@@ -198,7 +252,8 @@ public class LoginController {
 
                 Scene scene = new Scene(root);
 
-                new WindowDragHelper().makeDraggable(scene, stage);
+                new WindowDragHelper()
+                        .makeDraggable(scene, stage);
 
                 stage.setScene(scene);
                 stage.centerOnScreen();
@@ -207,7 +262,10 @@ public class LoginController {
         } catch (IOException | RuntimeException e) {
 
             e.printStackTrace();
-            lblMessage.setText("Unable to open Registration page.");
+
+            lblMessage.setText(
+                    "Unable to open Registration page."
+            );
         }
     }
 
