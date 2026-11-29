@@ -9,11 +9,11 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<StackPane styleClass="cancel-overlay"
-           stylesheets="@../../../css/dialog/cancel-reservation.css">
-           xmlns="http://javafx.com/javafx/21"
+<StackPane xmlns="http://javafx.com/javafx/21"
            xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="com.dssc.controller.auth.student.CancelReservationDialogController">
+           fx:controller="com.dssc.controller.auth.student.CancelReservationDialogController"
+           styleClass="cancel-overlay"
+           stylesheets="@../../../css/dialog/cancel-reservation.css">
 
     <children>
 

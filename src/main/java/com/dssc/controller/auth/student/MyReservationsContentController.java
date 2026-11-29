@@ -34,6 +34,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+import java.net.URL;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -646,12 +647,18 @@ public class MyReservationsContentController {
         Effect previousEffect = null;
 
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource(
-                            "/com.dssc/view/dialog/CancelReservationDialog.fxml"
-                    )
+            URL dialogFxmlUrl = getClass().getResource(
+                    "/com.dssc/view/auth/dialog/cancel-reservation.fxml"
             );
 
+            if (dialogFxmlUrl == null) {
+                throw new IllegalStateException(
+                        "Cancel reservation FXML was not found at "
+                                + "/com.dssc/view/auth/dialog/cancel-reservation.fxml"
+                );
+            }
+
+            FXMLLoader loader = new FXMLLoader(dialogFxmlUrl);
             Parent root = loader.load();
 
             dialogController = loader.getController();
