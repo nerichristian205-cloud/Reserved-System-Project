@@ -1,18 +1,18 @@
-/* ==============================
-   Reservation Success Overlay
-   ============================== */
 
-.overlay {
+/* =========================================
+   RESERVATION SUCCESS OVERLAY
+   ========================================= */
+
+.success-overlay {
     -fx-background-color: rgba(18, 43, 71, 0.55);
     -fx-alignment: center;
 }
 
+/* =========================================
+   SUCCESS CARD
+   ========================================= */
 
-/* ==============================
-   Dialog Card
-   ============================== */
-
-.dialog-card {
+.success-card {
     -fx-background-color: white;
     -fx-background-radius: 28px;
     -fx-padding: 35px 40px 35px 40px;
@@ -21,10 +21,9 @@
     -fx-max-width: 460px;
 }
 
-
-/* ==============================
-   Success Icon
-   ============================== */
+/* =========================================
+   SUCCESS ICON
+   ========================================= */
 
 .success-halo {
     -fx-background-color: #dcfce7;
@@ -49,10 +48,9 @@
     -fx-font-weight: bold;
 }
 
-
-/* ==============================
-   Text
-   ============================== */
+/* =========================================
+   TEXT
+   ========================================= */
 
 .dialog-title {
     -fx-font-family: "Segoe UI";
@@ -68,18 +66,6 @@
     -fx-text-alignment: center;
     -fx-wrap-text: true;
 }
-
-.reservation-code {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #1a73ff;
-}
-
-
-/* ==============================
-   Reservation Status
-   ============================== */
 
 .status-row {
     -fx-alignment: center;
@@ -102,11 +88,6 @@
     -fx-text-fill: #b45309;
 }
 
-
-/* ==============================
-   Admin Review Note
-   ============================== */
-
 .admin-note {
     -fx-font-family: "Segoe UI";
     -fx-font-size: 13px;
@@ -115,10 +96,9 @@
     -fx-wrap-text: true;
 }
 
-
-/* ==============================
-   Buttons
-   ============================== */
+/* =========================================
+   BUTTONS
+   ========================================= */
 
 .dialog-buttons {
     -fx-alignment: center;

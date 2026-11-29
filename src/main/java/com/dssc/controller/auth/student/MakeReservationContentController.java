@@ -1299,6 +1299,7 @@ public class MakeReservationContentController {
     @FXML
     private void handleSubmitReservation() {
 
+        // Validate reservation details
         String problem = validateForm();
 
         if (problem != null) {
@@ -1307,8 +1308,8 @@ public class MakeReservationContentController {
         }
 
         // Require a successful availability check before submission
-        if (submitReservationButton != null
-                && submitReservationButton.isDisable()) {
+        if (submitReservationButton == null
+                || submitReservationButton.isDisable()) {
 
             setStatus(
                     "Please check availability before submitting.",
@@ -1317,7 +1318,17 @@ public class MakeReservationContentController {
             return;
         }
 
+        // Dashboard controller is required for the success overlay
+        if (dashboardController == null) {
+            setStatus(
+                    "Dashboard connection is unavailable. Please try again.",
+                    true
+            );
+            return;
+        }
+
         try {
+
             var user = SessionManager.getCurrentUser();
 
             if (user == null) {
@@ -1328,6 +1339,7 @@ public class MakeReservationContentController {
                 return;
             }
 
+            // Generate reservation code
             String code =
                     "RES-"
                             + UUID.randomUUID()
@@ -1344,7 +1356,7 @@ public class MakeReservationContentController {
                     ? selectedClassroom.getClassroomName()
                     : null;
 
-        // Create reservation
+            // Create reservation object
             Reservation reservation =
                     new Reservation(
                             code,
@@ -1359,48 +1371,40 @@ public class MakeReservationContentController {
             reservation.setClassroomName(classroomName);
             reservation.setStatus("Pending");
 
+            // Save reservation and equipment items
             boolean ok =
                     reservationService.createReservationWithItems(
                             reservation,
                             new ArrayList<>(cartItems)
                     );
 
-            //For Dialog
+            // Show success overlay after successful database submission
             if (ok) {
 
-                javafx.stage.Window owner = null;
-
-                if (submitReservationButton != null
-                        && submitReservationButton.getScene() != null) {
-
-                    owner = submitReservationButton
-                            .getScene()
-                            .getWindow();
-                }
-
-                ReservationSuccessDialog dialog =
-                        new ReservationSuccessDialog(
-                                owner,
-                                code,
-                                dashboardController != null
-                                        ? dashboardController::showMyReservations
-                                        : null,
-                                this::resetForm
-                        );
-
-                dialog.show();
+                new ReservationSuccessDialog(
+                        dashboardController,
+                        code,
+                        dashboardController::showMyReservations,
+                        this::resetForm
+                );
 
             } else {
+
                 setStatus(
-                        "✗ Failed to submit reservation.",
+                        "Failed to submit reservation.",
                         true
                 );
             }
 
         } catch (Exception e) {
+
             setStatus(
-                    "✗ Error: " + e.getMessage(),
+                    "Error submitting reservation. Please try again.",
                     true
+            );
+
+            System.err.println(
+                    "Reservation submission error: " + e.getMessage()
             );
 
             e.printStackTrace();

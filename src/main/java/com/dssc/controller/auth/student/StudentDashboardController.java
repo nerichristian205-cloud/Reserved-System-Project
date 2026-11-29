@@ -38,6 +38,9 @@ public class StudentDashboardController {
     @FXML private Label roleLabel;
 
     @FXML private StackPane contentArea;
+    // Reservation Success Overlay
+    @FXML private StackPane overlayRoot;
+    @FXML private StackPane successOverlayLayer;
 
     // Window controls
     @FXML private Button btnMinimize;
@@ -501,6 +504,32 @@ public class StudentDashboardController {
         handleMyReservationsNav();
     }
 
+    // =========================================
+   // RESERVATION SUCCESS OVERLAY
+   // =========================================
+
+    public void showReservationSuccessOverlay(Parent overlayContent) {
+
+        if (successOverlayLayer == null || overlayContent == null) {
+            return;
+        }
+
+        successOverlayLayer.getChildren().setAll(overlayContent);
+
+        successOverlayLayer.setManaged(true);
+        successOverlayLayer.setVisible(true);
+    }
+
+    public void hideReservationSuccessOverlay() {
+
+        if (successOverlayLayer == null) {
+            return;
+        }
+
+        successOverlayLayer.setVisible(false);
+        successOverlayLayer.setManaged(false);
+        successOverlayLayer.getChildren().clear();
+    }
 
     // =========================================
     // REUSABLE CONTENT LOADER

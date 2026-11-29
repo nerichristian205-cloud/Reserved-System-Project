@@ -1,37 +1,34 @@
 package com.dssc.view.dialog;
 
+import com.dssc.controller.auth.student.StudentDashboardController;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
-import javafx.stage.Modality;
-import javafx.stage.Window;
 
 import java.io.IOException;
 import java.util.Objects;
 
 public class ReservationSuccessDialog {
 
-    private final Dialog<Void> dialog = new Dialog<>();
+    private final StudentDashboardController dashboardController;
 
     public ReservationSuccessDialog(
-            Window owner,
+            StudentDashboardController dashboardController,
             String reservationCode,
             Runnable onViewReservations,
             Runnable onMakeAnother
     ) {
-        createDialog(
-                owner,
+        this.dashboardController = dashboardController;
+
+        createOverlay(
                 reservationCode,
                 onViewReservations,
                 onMakeAnother
         );
     }
 
-    private void createDialog(
-            Window owner,
+    private void createOverlay(
             String reservationCode,
             Runnable onViewReservations,
             Runnable onMakeAnother
@@ -45,26 +42,7 @@ public class ReservationSuccessDialog {
                     )
             );
 
-            StackPane root = loader.load();
-
-            DialogPane dialogPane = dialog.getDialogPane();
-
-            dialog.setTitle("Reservation Submitted");
-            dialog.setHeaderText(null);
-            dialog.setResizable(false);
-
-            if (owner != null) {
-                dialog.initOwner(owner);
-                dialog.initModality(Modality.WINDOW_MODAL);
-            } else {
-                dialog.initModality(Modality.APPLICATION_MODAL);
-            }
-
-            dialogPane.setContent(root);
-            dialogPane.setStyle(
-                    "-fx-background-color: transparent;"
-                            + "-fx-padding: 0;"
-            );
+            Parent overlayContent = loader.load();
 
             Label reservationMessage = (Label) loader.getNamespace().get(
                     "reservationMessage"
@@ -78,6 +56,7 @@ public class ReservationSuccessDialog {
                     "makeAnotherButton"
             );
 
+            // Dynamic reservation message
             if (reservationMessage != null) {
                 reservationMessage.setText(
                         "Your reservation " + reservationCode
@@ -85,9 +64,11 @@ public class ReservationSuccessDialog {
                 );
             }
 
+            // View My Reservations
             if (viewReservationsButton != null) {
                 viewReservationsButton.setOnAction(event -> {
-                    dialog.close();
+
+                    dashboardController.hideReservationSuccessOverlay();
 
                     if (onViewReservations != null) {
                         onViewReservations.run();
@@ -95,9 +76,11 @@ public class ReservationSuccessDialog {
                 });
             }
 
+            // Make Another Reservation
             if (makeAnotherButton != null) {
                 makeAnotherButton.setOnAction(event -> {
-                    dialog.close();
+
+                    dashboardController.hideReservationSuccessOverlay();
 
                     if (onMakeAnother != null) {
                         onMakeAnother.run();
@@ -105,15 +88,16 @@ public class ReservationSuccessDialog {
                 });
             }
 
+            // Display overlay on the existing dashboard
+            dashboardController.showReservationSuccessOverlay(
+                    overlayContent
+            );
+
         } catch (IOException exception) {
             throw new RuntimeException(
-                    "Failed to load reservation success dialog.",
+                    "Failed to load reservation success overlay.",
                     exception
             );
         }
-    }
-
-    public void show() {
-        dialog.showAndWait();
     }
 }
