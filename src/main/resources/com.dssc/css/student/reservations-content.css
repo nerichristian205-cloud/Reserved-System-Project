@@ -41,6 +41,7 @@
     -fx-font-family: "Segoe UI";
     -fx-font-size: 13px;
     -fx-text-fill: #334155;
+    -fx-prompt-text-fill: #94A3B8;
     -fx-focus-traversable: true;
 }
 
@@ -55,14 +56,38 @@
 
 
 /* =========================================
-   COMBO BOX
+   STATUS COMBO BOX
    ========================================= */
 
-.filter-control .list-cell {
+.combo-box.filter-control {
+    -fx-background-color: #FFFFFF;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10px;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-padding: 0 8px;
+}
+
+.combo-box.filter-control:hover {
+    -fx-border-color: #CBD5E1;
+}
+
+.combo-box.filter-control:focused {
+    -fx-border-color: #2563EB;
+    -fx-border-width: 1.3px;
+}
+
+.combo-box.filter-control > .list-cell {
+    -fx-background-color: transparent;
     -fx-font-family: "Segoe UI";
     -fx-font-size: 13px;
     -fx-text-fill: #334155;
-    -fx-background-color: transparent;
+    -fx-padding: 0 5px;
+}
+
+.combo-box.filter-control > .list-cell:empty {
+    -fx-text-fill: #94A3B8;
 }
 
 .combo-box-popup .list-view {
@@ -150,8 +175,7 @@
     -fx-background-color: #647C96;
 }
 
-.date-picker.filter-control:hover
-> .arrow-button > .arrow {
+.date-picker.filter-control:hover > .arrow-button > .arrow {
     -fx-background-color: #1677FF;
 }
 
@@ -197,20 +221,14 @@
 
 /* Navigation Buttons */
 
-.date-picker-popup
-> .month-year-pane
-> .spinner
-> .button {
+.date-picker-popup > .month-year-pane > .spinner > .button {
     -fx-background-color: #F3F7FC;
     -fx-background-radius: 8px;
     -fx-padding: 7px;
     -fx-cursor: HAND;
 }
 
-.date-picker-popup
-> .month-year-pane
-> .spinner
-> .button:hover {
+.date-picker-popup > .month-year-pane > .spinner > .button:hover {
     -fx-background-color: #EEF5FF;
 }
 
@@ -390,6 +408,7 @@
     -fx-border-radius: 14px;
     -fx-border-width: 1px;
     -fx-background-insets: 0;
+    -fx-min-width: 550px;
 }
 
 
@@ -644,15 +663,6 @@
 .reservations-scroll .scroll-bar:vertical .decrement-arrow {
     -fx-shape: "";
     -fx-padding: 0;
-}
-
-
-/* =========================================
-   RESPONSIVE / SMALLER WINDOW
-   ========================================= */
-
-.reservations-card {
-    -fx-min-width: 550px;
 }
 
 
