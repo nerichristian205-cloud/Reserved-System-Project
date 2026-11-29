@@ -6,6 +6,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
 
 import java.io.IOException;
 import java.util.Objects;
@@ -45,6 +46,20 @@ public class ReservationSuccessDialog {
 
             Parent overlayContent = loader.load();
 
+            Region successCardContainer = (Region) loader.getNamespace()
+                    .get("successCardContainer");
+
+            Region successCard = (Region) loader.getNamespace()
+                    .get("successCard");
+
+            if (successCardContainer != null) {
+                successCardContainer.setMaxHeight(Region.USE_PREF_SIZE);
+            }
+
+            if (successCard != null) {
+                successCard.setMaxHeight(Region.USE_PREF_SIZE);
+            }
+
             Label reservationMessage = (Label) loader.getNamespace().get(
                     "reservationMessage"
             );
@@ -65,7 +80,7 @@ public class ReservationSuccessDialog {
             if (reservationMessage != null) {
                 reservationMessage.setText(
                         "Your reservation " + reservationCode
-                                + " was saved successfully."
+                                + " was submitted successfully."
                 );
             }
 

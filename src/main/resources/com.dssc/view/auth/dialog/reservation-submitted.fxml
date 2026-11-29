@@ -11,9 +11,11 @@
            styleClass="success-overlay"
            stylesheets="@../../../css/dialog/reservation-submitted.css">
 
-    <StackPane styleClass="success-card-container">
+    <StackPane fx:id="successCardContainer"
+               styleClass="success-card-container">
 
-        <VBox alignment="CENTER"
+        <VBox fx:id="successCard"
+              alignment="CENTER"
               styleClass="success-card">
 
             <!-- Success Icon -->
