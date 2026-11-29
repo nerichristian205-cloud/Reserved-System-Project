@@ -3,8 +3,8 @@ package com.dssc.controller.auth.student;
 
 import com.dssc.model.User;
 import com.dssc.model.Classroom;
-import com.dssc.util.SessionManager;
 import com.dssc.model.Equipment;
+import com.dssc.util.SessionManager;
 
 import java.io.IOException;
 import java.net.URL;
@@ -20,32 +20,60 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
-
 public class StudentDashboardController {
 
-    @FXML private BorderPane rootPane;
+    @FXML
+    private BorderPane rootPane;
 
-    @FXML private Button dashboardButton;
-    @FXML private Button classroomsButton;
-    @FXML private Button equipmentButton;
-    @FXML private Button makeReservationButton;
-    @FXML private Button myReservationsButton;
-    @FXML private Button logoutButton;
+    @FXML
+    private Button dashboardButton;
 
-    @FXML private Label pageTitleLabel;
-    @FXML private Label userInitialLabel;
-    @FXML private Label userInfoLabel;
-    @FXML private Label roleLabel;
+    @FXML
+    private Button classroomsButton;
 
-    @FXML private StackPane contentArea;
+    @FXML
+    private Button equipmentButton;
+
+    @FXML
+    private Button makeReservationButton;
+
+    @FXML
+    private Button myReservationsButton;
+
+    @FXML
+    private Button logoutButton;
+
+    @FXML
+    private Label pageTitleLabel;
+
+    @FXML
+    private Label userInitialLabel;
+
+    @FXML
+    private Label userInfoLabel;
+
+    @FXML
+    private Label roleLabel;
+
+    @FXML
+    private StackPane contentArea;
+
     // Reservation Success Overlay
-    @FXML private StackPane overlayRoot;
-    @FXML private StackPane successOverlayLayer;
+    @FXML
+    private StackPane overlayRoot;
+
+    @FXML
+    private StackPane successOverlayLayer;
 
     // Window controls
-    @FXML private Button btnMinimize;
-    @FXML private Button btnFullscreen;
-    @FXML private Button btnClose;
+    @FXML
+    private Button btnMinimize;
+
+    @FXML
+    private Button btnFullscreen;
+
+    @FXML
+    private Button btnClose;
 
     private Button activeButton;
 
@@ -55,16 +83,19 @@ public class StudentDashboardController {
     // Temporarily saves the reservation form draft
     public void saveReservationDraft(
             MakeReservationContentController.ReservationFormState draft) {
+
         this.reservationDraft = draft;
     }
 
     // Returns the saved reservation draft
     public MakeReservationContentController.ReservationFormState getReservationDraft() {
+
         return reservationDraft;
     }
 
     // Clears the saved draft after it has been restored
     public void clearReservationDraft() {
+
         reservationDraft = null;
     }
 
@@ -79,7 +110,6 @@ public class StudentDashboardController {
 
         handleDashboardNav();
     }
-
 
     // =========================================
     // LOAD USER INFORMATION
@@ -131,11 +161,10 @@ public class StudentDashboardController {
         roleLabel.setText(role);
     }
 
-
     // =========================================
     // DASHBOARD NAVIGATION
     // =========================================
-//Quick
+
     @FXML
     private void handleDashboardNav() {
 
@@ -176,7 +205,6 @@ public class StudentDashboardController {
             e.printStackTrace();
         }
     }
-
 
     // =========================================
     // CLASSROOM LIST NAVIGATION
@@ -223,7 +251,6 @@ public class StudentDashboardController {
             e.printStackTrace();
         }
     }
-
 
     // =========================================
     // OPEN CLASSROOM DETAILS
@@ -277,7 +304,6 @@ public class StudentDashboardController {
         }
     }
 
-
     // =========================================
     // RETURN TO CLASSROOM LIST
     // =========================================
@@ -287,14 +313,13 @@ public class StudentDashboardController {
         handleClassroomNav();
     }
 
-
     // =========================================
     // EQUIPMENT NAVIGATION
     // =========================================
 
     // =========================================
     // OPEN EQUIPMENT DETAILS
-   // =========================================
+    // =========================================
 
     public void showEquipmentDetails(Equipment equipment) {
 
@@ -355,6 +380,7 @@ public class StudentDashboardController {
     }
 
     public void showEquipmentList() {
+
         handleEquipmentNav();
     }
 
@@ -365,7 +391,7 @@ public class StudentDashboardController {
     @FXML
     private void handleMakeReservationNav() {
 
-        // Hindi na ire-reload kung nasa Make Reservation page na
+        // Do not reload if already on Make Reservation page
         if (activeButton == makeReservationButton) {
             return;
         }
@@ -394,6 +420,7 @@ public class StudentDashboardController {
 
             // Restore the previous reservation form if a draft exists
             if (reservationDraft != null) {
+
                 controller.restoreReservationState(reservationDraft);
                 clearReservationDraft();
             }
@@ -414,11 +441,10 @@ public class StudentDashboardController {
         }
     }
 
-
     public void showMakeReservationPage() {
+
         handleMakeReservationNav();
     }
-
 
     public void showMakeReservation(Classroom classroom) {
 
@@ -441,19 +467,19 @@ public class StudentDashboardController {
             MakeReservationContentController controller =
                     loader.getController();
 
-
             // Pass Dashboard Controller
             controller.setDashboardController(this);
 
-        // Restore the previous reservation form if a draft exists
+            // Restore the previous reservation form if a draft exists
             if (reservationDraft != null) {
+
                 controller.restoreReservationState(reservationDraft);
 
                 // Clear the draft after restoring it
                 clearReservationDraft();
             }
 
-        // Apply the newly selected classroom after restoring the draft
+            // Apply the newly selected classroom after restoring the draft
             controller.setSelectedClassroom(classroom);
 
             // Display Make Reservation page
@@ -472,7 +498,7 @@ public class StudentDashboardController {
         }
     }
 
-    // Binubuksan ang reservation form at ipinapasa ang napiling equipment
+    // Opens reservation form and passes the selected equipment
     public void showMakeReservationWithEquipment(Equipment equipment) {
 
         if (equipment == null) {
@@ -502,6 +528,7 @@ public class StudentDashboardController {
 
             // Restore the previous reservation form if a draft exists
             if (reservationDraft != null) {
+
                 controller.restoreReservationState(reservationDraft);
                 clearReservationDraft();
             }
@@ -535,15 +562,15 @@ public class StudentDashboardController {
         );
     }
 
-    //For Dialog
+    // For Dialog
     public void showMyReservations() {
+
         handleMyReservationsNav();
     }
 
     // =========================================
-   // RESERVATION SUCCESS OVERLAY
-   // =========================================
-
+    // RESERVATION SUCCESS OVERLAY
+    // =========================================
 
     public void showReservationSuccessOverlay(Parent overlayContent) {
 
@@ -555,43 +582,44 @@ public class StudentDashboardController {
         // Attach the success popup content
         successOverlayLayer.getChildren().setAll(overlayContent);
 
-        // Make the overlay occupy its layout space
+        // Enable the overlay layer
         successOverlayLayer.setManaged(true);
-
-        // Display the overlay
         successOverlayLayer.setVisible(true);
 
-        // Ensure the overlay is displayed above the dashboard
+        // Place the overlay above the dashboard
         successOverlayLayer.toFront();
 
-        // Refresh layout before displaying
+        // Refresh overlay layout
         successOverlayLayer.requestLayout();
-        overlayRoot.requestLayout();
+
+        // Refresh root layout safely
+        if (overlayRoot != null) {
+            overlayRoot.requestLayout();
+        }
 
         System.out.println("Reservation success overlay displayed.");
     }
 
-
-     //recent
     public void hideReservationSuccessOverlay() {
 
         if (successOverlayLayer == null) {
             return;
         }
 
-        // Hide the overlay
+        // Hide the overlay layer
         successOverlayLayer.setVisible(false);
         successOverlayLayer.setManaged(false);
 
-        // Remove popup content
+        // Remove popup content after closing
         successOverlayLayer.getChildren().clear();
 
-        // Refresh layout after closing
-        overlayRoot.requestLayout();
+        // Refresh dashboard layout safely
+        if (overlayRoot != null) {
+            overlayRoot.requestLayout();
+        }
 
         System.out.println("Reservation success overlay closed.");
     }
-
 
     // =========================================
     // REUSABLE CONTENT LOADER
@@ -648,7 +676,6 @@ public class StudentDashboardController {
         }
     }
 
-
     // =========================================
     // ACTIVE NAVIGATION BUTTON
     // =========================================
@@ -671,7 +698,6 @@ public class StudentDashboardController {
                     .add("nav-button-active");
         }
     }
-
 
     // =========================================
     // LOGOUT
@@ -705,7 +731,6 @@ public class StudentDashboardController {
         }
     }
 
-
     // =========================================
     // WINDOW CONTROLS
     // =========================================
@@ -720,7 +745,6 @@ public class StudentDashboardController {
         }
     }
 
-
     @FXML
     private void handleFullscreen(ActionEvent event) {
 
@@ -730,7 +754,6 @@ public class StudentDashboardController {
             stage.setFullScreen(!stage.isFullScreen());
         }
     }
-
 
     @FXML
     private void handleClose(ActionEvent event) {
