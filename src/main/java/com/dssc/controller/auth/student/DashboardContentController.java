@@ -39,12 +39,20 @@ public class DashboardContentController {
     @FXML private VBox recentReservationsContainer;
 
     private final StudentDashboardService dashboardService = new StudentDashboardServiceImpl();
+    //Quick
+    private StudentDashboardController dashboardController;
     private static final int RECENT_RESERVATION_LIMIT = 5;
 
     @FXML
     public void initialize() {
         loadWelcomeInformation();
         loadDashboardData();
+    }
+    //Quick
+    public void setDashboardController(
+            StudentDashboardController dashboardController) {
+
+        this.dashboardController = dashboardController;
     }
 
     private void loadWelcomeInformation() {
@@ -188,12 +196,27 @@ public class DashboardContentController {
         recentReservationsContainer.getChildren().add(emptyLabel);
     }
 
-    @FXML private void handleReserveClassroom() {
-        System.out.println("Reserve Classroom action selected.");
+    //Quick
+    @FXML
+    private void handleReserveClassroom() {
+
+        if (dashboardController == null) {
+            System.err.println("Student Dashboard controller is not connected.");
+            return;
+        }
+
+        dashboardController.showMakeReservationPage();
     }
 
-    @FXML private void handleBorrowEquipment() {
-        System.out.println("Borrow Equipment action selected.");
+    @FXML
+    private void handleBorrowEquipment() {
+
+        if (dashboardController == null) {
+            System.err.println("Student Dashboard controller is not connected.");
+            return;
+        }
+
+        dashboardController.showEquipmentList();
     }
 
     @FXML private void handleViewMyReservations() {

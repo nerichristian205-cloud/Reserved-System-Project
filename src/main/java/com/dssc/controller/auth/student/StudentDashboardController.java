@@ -135,15 +135,46 @@ public class StudentDashboardController {
     // =========================================
     // DASHBOARD NAVIGATION
     // =========================================
-
+//Quick
     @FXML
     private void handleDashboardNav() {
 
-        loadContent(
-                "/com.dssc/view/auth/student/student-content/DashboardContent.fxml",
-                "Dashboard",
-                dashboardButton
-        );
+        String fxmlPath =
+                "/com.dssc/view/auth/student/student-content/DashboardContent.fxml";
+
+        try {
+
+            URL resource = getClass().getResource(fxmlPath);
+
+            if (resource == null) {
+                System.err.println("DashboardContent.fxml not found!");
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
+
+            Parent content = loader.load();
+
+            DashboardContentController controller =
+                    loader.getController();
+
+            // Connect Dashboard Content Controller
+            controller.setDashboardController(this);
+
+            // Display Dashboard Content
+            contentArea.getChildren().setAll(content);
+
+            // Update page title
+            pageTitleLabel.setText("Dashboard");
+
+            // Set active sidebar button
+            setActiveButton(dashboardButton);
+
+        } catch (IOException e) {
+
+            System.err.println("Failed to load Dashboard Content.");
+            e.printStackTrace();
+        }
     }
 
 
@@ -381,6 +412,11 @@ public class StudentDashboardController {
             System.err.println("Failed to load Make Reservation page.");
             e.printStackTrace();
         }
+    }
+
+
+    public void showMakeReservationPage() {
+        handleMakeReservationNav();
     }
 
 
