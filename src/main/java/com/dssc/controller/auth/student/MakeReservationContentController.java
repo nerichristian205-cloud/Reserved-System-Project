@@ -1447,7 +1447,26 @@ public class MakeReservationContentController {
 
     private void resetForm() {
 
+        // Clear selected classroom
+        selectedClassroom = null;
+
+        if (selectedClassroomNameLabel != null) {
+            selectedClassroomNameLabel.setText("No classroom selected");
+        }
+
+        if (selectedClassroomDetailsLabel != null) {
+            selectedClassroomDetailsLabel.setText(
+                    "Equipment-only reservation"
+            );
+        }
+
+        // Reset classroom image preview
+        updateClassroomImagePreview(null);
+
+        // Clear equipment cart
         cartItems.clear();
+
+        // Clear date and time
         reservationDate = null;
         startTime = null;
         endTime = null;
@@ -1464,12 +1483,21 @@ public class MakeReservationContentController {
             endTimeComboBox.getSelectionModel().clearSelection();
         }
 
+        // Disable submit until availability is checked again
         if (submitReservationButton != null) {
             submitReservationButton.setDisable(true);
         }
 
+        // Rebuild form and summary
         rebuildEquipmentRows();
         updateSummary();
+
+        // Reset availability status
+        setAvailability(
+                false,
+                "Not checked",
+                "Select your resources and schedule, then check availability."
+        );
     }
 
     /* ================= HELPERS ================= */
