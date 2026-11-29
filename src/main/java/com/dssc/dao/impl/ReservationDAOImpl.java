@@ -19,6 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ReservationDAOImpl implements ReservationDAO {
 
@@ -384,11 +386,17 @@ public class ReservationDAOImpl implements ReservationDAO {
 
         }
 
-         // ==========================================
-         // 2. CHECK EQUIPMENT AVAILABILITY
+
+        // ==========================================
+        // 2. CHECK EQUIPMENT AVAILABILITY
         // ==========================================
 
         if (items != null) {
+
+            // Combine requested quantities by equipment ID.
+            // Defensive protection against duplicate cart entries.
+            Map<Integer, Integer> requestedQuantities =
+                    new HashMap<>();
 
             for (ReservationItem item : items) {
 
@@ -400,13 +408,26 @@ public class ReservationDAOImpl implements ReservationDAO {
                     return false;
                 }
 
+                requestedQuantities.merge(
+                        item.getEquipmentId(),
+                        item.getQuantity(),
+                        Integer::sum
+                );
+            }
+
+            // Check each equipment using its combined requested quantity
+            for (Map.Entry<Integer, Integer> entry
+                    : requestedQuantities.entrySet()) {
+
+                int equipmentId = entry.getKey();
+                int requestedQuantity = entry.getValue();
 
                 // Check equipment status and total quantity
                 String equipmentSql = """
-        SELECT status, total_quantity
-        FROM Equipment
-        WHERE equipment_id = ?
-        """;
+                    SELECT status, total_quantity
+                    FROM Equipment
+                    WHERE equipment_id = ?
+                    """;
 
                 int totalQuantity;
                 String equipmentStatus;
@@ -414,44 +435,48 @@ public class ReservationDAOImpl implements ReservationDAO {
                 try (PreparedStatement statement =
                              connection.prepareStatement(equipmentSql)) {
 
-                    statement.setInt(1, item.getEquipmentId());
+                    statement.setInt(1, equipmentId);
 
-                    try (ResultSet resultSet = statement.executeQuery()) {
+                    try (ResultSet resultSet =
+                                 statement.executeQuery()) {
 
-                        // Equipment does not exist
                         if (!resultSet.next()) {
                             return false;
                         }
 
-                        equipmentStatus = resultSet.getString("status");
-                        totalQuantity = resultSet.getInt("total_quantity");
+                        equipmentStatus =
+                                resultSet.getString("status");
+
+                        totalQuantity =
+                                resultSet.getInt("total_quantity");
                     }
                 }
 
-              // Equipment must be Active
+                // Equipment must be Active
                 if (!"Active".equalsIgnoreCase(equipmentStatus)) {
                     return false;
                 }
 
-                // Check reserved equipment quantity
+                // Calculate reserved quantity for overlapping schedules
                 String reservedQuantitySql = """
-        SELECT COALESCE(SUM(ri.quantity), 0)
-        FROM ReservationItem ri
-        JOIN Reservation r
-            ON ri.reservation_id = r.reservation_id
-        WHERE ri.equipment_id = ?
-          AND r.reservation_date = ?
-          AND r.status IN ('Pending', 'Approved')
-          AND r.start_time < ?
-          AND r.end_time > ?
-        """;
+                    SELECT COALESCE(SUM(ri.quantity), 0)
+                    FROM ReservationItem ri
+                    JOIN Reservation r
+                        ON ri.reservation_id = r.reservation_id
+                    WHERE ri.equipment_id = ?
+                      AND r.reservation_date = ?
+                      AND r.status IN ('Pending', 'Approved')
+                      AND r.start_time < ?
+                      AND r.end_time > ?
+                    """;
 
                 int reservedQuantity;
 
                 try (PreparedStatement statement =
-                             connection.prepareStatement(reservedQuantitySql)) {
+                             connection.prepareStatement(
+                                     reservedQuantitySql)) {
 
-                    statement.setInt(1, item.getEquipmentId());
+                    statement.setInt(1, equipmentId);
 
                     statement.setDate(
                             2,
@@ -468,10 +493,12 @@ public class ReservationDAOImpl implements ReservationDAO {
                             java.sql.Time.valueOf(startTime)
                     );
 
-                    try (ResultSet resultSet = statement.executeQuery()) {
+                    try (ResultSet resultSet =
+                                 statement.executeQuery()) {
 
                         if (resultSet.next()) {
-                            reservedQuantity = resultSet.getInt(1);
+                            reservedQuantity =
+                                    resultSet.getInt(1);
                         } else {
                             reservedQuantity = 0;
                         }
@@ -479,17 +506,16 @@ public class ReservationDAOImpl implements ReservationDAO {
                 }
 
                 // Compute available quantity
-                int availableQuantity = totalQuantity - reservedQuantity;
+                int availableQuantity =
+                        totalQuantity - reservedQuantity;
 
-              // Check if requested quantity is available
-                if (item.getQuantity() > availableQuantity) {
+                // Validate combined requested quantity
+                if (requestedQuantity > availableQuantity) {
                     return false;
                 }
-
             }
-
-
         }
+
 
         // All availability checks passed
         return true;

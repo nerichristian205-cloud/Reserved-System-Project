@@ -724,11 +724,9 @@ public class MakeReservationContentController {
         Equipment eq =
                 equipmentCache.get(item.getEquipmentId());
 
-        int available =
-                eq != null ? eq.getTotalQuantity() : 0;
+        int totalStock = eq != null ? eq.getTotalQuantity() : 0;
 
-        Label availableLabel =
-                new Label("Available: " + available);
+        Label availableLabel = new Label("Total stock: " + totalStock);
 
         availableLabel.getStyleClass().add(
                 "equipment-row-available"
