@@ -1,3 +1,4 @@
+
 package com.dssc.controller.auth.student;
 
 import com.dssc.dao.impl.ReservationDAOImpl;
@@ -8,10 +9,10 @@ import com.dssc.model.User;
 import com.dssc.util.SessionManager;
 
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -19,8 +20,6 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
-import javafx.geometry.Pos;
-import javafx.util.StringConverter;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -56,6 +55,7 @@ public class MyReservationsContentController {
     private final List<ReservationDisplayData> reservations =
             new ArrayList<>();
 
+    // FORMATTERS
     private final DateTimeFormatter dateFormatter =
             DateTimeFormatter.ofPattern("MMM dd, yyyy");
 
@@ -72,7 +72,6 @@ public class MyReservationsContentController {
         initializeStatusFilter();
         initializeDateFilter();
         initializePageState();
-
         loadReservationsFromDatabase();
 
         System.out.println("My Reservations initialized.");
@@ -102,53 +101,8 @@ public class MyReservationsContentController {
             return;
         }
 
-        DateTimeFormatter formatter =
-                DateTimeFormatter.ofPattern("MMM dd, yyyy");
-
+        // History filters must allow past dates.
         dateFilter.setEditable(false);
-
-        dateFilter.setConverter(
-                new StringConverter<LocalDate>() {
-
-                    @Override
-                    public String toString(LocalDate date) {
-                        return date == null
-                                ? ""
-                                : date.format(formatter);
-                    }
-
-                    @Override
-                    public LocalDate fromString(String text) {
-
-                        if (text == null || text.isBlank()) {
-                            return null;
-                        }
-
-                        return LocalDate.parse(text, formatter);
-                    }
-                }
-        );
-
-        dateFilter.setDayCellFactory(
-                picker -> new DateCell() {
-
-                    @Override
-                    public void updateItem(
-                            LocalDate date,
-                            boolean empty) {
-
-                        super.updateItem(date, empty);
-
-                        if (empty || date == null) {
-                            setDisable(false);
-                            setStyle("");
-                            return;
-                        }
-
-                        setDisable(date.isBefore(LocalDate.now()));
-                    }
-                }
-        );
     }
 
     // INITIAL PAGE STATE
@@ -183,7 +137,6 @@ public class MyReservationsContentController {
 
         try {
 
-            // Fetch only the current student's reservations.
             List<Reservation> databaseRecords =
                     reservationDAO.getReservationsByUserId(
                             currentUser.getUserId()
@@ -202,7 +155,6 @@ public class MyReservationsContentController {
                     continue;
                 }
 
-                // Fetch equipment assigned to this reservation.
                 List<ReservationItem> equipmentItems =
                         reservationItemDAO.getItemsByReservationId(
                                 reservation.getReservationId()
@@ -231,7 +183,7 @@ public class MyReservationsContentController {
                                 reservation.getReservationDate(),
                                 scheduleText,
                                 reservation.getStatus(),
-                                "-", // Purpose is not currently in Reservation table.
+                                "-",
                                 submittedDate,
                                 reservation.getAdminRemarks()
                         )
@@ -251,7 +203,6 @@ public class MyReservationsContentController {
             e.printStackTrace();
 
             reservations.clear();
-
             updateReservationCount(0);
             showEmptyState();
 
@@ -296,13 +247,13 @@ public class MyReservationsContentController {
                 + endTime.format(timeFormatter);
     }
 
-    // STATUS FILTER
+    // STATUS FILTER EVENT
     @FXML
     private void handleFilterChanged() {
         applyFilters();
     }
 
-    // SEARCH
+    // SEARCH EVENT
     @FXML
     private void handleSearch() {
         applyFilters();
@@ -325,6 +276,19 @@ public class MyReservationsContentController {
         }
 
         applyFilters();
+    }
+
+    // CASE-INSENSITIVE SEARCH HELPER
+    private boolean containsIgnoreCase(
+            String value,
+            String keyword) {
+
+        if (value == null || keyword == null) {
+            return false;
+        }
+
+        return value.toLowerCase(Locale.ROOT)
+                .contains(keyword.toLowerCase(Locale.ROOT));
     }
 
     // APPLY FILTERS
@@ -356,17 +320,14 @@ public class MyReservationsContentController {
         String searchKeyword =
                 searchField != null
                         && searchField.getText() != null
-                        ? searchField.getText()
-                        .trim()
-                        .toLowerCase(Locale.ROOT)
+                        ? searchField.getText().trim()
                         : "";
 
         List<ReservationDisplayData> filteredReservations =
                 reservations.stream()
-
                         .filter(Objects::nonNull)
 
-                        // STATUS
+                        // STATUS FILTER
                         .filter(reservation ->
                                 selectedStatus == null
                                         || "All Status".equals(selectedStatus)
@@ -374,7 +335,7 @@ public class MyReservationsContentController {
                                         .equalsIgnoreCase(selectedStatus)
                         )
 
-                        // DATE
+                        // DATE FILTER
                         .filter(reservation ->
                                 selectedDate == null
                                         || selectedDate.equals(
@@ -382,14 +343,15 @@ public class MyReservationsContentController {
                                 )
                         )
 
-                        // SEARCH BY RESERVATION CODE
+                        // CASE-INSENSITIVE RESERVATION ID SEARCH
                         .filter(reservation ->
                                 searchKeyword.isEmpty()
-                                        || safeText(
-                                        reservation.getReservationId()
+                                        || containsIgnoreCase(
+                                        safeText(
+                                                reservation.getReservationId()
+                                        ),
+                                        searchKeyword
                                 )
-                                        .toLowerCase(Locale.ROOT)
-                                        .contains(searchKeyword)
                         )
 
                         .collect(Collectors.toList());
@@ -591,9 +553,7 @@ public class MyReservationsContentController {
 
         alert.setHeaderText(
                 "Reservation "
-                        + safeText(
-                        reservation.getReservationId()
-                )
+                        + safeText(reservation.getReservationId())
         );
 
         String details =
@@ -659,7 +619,7 @@ public class MyReservationsContentController {
                 : date.format(dateFormatter);
     }
 
-    // COUNT
+    // RESERVATION COUNT
     private void updateReservationCount(int count) {
 
         if (reservationCountLabel == null) {
