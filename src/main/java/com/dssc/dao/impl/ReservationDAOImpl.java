@@ -6,7 +6,6 @@ import com.dssc.database.DatabaseConnection;
 import com.dssc.model.Reservation;
 import com.dssc.model.ReservationItem;
 
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -15,14 +14,20 @@ import java.sql.Date;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.List;
+import java.sql.Types;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ReservationDAOImpl implements ReservationDAO {
+
+    // =========================================================
+    // RETRIEVE RESERVATIONS
+    // =========================================================
 
     @Override
     public List<Reservation> getAllReservations() throws SQLException {
@@ -97,7 +102,7 @@ public class ReservationDAOImpl implements ReservationDAO {
                        reviewer.full_name AS reviewer_name
                 FROM Reservation r
                 JOIN User u ON r.user_id = u.user_id
-               LEFT JOIN Classroom c ON r.classroom_id = c.classroom_id
+                LEFT JOIN Classroom c ON r.classroom_id = c.classroom_id
                 LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
                 WHERE r.reservation_id = ?
                 """;
@@ -148,6 +153,9 @@ public class ReservationDAOImpl implements ReservationDAO {
         return null;
     }
 
+    // =========================================================
+    // CLASSROOM RESERVATIONS BY DATE
+    // =========================================================
 
     @Override
     public List<Reservation> getReservationsByClassroomAndDate(
@@ -155,51 +163,43 @@ public class ReservationDAOImpl implements ReservationDAO {
             LocalDate reservationDate
     ) throws SQLException {
 
-        // Lalagyan ng reservations na makukuha mula sa database
         List<Reservation> reservations = new ArrayList<>();
 
-        // Kunin lamang ang reservations sa classroom at date na pinili
-        // Pending at Approved lamang ang considered na occupied
+        // Pending and Approved reservations occupy the classroom.
         String sql = """
-            SELECT r.*,
-                   u.full_name AS user_name,
-                   c.classroom_name,
-                   reviewer.full_name AS reviewer_name
-            FROM Reservation r
-            JOIN User u ON r.user_id = u.user_id
-            LEFT JOIN Classroom c ON r.classroom_id = c.classroom_id
-            LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
-            WHERE r.classroom_id = ?
-              AND r.reservation_date = ?
-              AND r.status = 'Approved'
-            ORDER BY r.start_time ASC
-            """;
+                SELECT r.*,
+                       u.full_name AS user_name,
+                       c.classroom_name,
+                       reviewer.full_name AS reviewer_name
+                FROM Reservation r
+                JOIN User u ON r.user_id = u.user_id
+                LEFT JOIN Classroom c ON r.classroom_id = c.classroom_id
+                LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
+                WHERE r.classroom_id = ?
+                  AND r.reservation_date = ?
+                  AND r.status IN ('Pending', 'Approved')
+                ORDER BY r.start_time ASC
+                """;
 
-        // Kumonekta sa database at isagawa ang query
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            // I-set ang classroom ID
             statement.setInt(1, classroomId);
-
-            // I-set ang napiling reservation date
             statement.setDate(2, Date.valueOf(reservationDate));
 
             try (ResultSet resultSet = statement.executeQuery()) {
-
-                // Kunin ang bawat reservation sa result
                 while (resultSet.next()) {
-
-                    // Gamitin ang existing mapper para gawing Reservation object
                     reservations.add(mapResultSet(resultSet));
                 }
             }
         }
 
-        // Ibalik ang list ng reservations
         return reservations;
     }
 
+    // =========================================================
+    // INSERT RESERVATION
+    // =========================================================
 
     @Override
     public int addReservation(
@@ -209,24 +209,77 @@ public class ReservationDAOImpl implements ReservationDAO {
 
         String sql = """
                 INSERT INTO Reservation
-                (reservation_code, user_id, classroom_id,
-                 reservation_date, start_time, end_time, status)
-                VALUES (?, ?, ?, ?, ?, ?, 'Pending')
+                (
+                    reservation_code,
+                    user_id,
+                    classroom_id,
+                    reservation_date,
+                    start_time,
+                    end_time,
+                    equipment_borrow_date,
+                    equipment_borrow_time,
+                    return_date,
+                    return_time,
+                    purpose,
+                    status
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')
                 """;
 
         try (PreparedStatement statement = connection.prepareStatement(
-                sql, Statement.RETURN_GENERATED_KEYS)) {
+                sql,
+                Statement.RETURN_GENERATED_KEYS
+        )) {
 
             statement.setString(1, reservation.getReservationCode());
             statement.setInt(2, reservation.getUserId());
+
             if (reservation.getClassroomId() == null) {
-                statement.setNull(3, java.sql.Types.INTEGER);
+                statement.setNull(3, Types.INTEGER);
             } else {
                 statement.setInt(3, reservation.getClassroomId());
             }
-            statement.setDate(4, Date.valueOf(reservation.getReservationDate()));
-            statement.setTime(5, Time.valueOf(reservation.getStartTime()));
-            statement.setTime(6, Time.valueOf(reservation.getEndTime()));
+
+            statement.setDate(
+                    4,
+                    Date.valueOf(reservation.getReservationDate())
+            );
+
+            statement.setTime(
+                    5,
+                    Time.valueOf(reservation.getStartTime())
+            );
+
+            statement.setTime(
+                    6,
+                    Time.valueOf(reservation.getEndTime())
+            );
+
+            setNullableDate(
+                    statement,
+                    7,
+                    reservation.getEquipmentBorrowDate()
+            );
+
+            setNullableTime(
+                    statement,
+                    8,
+                    reservation.getEquipmentBorrowTime()
+            );
+
+            setNullableDate(
+                    statement,
+                    9,
+                    reservation.getReturnDate()
+            );
+
+            setNullableTime(
+                    statement,
+                    10,
+                    reservation.getReturnTime()
+            );
+
+            statement.setString(11, reservation.getPurpose());
 
             int affectedRows = statement.executeUpdate();
 
@@ -243,6 +296,10 @@ public class ReservationDAOImpl implements ReservationDAO {
             throw new SQLException("No reservation ID was generated.");
         }
     }
+
+    // =========================================================
+    // UPDATE RESERVATION STATUS
+    // =========================================================
 
     @Override
     public boolean updateReservationStatus(
@@ -273,12 +330,80 @@ public class ReservationDAOImpl implements ReservationDAO {
         }
     }
 
+    // =========================================================
+    // LEGACY AVAILABILITY METHOD
+    // =========================================================
+
     @Override
     public boolean areResourcesAvailable(
             Integer classroomId,
             LocalDate reservationDate,
             LocalTime startTime,
             LocalTime endTime,
+            List<ReservationItem> items
+    ) throws SQLException {
+
+        boolean hasEquipment =
+                items != null && !items.isEmpty();
+
+        return areResourcesAvailable(
+                classroomId,
+                reservationDate,
+                startTime,
+                endTime,
+                hasEquipment ? reservationDate : null,
+                hasEquipment ? startTime : null,
+                hasEquipment ? reservationDate : null,
+                hasEquipment ? endTime : null,
+                items
+        );
+    }
+
+    // =========================================================
+    // LEGACY AVAILABILITY METHOD WITH RETURN SCHEDULE
+    // =========================================================
+
+    @Override
+    public boolean areResourcesAvailable(
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
+            List<ReservationItem> items
+    ) throws SQLException {
+
+        boolean hasEquipment =
+                items != null && !items.isEmpty();
+
+        return areResourcesAvailable(
+                classroomId,
+                reservationDate,
+                startTime,
+                endTime,
+                hasEquipment ? reservationDate : null,
+                hasEquipment ? startTime : null,
+                hasEquipment ? returnDate : null,
+                hasEquipment ? returnTime : null,
+                items
+        );
+    }
+
+    // =========================================================
+    // NEW AVAILABILITY METHOD
+    // =========================================================
+
+    @Override
+    public boolean areResourcesAvailable(
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate equipmentBorrowDate,
+            LocalTime equipmentBorrowTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
             List<ReservationItem> items
     ) throws SQLException {
 
@@ -289,10 +414,18 @@ public class ReservationDAOImpl implements ReservationDAO {
                     reservationDate,
                     startTime,
                     endTime,
+                    equipmentBorrowDate,
+                    equipmentBorrowTime,
+                    returnDate,
+                    returnTime,
                     items
             );
         }
     }
+
+    // =========================================================
+    // LEGACY TRANSACTION-BASED AVAILABILITY METHOD
+    // =========================================================
 
     @Override
     public boolean areResourcesAvailable(
@@ -304,26 +437,151 @@ public class ReservationDAOImpl implements ReservationDAO {
             List<ReservationItem> items
     ) throws SQLException {
 
-        // Validate reservation schedule
-        if (reservationDate == null
+        boolean hasEquipment =
+                items != null && !items.isEmpty();
+
+        return areResourcesAvailable(
+                connection,
+                classroomId,
+                reservationDate,
+                startTime,
+                endTime,
+                hasEquipment ? reservationDate : null,
+                hasEquipment ? startTime : null,
+                hasEquipment ? reservationDate : null,
+                hasEquipment ? endTime : null,
+                items
+        );
+    }
+
+    // =========================================================
+    // LEGACY TRANSACTION-BASED METHOD WITH RETURN SCHEDULE
+    // =========================================================
+
+    @Override
+    public boolean areResourcesAvailable(
+            Connection connection,
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
+            List<ReservationItem> items
+    ) throws SQLException {
+
+        boolean hasEquipment =
+                items != null && !items.isEmpty();
+
+        return areResourcesAvailable(
+                connection,
+                classroomId,
+                reservationDate,
+                startTime,
+                endTime,
+                hasEquipment ? reservationDate : null,
+                hasEquipment ? startTime : null,
+                hasEquipment ? returnDate : null,
+                hasEquipment ? returnTime : null,
+                items
+        );
+    }
+
+    // =========================================================
+    // NEW TRANSACTION-BASED AVAILABILITY METHOD
+    // =========================================================
+
+    @Override
+    public boolean areResourcesAvailable(
+            Connection connection,
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate equipmentBorrowDate,
+            LocalTime equipmentBorrowTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
+            List<ReservationItem> items
+    ) throws SQLException {
+
+        if (connection == null
+                || reservationDate == null
                 || startTime == null
                 || endTime == null
                 || !startTime.isBefore(endTime)) {
             return false;
         }
 
-        // ==========================================
+        List<ReservationItem> requestedItems =
+                items == null ? List.of() : items;
+
+        boolean hasEquipment = !requestedItems.isEmpty();
+
+        // At least one resource is required.
+        if (classroomId == null && !hasEquipment) {
+            return false;
+        }
+
+        // Classroom-only reservations do not use equipment schedule.
+        if (!hasEquipment) {
+
+            if (equipmentBorrowDate != null
+                    || equipmentBorrowTime != null
+                    || returnDate != null
+                    || returnTime != null) {
+                return false;
+            }
+        }
+
+        // Equipment reservations require all equipment schedule fields.
+        if (hasEquipment) {
+
+            if (equipmentBorrowDate == null
+                    || equipmentBorrowTime == null
+                    || returnDate == null
+                    || returnTime == null) {
+                return false;
+            }
+
+            LocalDateTime eventStart = LocalDateTime.of(
+                    reservationDate,
+                    startTime
+            );
+
+            LocalDateTime eventEnd = LocalDateTime.of(
+                    reservationDate,
+                    endTime
+            );
+
+            LocalDateTime equipmentBorrow = LocalDateTime.of(
+                    equipmentBorrowDate,
+                    equipmentBorrowTime
+            );
+
+            LocalDateTime equipmentReturn = LocalDateTime.of(
+                    returnDate,
+                    returnTime
+            );
+
+            if (equipmentBorrow.isAfter(eventStart)
+                    || equipmentReturn.isBefore(eventEnd)
+                    || !equipmentBorrow.isBefore(equipmentReturn)) {
+                return false;
+            }
+        }
+
+        // --------------------------------------------------
         // 1. CHECK CLASSROOM AVAILABILITY
-        // ==========================================
+        // --------------------------------------------------
 
         if (classroomId != null) {
 
-            // Check if the selected classroom is Active
             String classroomStatusSql = """
-        SELECT status
-        FROM Classroom
-        WHERE classroom_id = ?
-        """;
+                    SELECT status
+                    FROM Classroom
+                    WHERE classroom_id = ?
+                    """;
 
             try (PreparedStatement statement =
                          connection.prepareStatement(classroomStatusSql)) {
@@ -332,238 +590,369 @@ public class ReservationDAOImpl implements ReservationDAO {
 
                 try (ResultSet resultSet = statement.executeQuery()) {
 
-                    // Classroom does not exist
                     if (!resultSet.next()) {
                         return false;
                     }
 
-                    // Classroom must be Active
                     if (!"Active".equalsIgnoreCase(
-                            resultSet.getString("status"))) {
+                            resultSet.getString("status")
+                    )) {
                         return false;
                     }
                 }
             }
 
-            // Check overlapping classroom reservations
             String classroomConflictSql = """
-        SELECT COUNT(*)
-        FROM Reservation
-        WHERE classroom_id = ?
-          AND reservation_date = ?
-          AND status IN ('Pending', 'Approved')
-          AND start_time < ?
-          AND end_time > ?
-        """;
+                    SELECT COUNT(*)
+                    FROM Reservation
+                    WHERE classroom_id = ?
+                      AND reservation_date = ?
+                      AND status IN ('Pending', 'Approved')
+                      AND start_time < ?
+                      AND end_time > ?
+                    """;
 
             try (PreparedStatement statement =
                          connection.prepareStatement(classroomConflictSql)) {
 
                 statement.setInt(1, classroomId);
+
                 statement.setDate(
                         2,
-                        java.sql.Date.valueOf(reservationDate)
+                        Date.valueOf(reservationDate)
                 );
+
                 statement.setTime(
                         3,
-                        java.sql.Time.valueOf(endTime)
+                        Time.valueOf(endTime)
                 );
+
                 statement.setTime(
                         4,
-                        java.sql.Time.valueOf(startTime)
+                        Time.valueOf(startTime)
                 );
 
                 try (ResultSet resultSet = statement.executeQuery()) {
 
                     if (resultSet.next()
                             && resultSet.getInt(1) > 0) {
-
-                        // Classroom has an existing conflict
                         return false;
                     }
                 }
             }
-
         }
 
-
-        // ==========================================
+        // --------------------------------------------------
         // 2. CHECK EQUIPMENT AVAILABILITY
-        // ==========================================
+        // --------------------------------------------------
 
-        if (items != null) {
+        if (!hasEquipment) {
+            return true;
+        }
 
-            // Combine requested quantities by equipment ID.
-            // Defensive protection against duplicate cart entries.
-            Map<Integer, Integer> requestedQuantities =
-                    new HashMap<>();
+        // Combine duplicate equipment IDs before checking quantities.
+        Map<Integer, Integer> requestedQuantities = new HashMap<>();
 
-            for (ReservationItem item : items) {
+        for (ReservationItem item : requestedItems) {
 
-                // Validate equipment item
-                if (item == null
-                        || item.getEquipmentId() <= 0
-                        || item.getQuantity() <= 0) {
-
-                    return false;
-                }
-
-                requestedQuantities.merge(
-                        item.getEquipmentId(),
-                        item.getQuantity(),
-                        Integer::sum
-                );
+            if (item == null
+                    || item.getEquipmentId() <= 0
+                    || item.getQuantity() <= 0) {
+                return false;
             }
 
-            // Check each equipment using its combined requested quantity
-            for (Map.Entry<Integer, Integer> entry
-                    : requestedQuantities.entrySet()) {
+            requestedQuantities.merge(
+                    item.getEquipmentId(),
+                    item.getQuantity(),
+                    Integer::sum
+            );
+        }
 
-                int equipmentId = entry.getKey();
-                int requestedQuantity = entry.getValue();
+        for (Map.Entry<Integer, Integer> entry
+                : requestedQuantities.entrySet()) {
 
-                // Check equipment status and total quantity
-                String equipmentSql = """
+            int equipmentId = entry.getKey();
+            int requestedQuantity = entry.getValue();
+
+            String equipmentSql = """
                     SELECT status, total_quantity
                     FROM Equipment
                     WHERE equipment_id = ?
                     """;
 
-                int totalQuantity;
-                String equipmentStatus;
+            int totalQuantity;
+            String equipmentStatus;
 
-                try (PreparedStatement statement =
-                             connection.prepareStatement(equipmentSql)) {
+            try (PreparedStatement statement =
+                         connection.prepareStatement(equipmentSql)) {
 
-                    statement.setInt(1, equipmentId);
+                statement.setInt(1, equipmentId);
 
-                    try (ResultSet resultSet =
-                                 statement.executeQuery()) {
+                try (ResultSet resultSet = statement.executeQuery()) {
 
-                        if (!resultSet.next()) {
-                            return false;
-                        }
-
-                        equipmentStatus =
-                                resultSet.getString("status");
-
-                        totalQuantity =
-                                resultSet.getInt("total_quantity");
+                    if (!resultSet.next()) {
+                        return false;
                     }
-                }
 
-                // Equipment must be Active
-                if (!"Active".equalsIgnoreCase(equipmentStatus)) {
-                    return false;
-                }
+                    equipmentStatus =
+                            resultSet.getString("status");
 
-                // Calculate reserved quantity for overlapping schedules
-                String reservedQuantitySql = """
+                    totalQuantity =
+                            resultSet.getInt("total_quantity");
+                }
+            }
+
+            if (!"Active".equalsIgnoreCase(equipmentStatus)
+                    || totalQuantity <= 0) {
+                return false;
+            }
+
+            /*
+             * Equipment conflict uses the independent borrow period.
+             *
+             * Legacy records without borrow fields use:
+             * reservation_date + start_time.
+             *
+             * Legacy records without return fields use:
+             * reservation_date + end_time.
+             */
+            String reservedQuantitySql = """
                     SELECT COALESCE(SUM(ri.quantity), 0)
                     FROM ReservationItem ri
                     JOIN Reservation r
                         ON ri.reservation_id = r.reservation_id
                     WHERE ri.equipment_id = ?
-                      AND r.reservation_date = ?
                       AND r.status IN ('Pending', 'Approved')
-                      AND r.start_time < ?
-                      AND r.end_time > ?
+                      AND COALESCE(
+                            TIMESTAMP(
+                                r.equipment_borrow_date,
+                                r.equipment_borrow_time
+                            ),
+                            TIMESTAMP(
+                                r.reservation_date,
+                                r.start_time
+                            )
+                          ) < TIMESTAMP(?, ?)
+                      AND COALESCE(
+                            TIMESTAMP(r.return_date, r.return_time),
+                            TIMESTAMP(r.reservation_date, r.end_time)
+                          ) > TIMESTAMP(?, ?)
                     """;
 
-                int reservedQuantity;
+            int reservedQuantity;
 
-                try (PreparedStatement statement =
-                             connection.prepareStatement(
-                                     reservedQuantitySql)) {
+            try (PreparedStatement statement =
+                         connection.prepareStatement(
+                                 reservedQuantitySql
+                         )) {
 
-                    statement.setInt(1, equipmentId);
+                statement.setInt(1, equipmentId);
 
-                    statement.setDate(
-                            2,
-                            java.sql.Date.valueOf(reservationDate)
-                    );
+                // Requested return datetime.
+                statement.setDate(
+                        2,
+                        Date.valueOf(returnDate)
+                );
 
-                    statement.setTime(
-                            3,
-                            java.sql.Time.valueOf(endTime)
-                    );
+                statement.setTime(
+                        3,
+                        Time.valueOf(returnTime)
+                );
 
-                    statement.setTime(
-                            4,
-                            java.sql.Time.valueOf(startTime)
-                    );
+                // Requested borrow datetime.
+                statement.setDate(
+                        4,
+                        Date.valueOf(equipmentBorrowDate)
+                );
 
-                    try (ResultSet resultSet =
-                                 statement.executeQuery()) {
+                statement.setTime(
+                        5,
+                        Time.valueOf(equipmentBorrowTime)
+                );
 
-                        if (resultSet.next()) {
-                            reservedQuantity =
-                                    resultSet.getInt(1);
-                        } else {
-                            reservedQuantity = 0;
-                        }
-                    }
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    reservedQuantity = resultSet.next()
+                            ? resultSet.getInt(1)
+                            : 0;
                 }
+            }
 
-                // Compute available quantity
-                int availableQuantity =
-                        totalQuantity - reservedQuantity;
+            int availableQuantity =
+                    totalQuantity - reservedQuantity;
 
-                // Validate combined requested quantity
-                if (requestedQuantity > availableQuantity) {
-                    return false;
-                }
+            if (requestedQuantity > availableQuantity) {
+                return false;
             }
         }
 
-
-        // All availability checks passed
         return true;
     }
+
+    // =========================================================
+    // RESULT MAPPING
+    // =========================================================
 
     private Reservation mapResultSet(ResultSet resultSet)
             throws SQLException {
 
-        Date reservationDate = resultSet.getDate("reservation_date");
-        Time startTime = resultSet.getTime("start_time");
-        Time endTime = resultSet.getTime("end_time");
+        Date reservationDate =
+                resultSet.getDate("reservation_date");
 
-        Timestamp createdAt = resultSet.getTimestamp("created_at");
-        Timestamp updatedAt = resultSet.getTimestamp("updated_at");
-        Timestamp reviewedAt = resultSet.getTimestamp("reviewed_at");
+        Time startTime =
+                resultSet.getTime("start_time");
 
-        int reviewedByValue = resultSet.getInt("reviewed_by");
+        Time endTime =
+                resultSet.getTime("end_time");
+
+        Timestamp createdAt =
+                resultSet.getTimestamp("created_at");
+
+        Timestamp updatedAt =
+                resultSet.getTimestamp("updated_at");
+
+        Timestamp reviewedAt =
+                resultSet.getTimestamp("reviewed_at");
+
+        int reviewedByValue =
+                resultSet.getInt("reviewed_by");
+
         Integer reviewedBy = resultSet.wasNull()
                 ? null
                 : reviewedByValue;
 
-        return new Reservation(
+        Reservation reservation = new Reservation(
                 resultSet.getInt("reservation_id"),
                 resultSet.getString("reservation_code"),
                 resultSet.getInt("user_id"),
                 resultSet.getString("user_name"),
                 getNullableInt(resultSet, "classroom_id"),
                 resultSet.getString("classroom_name"),
-                reservationDate.toLocalDate(),
-                startTime.toLocalTime(),
-                endTime.toLocalTime(),
+                reservationDate != null
+                        ? reservationDate.toLocalDate()
+                        : null,
+                startTime != null
+                        ? startTime.toLocalTime()
+                        : null,
+                endTime != null
+                        ? endTime.toLocalTime()
+                        : null,
                 resultSet.getString("status"),
                 resultSet.getString("admin_remarks"),
-                createdAt != null ? createdAt.toLocalDateTime() : null,
-                updatedAt != null ? updatedAt.toLocalDateTime() : null,
+                createdAt != null
+                        ? createdAt.toLocalDateTime()
+                        : null,
+                updatedAt != null
+                        ? updatedAt.toLocalDateTime()
+                        : null,
                 reviewedBy,
                 resultSet.getString("reviewer_name"),
-                reviewedAt != null ? reviewedAt.toLocalDateTime() : null
+                reviewedAt != null
+                        ? reviewedAt.toLocalDateTime()
+                        : null
         );
+
+        reservation.setEquipmentBorrowDate(
+                getNullableDate(
+                        resultSet,
+                        "equipment_borrow_date"
+                )
+        );
+
+        reservation.setEquipmentBorrowTime(
+                getNullableTime(
+                        resultSet,
+                        "equipment_borrow_time"
+                )
+        );
+
+        reservation.setReturnDate(
+                getNullableDate(
+                        resultSet,
+                        "return_date"
+                )
+        );
+
+        reservation.setReturnTime(
+                getNullableTime(
+                        resultSet,
+                        "return_time"
+                )
+        );
+
+        reservation.setPurpose(
+                resultSet.getString("purpose")
+        );
+
+        return reservation;
     }
 
-    // Get integer value while preserving NULL
-    private Integer getNullableInt(ResultSet resultSet, String columnName)
-            throws SQLException {
+    // =========================================================
+    // NULLABLE RESULT HELPERS
+    // =========================================================
+
+    private Integer getNullableInt(
+            ResultSet resultSet,
+            String columnName
+    ) throws SQLException {
 
         int value = resultSet.getInt(columnName);
 
         return resultSet.wasNull() ? null : value;
     }
 
+    private LocalDate getNullableDate(
+            ResultSet resultSet,
+            String columnName
+    ) throws SQLException {
+
+        Date value = resultSet.getDate(columnName);
+
+        return value != null ? value.toLocalDate() : null;
+    }
+
+    private LocalTime getNullableTime(
+            ResultSet resultSet,
+            String columnName
+    ) throws SQLException {
+
+        Time value = resultSet.getTime(columnName);
+
+        return value != null ? value.toLocalTime() : null;
+    }
+
+    // =========================================================
+    // NULLABLE STATEMENT HELPERS
+    // =========================================================
+
+    private void setNullableDate(
+            PreparedStatement statement,
+            int parameterIndex,
+            LocalDate value
+    ) throws SQLException {
+
+        if (value == null) {
+            statement.setNull(parameterIndex, Types.DATE);
+        } else {
+            statement.setDate(
+                    parameterIndex,
+                    Date.valueOf(value)
+            );
+        }
+    }
+
+    private void setNullableTime(
+            PreparedStatement statement,
+            int parameterIndex,
+            LocalTime value
+    ) throws SQLException {
+
+        if (value == null) {
+            statement.setNull(parameterIndex, Types.TIME);
+        } else {
+            statement.setTime(
+                    parameterIndex,
+                    Time.valueOf(value)
+            );
+        }
+    }
 }

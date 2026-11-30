@@ -1,3 +1,4 @@
+
 package com.dssc.service.impl;
 
 import com.dssc.dao.ReservationDAO;
@@ -85,19 +86,26 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
+    // --------------------------------------------------
+    // CREATE RESERVATION WITH EQUIPMENT ITEMS
+    // --------------------------------------------------
+
     @Override
     public boolean createReservationWithItems(
             Reservation reservation,
             List<ReservationItem> items
     ) {
-        if (!isValidReservation(reservation, items)) {
+
+        List<ReservationItem> safeItems =
+                items == null
+                        ? List.of()
+                        : new ArrayList<>(items);
+
+        if (!isValidReservation(reservation, safeItems)) {
             return false;
         }
 
         reservation.setPurpose(reservation.getPurpose().trim());
-
-        List<ReservationItem> safeItems =
-                items == null ? List.of() : new ArrayList<>(items);
 
         try (Connection connection = DatabaseConnection.getConnection()) {
 
@@ -106,7 +114,10 @@ public class ReservationServiceImpl implements ReservationService {
             try {
                 connection.setAutoCommit(false);
 
-                // Final resource availability check inside the transaction.
+                /*
+                 * Final availability check is performed again
+                 * inside the transaction before inserting the record.
+                 */
                 boolean available =
                         reservationDAO.areResourcesAvailable(
                                 connection,
@@ -114,6 +125,8 @@ public class ReservationServiceImpl implements ReservationService {
                                 reservation.getReservationDate(),
                                 reservation.getStartTime(),
                                 reservation.getEndTime(),
+                                reservation.getEquipmentBorrowDate(),
+                                reservation.getEquipmentBorrowTime(),
                                 reservation.getReturnDate(),
                                 reservation.getReturnTime(),
                                 safeItems
@@ -179,16 +192,25 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
+    // --------------------------------------------------
+    // RESERVATION VALIDATION
+    // --------------------------------------------------
+
     private boolean isValidReservation(
             Reservation reservation,
             List<ReservationItem> items
     ) {
+
         if (reservation == null) {
             return false;
         }
 
         if (reservation.getReservationCode() == null
                 || reservation.getReservationCode().isBlank()) {
+            return false;
+        }
+
+        if (reservation.getUserId() <= 0) {
             return false;
         }
 
@@ -210,32 +232,90 @@ public class ReservationServiceImpl implements ReservationService {
             return false;
         }
 
-        if (items != null && !items.isEmpty()) {
+        List<ReservationItem> safeItems =
+                items == null ? List.of() : items;
 
-            if (reservation.getReturnDate() == null
-                    || reservation.getReturnTime() == null) {
+        // At least one resource is required.
+        if (reservation.getClassroomId() == null
+                && safeItems.isEmpty()) {
+            return false;
+        }
+
+        // Validate classroom ID when supplied.
+        if (reservation.getClassroomId() != null
+                && reservation.getClassroomId() <= 0) {
+            return false;
+        }
+
+        // Validate every equipment item.
+        for (ReservationItem item : safeItems) {
+
+            if (item == null
+                    || item.getEquipmentId() <= 0
+                    || item.getQuantity() <= 0) {
                 return false;
             }
+        }
 
-            LocalDateTime reservationEnd = LocalDateTime.of(
-                    reservation.getReservationDate(),
-                    reservation.getEndTime()
-            );
+        // Classroom-only reservation has no equipment schedule.
+        if (safeItems.isEmpty()) {
 
-            LocalDateTime equipmentReturn = LocalDateTime.of(
-                    reservation.getReturnDate(),
-                    reservation.getReturnTime()
-            );
+            return reservation.getEquipmentBorrowDate() == null
+                    && reservation.getEquipmentBorrowTime() == null
+                    && reservation.getReturnDate() == null
+                    && reservation.getReturnTime() == null;
+        }
 
-            if (equipmentReturn.isBefore(reservationEnd)) {
-                return false;
-            }
+        // Equipment reservation requires complete borrowing schedule.
+        if (reservation.getEquipmentBorrowDate() == null
+                || reservation.getEquipmentBorrowTime() == null
+                || reservation.getReturnDate() == null
+                || reservation.getReturnTime() == null) {
+            return false;
+        }
+
+        LocalDateTime eventStart = LocalDateTime.of(
+                reservation.getReservationDate(),
+                reservation.getStartTime()
+        );
+
+        LocalDateTime eventEnd = LocalDateTime.of(
+                reservation.getReservationDate(),
+                reservation.getEndTime()
+        );
+
+        LocalDateTime equipmentBorrow = LocalDateTime.of(
+                reservation.getEquipmentBorrowDate(),
+                reservation.getEquipmentBorrowTime()
+        );
+
+        LocalDateTime equipmentReturn = LocalDateTime.of(
+                reservation.getReturnDate(),
+                reservation.getReturnTime()
+        );
+
+        // Equipment must be borrowed before or at the event start.
+        if (equipmentBorrow.isAfter(eventStart)) {
+            return false;
+        }
+
+        // Equipment must be returned after or at the event end.
+        if (equipmentReturn.isBefore(eventEnd)) {
+            return false;
+        }
+
+        // Borrowing period must have a valid duration.
+        if (!equipmentBorrow.isBefore(equipmentReturn)) {
+            return false;
         }
 
         return true;
     }
 
-    // Existing availability method retained for compatibility.
+    // --------------------------------------------------
+    // LEGACY AVAILABILITY METHOD
+    // --------------------------------------------------
+
     @Override
     public boolean areResourcesAvailable(
             Integer classroomId,
@@ -261,7 +341,10 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
-    // New availability method using the complete equipment return period.
+    // --------------------------------------------------
+    // LEGACY AVAILABILITY METHOD WITH RETURN SCHEDULE
+    // --------------------------------------------------
+
     @Override
     public boolean areResourcesAvailable(
             Integer classroomId,
@@ -291,6 +374,47 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
+    // --------------------------------------------------
+    // NEW AVAILABILITY METHOD WITH SEPARATE BORROW PERIOD
+    // --------------------------------------------------
+
+    @Override
+    public boolean areResourcesAvailable(
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate equipmentBorrowDate,
+            LocalTime equipmentBorrowTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
+            List<ReservationItem> items
+    ) {
+        try {
+            return reservationDAO.areResourcesAvailable(
+                    classroomId,
+                    reservationDate,
+                    startTime,
+                    endTime,
+                    equipmentBorrowDate,
+                    equipmentBorrowTime,
+                    returnDate,
+                    returnTime,
+                    items
+            );
+        } catch (SQLException e) {
+            System.err.println(
+                    "Error checking resource availability: "
+                            + e.getMessage()
+            );
+            return false;
+        }
+    }
+
+    // --------------------------------------------------
+    // CLASSROOM RESERVATION RECORDS
+    // --------------------------------------------------
+
     @Override
     public List<Reservation> getReservationsByClassroomAndDate(
             int classroomId,
@@ -302,6 +426,10 @@ public class ReservationServiceImpl implements ReservationService {
                 reservationDate
         );
     }
+
+    // --------------------------------------------------
+    // AVAILABLE CLASSROOM TIME SLOTS
+    // --------------------------------------------------
 
     @Override
     public List<AvailableTimeSlot> getAvailableTimeSlots(
@@ -386,6 +514,10 @@ public class ReservationServiceImpl implements ReservationService {
 
         return availableSlots;
     }
+
+    // --------------------------------------------------
+    // UPDATE RESERVATION STATUS
+    // --------------------------------------------------
 
     @Override
     public boolean updateReservationStatus(

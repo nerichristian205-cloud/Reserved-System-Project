@@ -1,3 +1,4 @@
+
 package com.dssc.controller.auth.student;
 
 import com.dssc.dao.impl.ClassroomDAOImpl;
@@ -66,10 +67,16 @@ public class MakeReservationContentController {
 
     private int classroomImageRequestId;
 
+    // Actual event schedule.
     private LocalDate reservationDate;
     private LocalTime startTime;
     private LocalTime endTime;
 
+    // Independent equipment borrowing schedule.
+    private LocalDate equipmentBorrowDate;
+    private LocalTime equipmentBorrowTime;
+
+    // Equipment return schedule.
     private LocalDate returnDate;
     private LocalTime returnTime;
 
@@ -105,6 +112,9 @@ public class MakeReservationContentController {
         private final LocalTime start;
         private final LocalTime end;
 
+        private final LocalDate equipmentBorrowDate;
+        private final LocalTime equipmentBorrowTime;
+
         private final LocalDate returnDate;
         private final LocalTime returnTime;
 
@@ -117,23 +127,32 @@ public class MakeReservationContentController {
                 LocalDate date,
                 LocalTime start,
                 LocalTime end,
+                LocalDate equipmentBorrowDate,
+                LocalTime equipmentBorrowTime,
                 LocalDate returnDate,
                 LocalTime returnTime,
                 String purpose,
                 List<ReservationItem> items
         ) {
             this.classroom = classroom;
+
             this.date = date;
             this.start = start;
             this.end = end;
+
+            this.equipmentBorrowDate = equipmentBorrowDate;
+            this.equipmentBorrowTime = equipmentBorrowTime;
+
             this.returnDate = returnDate;
             this.returnTime = returnTime;
+
             this.purpose = purpose;
 
             this.items = new ArrayList<>();
 
             if (items != null) {
                 for (ReservationItem item : items) {
+
                     if (item == null) {
                         continue;
                     }
@@ -167,6 +186,14 @@ public class MakeReservationContentController {
             return end;
         }
 
+        public LocalDate getEquipmentBorrowDate() {
+            return equipmentBorrowDate;
+        }
+
+        public LocalTime getEquipmentBorrowTime() {
+            return equipmentBorrowTime;
+        }
+
         public LocalDate getReturnDate() {
             return returnDate;
         }
@@ -192,7 +219,14 @@ public class MakeReservationContentController {
     @FXML private Label noClassroomImageLabel;
 
     @FXML private VBox equipmentRowsContainer;
+
+    @FXML private VBox equipmentBorrowScheduleBox;
+    @FXML private DatePicker equipmentBorrowDatePicker;
+    @FXML private ComboBox<LocalTime> equipmentBorrowTimeComboBox;
+
     @FXML private VBox returnScheduleBox;
+    @FXML private DatePicker returnDatePicker;
+    @FXML private ComboBox<LocalTime> returnTimeComboBox;
 
     @FXML private Label selectedClassroomNameLabel;
     @FXML private Label selectedClassroomDetailsLabel;
@@ -200,9 +234,6 @@ public class MakeReservationContentController {
     @FXML private DatePicker reservationDatePicker;
     @FXML private ComboBox<LocalTime> startTimeComboBox;
     @FXML private ComboBox<LocalTime> endTimeComboBox;
-
-    @FXML private DatePicker returnDatePicker;
-    @FXML private ComboBox<LocalTime> returnTimeComboBox;
 
     @FXML private TextField purposeTextField;
     @FXML private Label purposeCountLabel;
@@ -232,15 +263,24 @@ public class MakeReservationContentController {
         loadEquipment();
 
         loadTimeSlots();
+
         setupDateTimeListeners();
+        setupEquipmentBorrowScheduleListeners();
         setupReturnScheduleListeners();
         setupPurposeInput();
+
+        updateEquipmentBorrowDateRules();
+        updateReturnDateRules();
 
         updateReturnScheduleVisibility();
         updateSummary();
 
         if (reservationDatePicker != null) {
             reservationDatePicker.setEditable(false);
+        }
+
+        if (equipmentBorrowDatePicker != null) {
+            equipmentBorrowDatePicker.setEditable(false);
         }
 
         if (returnDatePicker != null) {
@@ -489,6 +529,8 @@ public class MakeReservationContentController {
                 reservationDate,
                 startTime,
                 endTime,
+                equipmentBorrowDate,
+                equipmentBorrowTime,
                 returnDate,
                 returnTime,
                 purposeTextField != null
@@ -530,6 +572,9 @@ public class MakeReservationContentController {
         startTime = state.getStart();
         endTime = state.getEnd();
 
+        equipmentBorrowDate = state.getEquipmentBorrowDate();
+        equipmentBorrowTime = state.getEquipmentBorrowTime();
+
         returnDate = state.getReturnDate();
         returnTime = state.getReturnTime();
 
@@ -545,6 +590,14 @@ public class MakeReservationContentController {
             endTimeComboBox.setValue(endTime);
         }
 
+        if (equipmentBorrowDatePicker != null) {
+            equipmentBorrowDatePicker.setValue(equipmentBorrowDate);
+        }
+
+        if (equipmentBorrowTimeComboBox != null) {
+            equipmentBorrowTimeComboBox.setValue(equipmentBorrowTime);
+        }
+
         if (returnDatePicker != null) {
             returnDatePicker.setValue(returnDate);
         }
@@ -558,7 +611,13 @@ public class MakeReservationContentController {
         }
 
         rebuildEquipmentRows();
+
+        updateEquipmentBorrowDateRules();
         updateReturnDateRules();
+
+        clearInvalidBorrowSchedule();
+        clearInvalidReturnSchedule();
+
         updateSummary();
         resetAvailabilityCheck();
     }
@@ -690,34 +749,57 @@ public class MakeReservationContentController {
             return 0;
         }
 
-        if (reservationDate == null || startTime == null) {
-            return equipment.getTotalQuantity();
-        }
-
-        // Use full borrowing period when return schedule is available.
-        if (returnDate != null && returnTime != null) {
+        if (equipmentBorrowDate != null
+                && equipmentBorrowTime != null
+                && returnDate != null
+                && returnTime != null) {
 
             return equipmentService.getAvailableQuantity(
                     equipment.getEquipmentId(),
-                    reservationDate,
-                    startTime,
+                    equipmentBorrowDate,
+                    equipmentBorrowTime,
                     returnDate,
                     returnTime
             );
         }
 
-        // Before return schedule is selected, use the reservation period
-        // for an initial quantity estimate. Final availability always
-        // checks the full return period.
-        if (endTime != null && startTime.isBefore(endTime)) {
-            return equipmentService.getAvailableQuantity(
-                    equipment.getEquipmentId(),
+        /*
+         * When the borrow schedule is already selected but the return
+         * schedule is not yet complete, use the event end as a temporary
+         * availability estimate. The final check always uses the full
+         * borrow-to-return period.
+         */
+        if (equipmentBorrowDate != null
+                && equipmentBorrowTime != null
+                && reservationDate != null
+                && endTime != null) {
+
+            LocalDateTime borrowStart = LocalDateTime.of(
+                    equipmentBorrowDate,
+                    equipmentBorrowTime
+            );
+
+            LocalDateTime eventEnd = LocalDateTime.of(
                     reservationDate,
-                    startTime,
                     endTime
             );
+
+            if (borrowStart.isBefore(eventEnd)) {
+                return equipmentService.getAvailableQuantity(
+                        equipment.getEquipmentId(),
+                        equipmentBorrowDate,
+                        equipmentBorrowTime,
+                        reservationDate,
+                        endTime
+                );
+            }
         }
 
+        /*
+         * The user may add equipment before setting the event or
+         * borrowing schedule. Final submission still requires all
+         * applicable dates and times.
+         */
         return equipment.getTotalQuantity();
     }
 
@@ -812,6 +894,7 @@ public class MakeReservationContentController {
             ReservationItem item,
             int delta
     ) {
+
         int newQuantity = item.getQuantity() + delta;
 
         if (newQuantity < 1) {
@@ -884,20 +967,39 @@ public class MakeReservationContentController {
         );
     }
 
-    private void updateReturnScheduleVisibility() {
+    // =========================================================
+    // EQUIPMENT SCHEDULE VISIBILITY
+    // =========================================================
 
-        if (returnScheduleBox == null) {
-            return;
-        }
+    private void updateReturnScheduleVisibility() {
 
         boolean hasEquipment = !cartItems.isEmpty();
 
-        returnScheduleBox.setVisible(hasEquipment);
-        returnScheduleBox.setManaged(hasEquipment);
+        if (equipmentBorrowScheduleBox != null) {
+            equipmentBorrowScheduleBox.setVisible(hasEquipment);
+            equipmentBorrowScheduleBox.setManaged(hasEquipment);
+        }
+
+        if (returnScheduleBox != null) {
+            returnScheduleBox.setVisible(hasEquipment);
+            returnScheduleBox.setManaged(hasEquipment);
+        }
 
         if (!hasEquipment) {
+
+            equipmentBorrowDate = null;
+            equipmentBorrowTime = null;
+
             returnDate = null;
             returnTime = null;
+
+            if (equipmentBorrowDatePicker != null) {
+                equipmentBorrowDatePicker.setValue(null);
+            }
+
+            if (equipmentBorrowTimeComboBox != null) {
+                equipmentBorrowTimeComboBox.setValue(null);
+            }
 
             if (returnDatePicker != null) {
                 returnDatePicker.setValue(null);
@@ -915,28 +1017,28 @@ public class MakeReservationContentController {
 
     private void loadTimeSlots() {
 
-        List<LocalTime> startSlots = new ArrayList<>();
+        List<LocalTime> eventStartSlots = new ArrayList<>();
 
         for (int hour = 0; hour < 24; hour++) {
-            startSlots.add(LocalTime.of(hour, 0));
+            eventStartSlots.add(LocalTime.of(hour, 0));
         }
 
-        List<LocalTime> endSlots = new ArrayList<>();
+        List<LocalTime> eventEndSlots = new ArrayList<>();
 
         for (int hour = 1; hour < 24; hour++) {
-            endSlots.add(LocalTime.of(hour, 0));
+            eventEndSlots.add(LocalTime.of(hour, 0));
         }
 
-        endSlots.add(LocalTime.of(23, 59));
+        eventEndSlots.add(LocalTime.of(23, 59));
 
-        List<LocalTime> returnSlots = new ArrayList<>();
-        returnSlots.add(LocalTime.MIDNIGHT);
+        List<LocalTime> equipmentTimeSlots = new ArrayList<>();
+        equipmentTimeSlots.add(LocalTime.MIDNIGHT);
 
         for (int hour = 1; hour < 24; hour++) {
-            returnSlots.add(LocalTime.of(hour, 0));
+            equipmentTimeSlots.add(LocalTime.of(hour, 0));
         }
 
-        returnSlots.add(LocalTime.of(23, 59));
+        equipmentTimeSlots.add(LocalTime.of(23, 59));
 
         StringConverter<LocalTime> converter =
                 new StringConverter<>() {
@@ -963,21 +1065,28 @@ public class MakeReservationContentController {
 
         if (startTimeComboBox != null) {
             startTimeComboBox.setItems(
-                    FXCollections.observableArrayList(startSlots)
+                    FXCollections.observableArrayList(eventStartSlots)
             );
             startTimeComboBox.setConverter(converter);
         }
 
         if (endTimeComboBox != null) {
             endTimeComboBox.setItems(
-                    FXCollections.observableArrayList(endSlots)
+                    FXCollections.observableArrayList(eventEndSlots)
             );
             endTimeComboBox.setConverter(converter);
         }
 
+        if (equipmentBorrowTimeComboBox != null) {
+            equipmentBorrowTimeComboBox.setItems(
+                    FXCollections.observableArrayList(equipmentTimeSlots)
+            );
+            equipmentBorrowTimeComboBox.setConverter(converter);
+        }
+
         if (returnTimeComboBox != null) {
             returnTimeComboBox.setItems(
-                    FXCollections.observableArrayList(returnSlots)
+                    FXCollections.observableArrayList(equipmentTimeSlots)
             );
             returnTimeComboBox.setConverter(converter);
         }
@@ -1039,7 +1148,10 @@ public class MakeReservationContentController {
 
                         reservationDate = newValue;
 
+                        updateEquipmentBorrowDateRules();
                         updateReturnDateRules();
+
+                        clearInvalidBorrowSchedule();
                         clearInvalidReturnSchedule();
 
                         updateSummary();
@@ -1054,6 +1166,7 @@ public class MakeReservationContentController {
 
                         startTime = newValue;
 
+                        clearInvalidBorrowSchedule();
                         clearInvalidReturnSchedule();
 
                         updateSummary();
@@ -1078,7 +1191,128 @@ public class MakeReservationContentController {
     }
 
     // =========================================================
-    // RETURN DATE AND TIME LISTENERS
+    // EQUIPMENT BORROW DATE AND TIME LISTENERS
+    // =========================================================
+
+    private void setupEquipmentBorrowScheduleListeners() {
+
+        if (equipmentBorrowDatePicker != null) {
+
+            equipmentBorrowDatePicker.setConverter(
+                    new StringConverter<>() {
+
+                        @Override
+                        public String toString(LocalDate date) {
+                            return date == null
+                                    ? ""
+                                    : date.format(DATE_FORMATTER);
+                        }
+
+                        @Override
+                        public LocalDate fromString(String text) {
+                            if (text == null || text.isBlank()) {
+                                return null;
+                            }
+
+                            return LocalDate.parse(
+                                    text,
+                                    DATE_FORMATTER
+                            );
+                        }
+                    }
+            );
+
+            updateEquipmentBorrowDateRules();
+
+            equipmentBorrowDatePicker.valueProperty().addListener(
+                    (observable, oldValue, newValue) -> {
+
+                        equipmentBorrowDate = newValue;
+
+                        clearInvalidBorrowSchedule();
+
+                        updateSummary();
+                        resetAvailabilityCheck();
+                    }
+            );
+        }
+
+        if (equipmentBorrowTimeComboBox != null) {
+            equipmentBorrowTimeComboBox.valueProperty().addListener(
+                    (observable, oldValue, newValue) -> {
+
+                        equipmentBorrowTime = newValue;
+
+                        clearInvalidBorrowSchedule();
+
+                        updateSummary();
+                        resetAvailabilityCheck();
+                    }
+            );
+        }
+    }
+
+    private void updateEquipmentBorrowDateRules() {
+
+        if (equipmentBorrowDatePicker == null) {
+            return;
+        }
+
+        LocalDate minimumDate = LocalDate.now();
+
+        equipmentBorrowDatePicker.setDayCellFactory(
+                picker -> new DateCell() {
+
+                    @Override
+                    public void updateItem(
+                            LocalDate date,
+                            boolean empty
+                    ) {
+                        super.updateItem(date, empty);
+
+                        setDisable(
+                                empty
+                                        || date == null
+                                        || date.isBefore(minimumDate)
+                        );
+                    }
+                }
+        );
+    }
+
+    private void clearInvalidBorrowSchedule() {
+
+        if (equipmentBorrowDate == null
+                || reservationDate == null
+                || startTime == null) {
+            return;
+        }
+
+        boolean borrowDateAfterEvent =
+                equipmentBorrowDate.isAfter(reservationDate);
+
+        boolean sameDateBorrowAfterEvent =
+                equipmentBorrowDate.equals(reservationDate)
+                        && equipmentBorrowTime != null
+                        && equipmentBorrowTime.isAfter(startTime);
+
+        if (borrowDateAfterEvent || sameDateBorrowAfterEvent) {
+
+            equipmentBorrowDate = null;
+            equipmentBorrowTime = null;
+
+            if (equipmentBorrowDatePicker != null) {
+                equipmentBorrowDatePicker.setValue(null);
+            }
+
+            if (equipmentBorrowTimeComboBox != null) {
+                equipmentBorrowTimeComboBox.setValue(null);
+            }
+        }
+    }
+
+    // =========================================================
+    // EQUIPMENT RETURN DATE AND TIME LISTENERS
     // =========================================================
 
     private void setupReturnScheduleListeners() {
@@ -1116,6 +1350,8 @@ public class MakeReservationContentController {
 
                         returnDate = newValue;
 
+                        clearInvalidReturnSchedule();
+
                         updateSummary();
                         resetAvailabilityCheck();
                     }
@@ -1127,6 +1363,8 @@ public class MakeReservationContentController {
                     (observable, oldValue, newValue) -> {
 
                         returnTime = newValue;
+
+                        clearInvalidReturnSchedule();
 
                         updateSummary();
                         resetAvailabilityCheck();
@@ -1168,20 +1406,34 @@ public class MakeReservationContentController {
     private void clearInvalidReturnSchedule() {
 
         if (returnDate == null
-                || reservationDate == null) {
+                || reservationDate == null
+                || endTime == null) {
             return;
         }
 
-        boolean dateBeforeReservation =
+        boolean dateBeforeEvent =
                 returnDate.isBefore(reservationDate);
 
-        boolean sameDateButBeforeEnd =
+        boolean sameDateButBeforeEventEnd =
                 returnDate.equals(reservationDate)
                         && returnTime != null
-                        && endTime != null
                         && returnTime.isBefore(endTime);
 
-        if (dateBeforeReservation || sameDateButBeforeEnd) {
+        boolean beforeEquipmentBorrow =
+                equipmentBorrowDate != null
+                        && equipmentBorrowTime != null
+                        && returnTime != null
+                        && LocalDateTime.of(returnDate, returnTime)
+                        .isBefore(
+                                LocalDateTime.of(
+                                        equipmentBorrowDate,
+                                        equipmentBorrowTime
+                                )
+                        );
+
+        if (dateBeforeEvent
+                || sameDateButBeforeEventEnd
+                || beforeEquipmentBorrow) {
 
             returnDate = null;
             returnTime = null;
@@ -1220,6 +1472,7 @@ public class MakeReservationContentController {
 
                     updatePurposeCounter();
                     updateSummary();
+                    resetAvailabilityCheck();
                 }
         );
 
@@ -1314,15 +1567,14 @@ public class MakeReservationContentController {
             );
         }
 
+        // Summary displays Return Date only.
         if (summaryReturnDateLabel != null) {
 
             if (cartItems.isEmpty()) {
                 summaryReturnDateLabel.setText("Not applicable");
-            } else if (returnDate != null && returnTime != null) {
+            } else if (returnDate != null) {
                 summaryReturnDateLabel.setText(
                         returnDate.format(DATE_FORMATTER)
-                                + " · "
-                                + returnTime.format(TIME_FORMATTER)
                 );
             } else {
                 summaryReturnDateLabel.setText("Not selected");
@@ -1374,12 +1626,18 @@ public class MakeReservationContentController {
                 ? selectedClassroom.getClassroomId()
                 : null;
 
-        // Room-only reservations do not require an equipment return date.
-        LocalDate effectiveReturnDate =
-                cartItems.isEmpty() ? reservationDate : returnDate;
+        // Classroom-only reservations do not have equipment dates.
+        LocalDate borrowDateForCheck =
+                cartItems.isEmpty() ? null : equipmentBorrowDate;
 
-        LocalTime effectiveReturnTime =
-                cartItems.isEmpty() ? endTime : returnTime;
+        LocalTime borrowTimeForCheck =
+                cartItems.isEmpty() ? null : equipmentBorrowTime;
+
+        LocalDate returnDateForCheck =
+                cartItems.isEmpty() ? null : returnDate;
+
+        LocalTime returnTimeForCheck =
+                cartItems.isEmpty() ? null : returnTime;
 
         try {
 
@@ -1389,17 +1647,32 @@ public class MakeReservationContentController {
                             reservationDate,
                             startTime,
                             endTime,
-                            effectiveReturnDate,
-                            effectiveReturnTime,
+                            borrowDateForCheck,
+                            borrowTimeForCheck,
+                            returnDateForCheck,
+                            returnTimeForCheck,
                             new ArrayList<>(cartItems)
                     );
 
             if (available) {
 
+                String successMessage;
+
+                if (selectedClassroom != null && !cartItems.isEmpty()) {
+                    successMessage =
+                            "Your classroom and equipment schedules are available.";
+                } else if (selectedClassroom != null) {
+                    successMessage =
+                            "Your classroom schedule is available.";
+                } else {
+                    successMessage =
+                            "Your equipment borrowing schedule is available.";
+                }
+
                 setAvailability(
                         true,
                         "✓ All resources are available",
-                        "Your selected reservation and equipment return period are available."
+                        successMessage
                 );
 
                 if (submitReservationButton != null) {
@@ -1586,9 +1859,23 @@ public class MakeReservationContentController {
             );
 
             if (cartItems.isEmpty()) {
+
+                reservation.setEquipmentBorrowDate(null);
+                reservation.setEquipmentBorrowTime(null);
+
                 reservation.setReturnDate(null);
                 reservation.setReturnTime(null);
+
             } else {
+
+                reservation.setEquipmentBorrowDate(
+                        equipmentBorrowDate
+                );
+
+                reservation.setEquipmentBorrowTime(
+                        equipmentBorrowTime
+                );
+
                 reservation.setReturnDate(returnDate);
                 reservation.setReturnTime(returnTime);
             }
@@ -1645,6 +1932,7 @@ public class MakeReservationContentController {
             return "Please select a classroom or add at least one equipment.";
         }
 
+        // Event date validation.
         if (reservationDate == null) {
             return "Please select a reservation date.";
         }
@@ -1653,6 +1941,7 @@ public class MakeReservationContentController {
             return "Reservation date cannot be in the past.";
         }
 
+        // Event time validation.
         if (startTime == null || endTime == null) {
             return "Please select start and end time.";
         }
@@ -1667,6 +1956,7 @@ public class MakeReservationContentController {
                     + "Please select a future time.";
         }
 
+        // Purpose validation.
         String purpose = purposeTextField != null
                 && purposeTextField.getText() != null
                 ? purposeTextField.getText().trim()
@@ -1680,7 +1970,16 @@ public class MakeReservationContentController {
             return "Purpose must not exceed 120 characters.";
         }
 
+        // Equipment borrowing and return validation.
         if (!cartItems.isEmpty()) {
+
+            if (equipmentBorrowDate == null) {
+                return "Please select an equipment borrow date.";
+            }
+
+            if (equipmentBorrowTime == null) {
+                return "Please select an equipment borrow time.";
+            }
 
             if (returnDate == null) {
                 return "Please select an equipment return date.";
@@ -1690,13 +1989,31 @@ public class MakeReservationContentController {
                 return "Please select an equipment return time.";
             }
 
-            if (returnDate.isBefore(reservationDate)) {
-                return "Return date cannot be before the reservation date.";
+            // Borrow date cannot be in the past.
+            if (equipmentBorrowDate.isBefore(LocalDate.now())) {
+                return "Equipment borrow date cannot be in the past.";
             }
 
-            LocalDateTime reservationEnd = LocalDateTime.of(
+            // Borrow time cannot already have passed today.
+            if (equipmentBorrowDate.equals(LocalDate.now())
+                    && equipmentBorrowTime.isBefore(LocalTime.now())) {
+                return "Equipment borrow time has already passed. "
+                        + "Please select a future time.";
+            }
+
+            LocalDateTime eventStart = LocalDateTime.of(
+                    reservationDate,
+                    startTime
+            );
+
+            LocalDateTime eventEnd = LocalDateTime.of(
                     reservationDate,
                     endTime
+            );
+
+            LocalDateTime equipmentBorrow = LocalDateTime.of(
+                    equipmentBorrowDate,
+                    equipmentBorrowTime
             );
 
             LocalDateTime equipmentReturn = LocalDateTime.of(
@@ -1704,9 +2021,19 @@ public class MakeReservationContentController {
                     returnTime
             );
 
-            if (equipmentReturn.isBefore(reservationEnd)) {
+            if (equipmentBorrow.isAfter(eventStart)) {
+                return "Equipment must be borrowed on or before "
+                        + "the reservation start date and time.";
+            }
+
+            if (equipmentReturn.isBefore(eventEnd)) {
                 return "Equipment must be returned on or after "
                         + "the reservation end date and time.";
+            }
+
+            if (!equipmentBorrow.isBefore(equipmentReturn)) {
+                return "Equipment return date and time must be "
+                        + "after the borrow date and time.";
             }
         }
 
@@ -1741,6 +2068,9 @@ public class MakeReservationContentController {
         startTime = null;
         endTime = null;
 
+        equipmentBorrowDate = null;
+        equipmentBorrowTime = null;
+
         returnDate = null;
         returnTime = null;
 
@@ -1754,6 +2084,14 @@ public class MakeReservationContentController {
 
         if (endTimeComboBox != null) {
             endTimeComboBox.setValue(null);
+        }
+
+        if (equipmentBorrowDatePicker != null) {
+            equipmentBorrowDatePicker.setValue(null);
+        }
+
+        if (equipmentBorrowTimeComboBox != null) {
+            equipmentBorrowTimeComboBox.setValue(null);
         }
 
         if (returnDatePicker != null) {
@@ -1773,7 +2111,10 @@ public class MakeReservationContentController {
         }
 
         rebuildEquipmentRows();
+
+        updateEquipmentBorrowDateRules();
         updateReturnDateRules();
+
         updateSummary();
         updatePurposeCounter();
 

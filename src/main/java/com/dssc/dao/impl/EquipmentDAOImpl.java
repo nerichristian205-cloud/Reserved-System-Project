@@ -1,3 +1,4 @@
+
 package com.dssc.dao.impl;
 
 import com.dssc.dao.EquipmentDAO;
@@ -119,9 +120,10 @@ public class EquipmentDAOImpl implements EquipmentDAO {
         return null;
     }
 
-    // Existing single-day availability method.
-    // Existing reservations are still checked using their full stored
-    // borrowing period, including multi-day return schedules.
+    // --------------------------------------------------
+    // LEGACY SINGLE-DAY AVAILABILITY
+    // --------------------------------------------------
+
     @Override
     public int getAvailableQuantity(
             int equipmentId,
@@ -139,31 +141,38 @@ public class EquipmentDAOImpl implements EquipmentDAO {
         );
     }
 
-    // New availability method for multi-day borrowing.
+    // --------------------------------------------------
+    // EQUIPMENT BORROWING-PERIOD AVAILABILITY
+    // --------------------------------------------------
+
     @Override
     public int getAvailableQuantity(
             int equipmentId,
-            LocalDate reservationDate,
-            LocalTime startTime,
+            LocalDate equipmentBorrowDate,
+            LocalTime equipmentBorrowTime,
             LocalDate returnDate,
             LocalTime returnTime
     ) throws SQLException {
 
         if (equipmentId <= 0
-                || reservationDate == null
-                || startTime == null
+                || equipmentBorrowDate == null
+                || equipmentBorrowTime == null
                 || returnDate == null
                 || returnTime == null) {
             return 0;
         }
 
-        LocalDateTime requestedStart =
-                LocalDateTime.of(reservationDate, startTime);
+        LocalDateTime requestedBorrow = LocalDateTime.of(
+                equipmentBorrowDate,
+                equipmentBorrowTime
+        );
 
-        LocalDateTime requestedReturn =
-                LocalDateTime.of(returnDate, returnTime);
+        LocalDateTime requestedReturn = LocalDateTime.of(
+                returnDate,
+                returnTime
+        );
 
-        if (!requestedStart.isBefore(requestedReturn)) {
+        if (!requestedBorrow.isBefore(requestedReturn)) {
             return 0;
         }
 
@@ -173,6 +182,15 @@ public class EquipmentDAOImpl implements EquipmentDAO {
                 WHERE equipment_id = ?
                 """;
 
+        /*
+         * Check overlapping equipment borrowing periods.
+         *
+         * Legacy reservations without equipment_borrow_date/time
+         * use the event reservation date and start time.
+         *
+         * Legacy reservations without return_date/time
+         * use the event reservation date and end time.
+         */
         String reservedSql = """
                 SELECT COALESCE(SUM(ri.quantity), 0)
                 FROM ReservationItem ri
@@ -180,8 +198,16 @@ public class EquipmentDAOImpl implements EquipmentDAO {
                     ON ri.reservation_id = r.reservation_id
                 WHERE ri.equipment_id = ?
                   AND r.status IN ('Pending', 'Approved')
-                  AND TIMESTAMP(r.reservation_date, r.start_time)
-                        < TIMESTAMP(?, ?)
+                  AND COALESCE(
+                        TIMESTAMP(
+                            r.equipment_borrow_date,
+                            r.equipment_borrow_time
+                        ),
+                        TIMESTAMP(
+                            r.reservation_date,
+                            r.start_time
+                        )
+                      ) < TIMESTAMP(?, ?)
                   AND COALESCE(
                         TIMESTAMP(r.return_date, r.return_time),
                         TIMESTAMP(r.reservation_date, r.end_time)
@@ -193,7 +219,7 @@ public class EquipmentDAOImpl implements EquipmentDAO {
             int totalQuantity;
             String status;
 
-            // Get total quantity and equipment status.
+            // Get equipment quantity and status.
             try (PreparedStatement statement =
                          connection.prepareStatement(equipmentSql)) {
 
@@ -213,7 +239,8 @@ public class EquipmentDAOImpl implements EquipmentDAO {
                 }
             }
 
-            if (!"Active".equalsIgnoreCase(status)) {
+            if (!"Active".equalsIgnoreCase(status)
+                    || totalQuantity <= 0) {
                 return 0;
             }
 
@@ -235,15 +262,15 @@ public class EquipmentDAOImpl implements EquipmentDAO {
                         Time.valueOf(returnTime)
                 );
 
-                // Requested start datetime.
+                // Requested borrow datetime.
                 statement.setDate(
                         4,
-                        Date.valueOf(reservationDate)
+                        Date.valueOf(equipmentBorrowDate)
                 );
 
                 statement.setTime(
                         5,
-                        Time.valueOf(startTime)
+                        Time.valueOf(equipmentBorrowTime)
                 );
 
                 try (ResultSet resultSet = statement.executeQuery()) {
@@ -260,13 +287,24 @@ public class EquipmentDAOImpl implements EquipmentDAO {
         }
     }
 
+    // --------------------------------------------------
+    // EQUIPMENT MANAGEMENT
+    // --------------------------------------------------
+
     @Override
     public boolean addEquipment(Equipment equipment) throws SQLException {
 
         String sql = """
                 INSERT INTO Equipment
-                (equipment_code, equipment_name, category_id,
-                 description, image_path, total_quantity, status)
+                (
+                    equipment_code,
+                    equipment_name,
+                    category_id,
+                    description,
+                    image_path,
+                    total_quantity,
+                    status
+                )
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """;
 
@@ -319,7 +357,10 @@ public class EquipmentDAOImpl implements EquipmentDAO {
     @Override
     public boolean deleteEquipment(int equipmentId) throws SQLException {
 
-        String sql = "DELETE FROM Equipment WHERE equipment_id = ?";
+        String sql = """
+                DELETE FROM Equipment
+                WHERE equipment_id = ?
+                """;
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -329,6 +370,10 @@ public class EquipmentDAOImpl implements EquipmentDAO {
             return statement.executeUpdate() > 0;
         }
     }
+
+    // --------------------------------------------------
+    // RESULT MAPPING
+    // --------------------------------------------------
 
     private Equipment mapResultSet(ResultSet resultSet)
             throws SQLException {

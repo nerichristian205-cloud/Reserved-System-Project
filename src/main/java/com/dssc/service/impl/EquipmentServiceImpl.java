@@ -1,3 +1,4 @@
+
 package com.dssc.service.impl;
 
 import com.dssc.dao.EquipmentDAO;
@@ -58,6 +59,10 @@ public class EquipmentServiceImpl implements EquipmentService {
         }
     }
 
+    // --------------------------------------------------
+    // LEGACY SINGLE-DAY AVAILABILITY
+    // --------------------------------------------------
+
     @Override
     public int getAvailableQuantity(
             int equipmentId,
@@ -81,30 +86,38 @@ public class EquipmentServiceImpl implements EquipmentService {
         }
     }
 
+    // --------------------------------------------------
+    // NEW EQUIPMENT BORROWING-PERIOD AVAILABILITY
+    // --------------------------------------------------
+
     @Override
     public int getAvailableQuantity(
             int equipmentId,
-            LocalDate reservationDate,
-            LocalTime startTime,
+            LocalDate equipmentBorrowDate,
+            LocalTime equipmentBorrowTime,
             LocalDate returnDate,
             LocalTime returnTime
     ) {
         try {
             return equipmentDAO.getAvailableQuantity(
                     equipmentId,
-                    reservationDate,
-                    startTime,
+                    equipmentBorrowDate,
+                    equipmentBorrowTime,
                     returnDate,
                     returnTime
             );
         } catch (SQLException e) {
             System.err.println(
-                    "Error checking equipment return-period availability: "
+                    "Error checking equipment borrowing-period availability: "
                             + e.getMessage()
             );
             return 0;
         }
     }
+
+    // --------------------------------------------------
+    // EQUIPMENT MANAGEMENT
+    // --------------------------------------------------
 
     @Override
     public boolean addEquipment(Equipment equipment) {
