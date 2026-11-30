@@ -12,8 +12,6 @@ import com.dssc.service.ReservationService;
 import com.dssc.service.impl.ClassroomServiceImpl;
 import com.dssc.service.impl.EquipmentServiceImpl;
 import com.dssc.service.impl.ReservationServiceImpl;
-import com.dssc.util.SessionManager;
-import com.dssc.view.dialog.ReservationSuccessDialog;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -36,7 +34,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
+
 
 import com.dssc.controller.auth.student.reservation.ReservationSubmissionManager;
 import com.dssc.controller.auth.student.reservation.ReservationAvailabilityManager;
@@ -113,11 +111,6 @@ public class MakeReservationContentController {
 
     private final Map<Integer, Equipment> equipmentCache =
             new LinkedHashMap<>();
-
-    // =========================================================
-    // RESERVATION DRAFT STATE
-    // =========================================================
-
 
     // =========================================================
     // FXML CONTROLS
