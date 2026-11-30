@@ -1,3 +1,4 @@
+
 package com.dssc.dao;
 
 import com.dssc.model.Reservation;
@@ -32,7 +33,7 @@ public interface ReservationDAO {
             int reviewedBy
     ) throws SQLException;
 
-    // Existing availability method kept for compatibility.
+    // Legacy availability method.
     boolean areResourcesAvailable(
             Integer classroomId,
             LocalDate reservationDate,
@@ -41,7 +42,7 @@ public interface ReservationDAO {
             List<ReservationItem> items
     ) throws SQLException;
 
-    // New availability method with equipment return schedule.
+    // Legacy method with return schedule.
     boolean areResourcesAvailable(
             Integer classroomId,
             LocalDate reservationDate,
@@ -52,7 +53,20 @@ public interface ReservationDAO {
             List<ReservationItem> items
     ) throws SQLException;
 
-    // Existing transaction-based availability method.
+    // New method with separate equipment borrowing schedule.
+    boolean areResourcesAvailable(
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate equipmentBorrowDate,
+            LocalTime equipmentBorrowTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
+            List<ReservationItem> items
+    ) throws SQLException;
+
+    // Legacy transaction-based availability method.
     boolean areResourcesAvailable(
             Connection connection,
             Integer classroomId,
@@ -62,13 +76,27 @@ public interface ReservationDAO {
             List<ReservationItem> items
     ) throws SQLException;
 
-    // New transaction-based availability method.
+    // Legacy transaction-based method with return schedule.
     boolean areResourcesAvailable(
             Connection connection,
             Integer classroomId,
             LocalDate reservationDate,
             LocalTime startTime,
             LocalTime endTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
+            List<ReservationItem> items
+    ) throws SQLException;
+
+    // New transaction-based method with independent equipment schedule.
+    boolean areResourcesAvailable(
+            Connection connection,
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate equipmentBorrowDate,
+            LocalTime equipmentBorrowTime,
             LocalDate returnDate,
             LocalTime returnTime,
             List<ReservationItem> items

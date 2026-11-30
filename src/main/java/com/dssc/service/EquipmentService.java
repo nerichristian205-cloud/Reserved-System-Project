@@ -1,3 +1,4 @@
+
 package com.dssc.service;
 
 import com.dssc.model.Equipment;
@@ -14,7 +15,7 @@ public interface EquipmentService {
 
     Equipment findByCode(String equipmentCode);
 
-    // Existing single-day availability method.
+    // Legacy single-day availability method.
     int getAvailableQuantity(
             int equipmentId,
             LocalDate reservationDate,
@@ -22,11 +23,11 @@ public interface EquipmentService {
             LocalTime endTime
     );
 
-    // New multi-day borrowing availability method.
+    // Independent equipment borrowing availability method.
     int getAvailableQuantity(
             int equipmentId,
-            LocalDate reservationDate,
-            LocalTime startTime,
+            LocalDate equipmentBorrowDate,
+            LocalTime equipmentBorrowTime,
             LocalDate returnDate,
             LocalTime returnTime
     );

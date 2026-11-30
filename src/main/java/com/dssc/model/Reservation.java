@@ -1,3 +1,4 @@
+
 package com.dssc.model;
 
 import java.time.LocalDate;
@@ -15,12 +16,21 @@ public class Reservation {
     private Integer classroomId;
     private String classroomName;
 
+    // Actual event schedule.
     private LocalDate reservationDate;
     private LocalTime startTime;
     private LocalTime endTime;
 
+    // Separate equipment borrowing schedule.
+    // These fields are NULL for classroom-only reservations.
+    private LocalDate equipmentBorrowDate;
+    private LocalTime equipmentBorrowTime;
+
+    // Equipment return schedule.
+    // These fields are NULL for classroom-only reservations.
     private LocalDate returnDate;
     private LocalTime returnTime;
+
     private String purpose;
 
     private String status;
@@ -139,6 +149,7 @@ public class Reservation {
         this.classroomName = classroomName;
     }
 
+    // Event reservation date.
     public LocalDate getReservationDate() {
         return reservationDate;
     }
@@ -147,6 +158,7 @@ public class Reservation {
         this.reservationDate = reservationDate;
     }
 
+    // Event start time.
     public LocalTime getStartTime() {
         return startTime;
     }
@@ -155,6 +167,7 @@ public class Reservation {
         this.startTime = startTime;
     }
 
+    // Event end time.
     public LocalTime getEndTime() {
         return endTime;
     }
@@ -163,6 +176,25 @@ public class Reservation {
         this.endTime = endTime;
     }
 
+    // Equipment borrow date.
+    public LocalDate getEquipmentBorrowDate() {
+        return equipmentBorrowDate;
+    }
+
+    public void setEquipmentBorrowDate(LocalDate equipmentBorrowDate) {
+        this.equipmentBorrowDate = equipmentBorrowDate;
+    }
+
+    // Equipment borrow time.
+    public LocalTime getEquipmentBorrowTime() {
+        return equipmentBorrowTime;
+    }
+
+    public void setEquipmentBorrowTime(LocalTime equipmentBorrowTime) {
+        this.equipmentBorrowTime = equipmentBorrowTime;
+    }
+
+    // Equipment return date.
     public LocalDate getReturnDate() {
         return returnDate;
     }
@@ -171,6 +203,7 @@ public class Reservation {
         this.returnDate = returnDate;
     }
 
+    // Equipment return time.
     public LocalTime getReturnTime() {
         return returnTime;
     }

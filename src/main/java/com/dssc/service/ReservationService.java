@@ -1,3 +1,4 @@
+
 package com.dssc.service;
 
 import com.dssc.model.AvailableTimeSlot;
@@ -24,7 +25,7 @@ public interface ReservationService {
             List<ReservationItem> items
     );
 
-    // Existing method retained for compatibility.
+    // Legacy availability method.
     boolean areResourcesAvailable(
             Integer classroomId,
             LocalDate reservationDate,
@@ -33,12 +34,25 @@ public interface ReservationService {
             List<ReservationItem> items
     );
 
-    // New method checks the complete equipment borrowing period.
+    // Legacy availability method with return schedule.
     boolean areResourcesAvailable(
             Integer classroomId,
             LocalDate reservationDate,
             LocalTime startTime,
             LocalTime endTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
+            List<ReservationItem> items
+    );
+
+    // New method with independent equipment borrowing schedule.
+    boolean areResourcesAvailable(
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate equipmentBorrowDate,
+            LocalTime equipmentBorrowTime,
             LocalDate returnDate,
             LocalTime returnTime,
             List<ReservationItem> items
