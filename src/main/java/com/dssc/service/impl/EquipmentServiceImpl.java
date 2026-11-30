@@ -1,4 +1,3 @@
-
 package com.dssc.service.impl;
 
 import com.dssc.dao.EquipmentDAO;
@@ -10,13 +9,17 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 public class EquipmentServiceImpl implements EquipmentService {
 
     private final EquipmentDAO equipmentDAO;
 
     public EquipmentServiceImpl(EquipmentDAO equipmentDAO) {
-        this.equipmentDAO = equipmentDAO;
+        this.equipmentDAO = Objects.requireNonNull(
+                equipmentDAO,
+                "equipmentDAO must not be null"
+        );
     }
 
     @Override
@@ -24,7 +27,9 @@ public class EquipmentServiceImpl implements EquipmentService {
         try {
             return equipmentDAO.getAllEquipment();
         } catch (SQLException e) {
-            System.err.println("Error retrieving equipment: " + e.getMessage());
+            System.err.println(
+                    "Error retrieving equipment: " + e.getMessage()
+            );
             return Collections.emptyList();
         }
     }
@@ -34,7 +39,9 @@ public class EquipmentServiceImpl implements EquipmentService {
         try {
             return equipmentDAO.findById(equipmentId);
         } catch (SQLException e) {
-            System.err.println("Error finding equipment by ID: " + e.getMessage());
+            System.err.println(
+                    "Error finding equipment by ID: " + e.getMessage()
+            );
             return null;
         }
     }
@@ -44,7 +51,9 @@ public class EquipmentServiceImpl implements EquipmentService {
         try {
             return equipmentDAO.findByCode(equipmentCode);
         } catch (SQLException e) {
-            System.err.println("Error finding equipment by code: " + e.getMessage());
+            System.err.println(
+                    "Error finding equipment by code: " + e.getMessage()
+            );
             return null;
         }
     }
@@ -64,7 +73,35 @@ public class EquipmentServiceImpl implements EquipmentService {
                     endTime
             );
         } catch (SQLException e) {
-            System.err.println("Error checking equipment availability: " + e.getMessage());
+            System.err.println(
+                    "Error checking equipment availability: "
+                            + e.getMessage()
+            );
+            return 0;
+        }
+    }
+
+    @Override
+    public int getAvailableQuantity(
+            int equipmentId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalDate returnDate,
+            LocalTime returnTime
+    ) {
+        try {
+            return equipmentDAO.getAvailableQuantity(
+                    equipmentId,
+                    reservationDate,
+                    startTime,
+                    returnDate,
+                    returnTime
+            );
+        } catch (SQLException e) {
+            System.err.println(
+                    "Error checking equipment return-period availability: "
+                            + e.getMessage()
+            );
             return 0;
         }
     }
@@ -74,7 +111,9 @@ public class EquipmentServiceImpl implements EquipmentService {
         try {
             return equipmentDAO.addEquipment(equipment);
         } catch (SQLException e) {
-            System.err.println("Error adding equipment: " + e.getMessage());
+            System.err.println(
+                    "Error adding equipment: " + e.getMessage()
+            );
             return false;
         }
     }
@@ -84,7 +123,9 @@ public class EquipmentServiceImpl implements EquipmentService {
         try {
             return equipmentDAO.updateEquipment(equipment);
         } catch (SQLException e) {
-            System.err.println("Error updating equipment: " + e.getMessage());
+            System.err.println(
+                    "Error updating equipment: " + e.getMessage()
+            );
             return false;
         }
     }
@@ -94,7 +135,9 @@ public class EquipmentServiceImpl implements EquipmentService {
         try {
             return equipmentDAO.deleteEquipment(equipmentId);
         } catch (SQLException e) {
-            System.err.println("Error deleting equipment: " + e.getMessage());
+            System.err.println(
+                    "Error deleting equipment: " + e.getMessage()
+            );
             return false;
         }
     }

@@ -18,7 +18,6 @@
 
     <children>
 
-        <!-- OUTER CONTAINER: TRANSPARENT + SHADOW -->
         <StackPane fx:id="dialogCard"
                    maxWidth="500.0"
                    prefWidth="500.0"
@@ -26,7 +25,6 @@
 
             <children>
 
-                <!-- ACTUAL WHITE CARD -->
                 <VBox fx:id="whiteCard"
                       alignment="TOP_CENTER"
                       spacing="13.0"
@@ -47,7 +45,6 @@
                                styleClass="dlg-icon-ring">
 
                         <children>
-
                             <StackPane maxHeight="54.0"
                                        maxWidth="54.0"
                                        minHeight="54.0"
@@ -55,16 +52,11 @@
                                        styleClass="dlg-icon-circle">
 
                                 <children>
-
                                     <Label text="i"
                                            styleClass="dlg-icon-text"/>
-
                                 </children>
-
                             </StackPane>
-
                         </children>
-
                     </StackPane>
 
                     <!-- TITLE -->
@@ -74,7 +66,6 @@
                         <VBox.margin>
                             <Insets top="3.0"/>
                         </VBox.margin>
-
                     </Label>
 
                     <!-- SUBTITLE -->
@@ -84,7 +75,6 @@
                         <VBox.margin>
                             <Insets top="2.0"/>
                         </VBox.margin>
-
                     </Label>
 
                     <!-- DETAILS CARD -->
@@ -108,7 +98,6 @@
                               styleClass="dlg-info-row">
 
                             <children>
-
                                 <Label text="Reservation ID"
                                        styleClass="dlg-key"/>
 
@@ -116,9 +105,7 @@
 
                                 <Label fx:id="lblReservationId"
                                        styleClass="dlg-value"/>
-
                             </children>
-
                         </HBox>
 
                         <!-- CLASSROOM -->
@@ -126,7 +113,6 @@
                               styleClass="dlg-info-row">
 
                             <children>
-
                                 <Label text="Classroom"
                                        styleClass="dlg-key"/>
 
@@ -134,9 +120,7 @@
 
                                 <Label fx:id="lblClassroom"
                                        styleClass="dlg-value"/>
-
                             </children>
-
                         </HBox>
 
                         <!-- EQUIPMENT -->
@@ -144,7 +128,6 @@
                               styleClass="dlg-info-row">
 
                             <children>
-
                                 <Label text="Equipment"
                                        styleClass="dlg-key"/>
 
@@ -154,17 +137,14 @@
                                        maxWidth="300.0"
                                        wrapText="true"
                                        styleClass="dlg-value"/>
-
                             </children>
-
                         </HBox>
 
-                        <!-- DATE -->
+                        <!-- RESERVATION DATE -->
                         <HBox alignment="CENTER_LEFT"
                               styleClass="dlg-info-row">
 
                             <children>
-
                                 <Label text="Date"
                                        styleClass="dlg-key"/>
 
@@ -172,17 +152,14 @@
 
                                 <Label fx:id="lblDate"
                                        styleClass="dlg-value"/>
-
                             </children>
-
                         </HBox>
 
-                        <!-- TIME -->
+                        <!-- RESERVATION TIME -->
                         <HBox alignment="CENTER_LEFT"
                               styleClass="dlg-info-row">
 
                             <children>
-
                                 <Label text="Time"
                                        styleClass="dlg-key"/>
 
@@ -190,9 +167,24 @@
 
                                 <Label fx:id="lblTime"
                                        styleClass="dlg-value"/>
-
                             </children>
+                        </HBox>
 
+                        <!-- EQUIPMENT RETURN SCHEDULE -->
+                        <HBox alignment="CENTER_LEFT"
+                              styleClass="dlg-info-row">
+
+                            <children>
+                                <Label text="Return Schedule"
+                                       styleClass="dlg-key"/>
+
+                                <Region HBox.hgrow="ALWAYS"/>
+
+                                <Label fx:id="lblReturnSchedule"
+                                       maxWidth="230.0"
+                                       wrapText="true"
+                                       styleClass="dlg-value"/>
+                            </children>
                         </HBox>
 
                         <!-- STATUS -->
@@ -200,7 +192,6 @@
                               styleClass="dlg-info-row">
 
                             <children>
-
                                 <Label text="Status"
                                        styleClass="dlg-key"/>
 
@@ -211,9 +202,7 @@
                                        minWidth="112.0"
                                        prefWidth="112.0"
                                        styleClass="dlg-status-badge"/>
-
                             </children>
-
                         </HBox>
 
                         <!-- DIVIDER -->
@@ -226,7 +215,6 @@
                                 <Insets top="12.0"
                                         bottom="14.0"/>
                             </VBox.margin>
-
                         </Region>
 
                         <!-- PURPOSE -->
@@ -241,7 +229,6 @@
                             <VBox.margin>
                                 <Insets top="8.0"/>
                             </VBox.margin>
-
                         </Label>
 
                     </VBox>
@@ -258,12 +245,11 @@
                         <VBox.margin>
                             <Insets top="11.0"/>
                         </VBox.margin>
-
                     </Button>
 
                 </VBox>
 
-                <!-- X BUTTON: SEPARATE FROM WHITE CARD -->
+                <!-- CLOSE ICON -->
                 <Button fx:id="btnCloseIcon"
                         maxHeight="36.0"
                         maxWidth="36.0"
@@ -279,21 +265,16 @@
                     </StackPane.margin>
 
                     <graphic>
-
                         <SVGPath content="M0,0 L16,16 M16,0 L0,16"
                                  fill="TRANSPARENT"
                                  stroke="#7687A4"
                                  strokeLineCap="ROUND"
                                  strokeWidth="2.0"/>
-
                     </graphic>
-
                 </Button>
 
             </children>
-
         </StackPane>
 
     </children>
-
 </StackPane>

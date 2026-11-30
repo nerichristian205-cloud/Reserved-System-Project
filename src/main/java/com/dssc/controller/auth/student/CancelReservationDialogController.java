@@ -19,13 +19,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-/**
- * Controls the Cancel Reservation confirmation popup.
- *
- * This controller only handles presentation and confirmation.
- * The database operation is delegated to the cancellation service
- * from MyReservationsContentController.
- */
 public class CancelReservationDialogController {
 
     @FXML private StackPane dialogCard;
@@ -37,19 +30,27 @@ public class CancelReservationDialogController {
     @FXML private Label lblEquipment;
     @FXML private Label lblDate;
     @FXML private Label lblTime;
+    @FXML private Label lblReturnSchedule;
     @FXML private Label lblStatus;
     @FXML private Label lblPurpose;
 
     private boolean confirmed;
 
     private final DateTimeFormatter dateFormatter =
-            DateTimeFormatter.ofPattern("MMM dd, yyyy", Locale.ENGLISH);
+            DateTimeFormatter.ofPattern(
+                    "MMM dd, yyyy",
+                    Locale.ENGLISH
+            );
 
     private final DateTimeFormatter timeFormatter =
-            DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
+            DateTimeFormatter.ofPattern(
+                    "h:mm a",
+                    Locale.ENGLISH
+            );
 
     @FXML
     public void initialize() {
+
         confirmed = false;
 
         if (dialogCard != null) {
@@ -57,11 +58,19 @@ public class CancelReservationDialogController {
         }
 
         if (whiteCard != null) {
+
             whiteCard.setMaxHeight(Region.USE_PREF_SIZE);
 
             Rectangle roundedClip = new Rectangle();
-            roundedClip.widthProperty().bind(whiteCard.widthProperty());
-            roundedClip.heightProperty().bind(whiteCard.heightProperty());
+
+            roundedClip.widthProperty().bind(
+                    whiteCard.widthProperty()
+            );
+
+            roundedClip.heightProperty().bind(
+                    whiteCard.heightProperty()
+            );
+
             roundedClip.setArcWidth(48);
             roundedClip.setArcHeight(48);
 
@@ -73,14 +82,11 @@ public class CancelReservationDialogController {
         }
     }
 
-    /**
-     * Populates every field using the selected reservation record
-     * and its ReservationItem records loaded from the database.
-     */
     public void setReservationDetails(
             Reservation reservation,
             List<ReservationItem> equipmentItems
     ) {
+
         if (reservation == null) {
             clearDetails();
             return;
@@ -91,14 +97,21 @@ public class CancelReservationDialogController {
         );
 
         String classroom = reservation.getClassroomName();
+
         lblClassroom.setText(
                 classroom == null || classroom.isBlank()
                         ? "Equipment-only reservation"
                         : classroom.trim()
         );
 
-        lblEquipment.setText(formatEquipment(equipmentItems));
-        lblDate.setText(formatDate(reservation.getReservationDate()));
+        lblEquipment.setText(
+                formatEquipment(equipmentItems)
+        );
+
+        lblDate.setText(
+                formatDate(reservation.getReservationDate())
+        );
+
         lblTime.setText(
                 formatSchedule(
                         reservation.getStartTime(),
@@ -106,31 +119,36 @@ public class CancelReservationDialogController {
                 )
         );
 
+        lblReturnSchedule.setText(
+                formatReturnSchedule(
+                        reservation.getReturnDate(),
+                        reservation.getReturnTime(),
+                        equipmentItems
+                )
+        );
+
         setStatus(reservation.getStatus());
 
-        /*
-         * The current project does not yet store a purpose:
-         * MakeReservationContent.fxml has no Purpose input,
-         * Reservation has no purpose property, and ReservationDAOImpl
-         * does not insert/map a purpose column.
-         *
-         * Keep the field honest until that part of the reservation flow
-         * and the database schema are implemented.
-         */
-        lblPurpose.setText("-");
+        lblPurpose.setText(
+                safeText(reservation.getPurpose())
+        );
     }
 
     private void clearDetails() {
+
         lblReservationId.setText("-");
         lblClassroom.setText("-");
         lblEquipment.setText("No equipment");
         lblDate.setText("-");
         lblTime.setText("-");
+        lblReturnSchedule.setText("-");
         lblPurpose.setText("-");
+
         setStatus("Unknown");
     }
 
     private String formatEquipment(List<ReservationItem> items) {
+
         if (items == null || items.isEmpty()) {
             return "No equipment";
         }
@@ -146,7 +164,9 @@ public class CancelReservationDialogController {
     }
 
     private String formatDate(LocalDate date) {
-        return date == null ? "-" : date.format(dateFormatter);
+        return date == null
+                ? "-"
+                : date.format(dateFormatter);
     }
 
     private String formatSchedule(
@@ -162,13 +182,34 @@ public class CancelReservationDialogController {
                 + end.format(timeFormatter);
     }
 
+    private String formatReturnSchedule(
+            LocalDate date,
+            LocalTime time,
+            List<ReservationItem> equipmentItems
+    ) {
+
+        if (equipmentItems == null || equipmentItems.isEmpty()) {
+            return "Not applicable";
+        }
+
+        if (date == null || time == null) {
+            return "Not recorded";
+        }
+
+        return date.format(dateFormatter)
+                + " · "
+                + time.format(timeFormatter);
+    }
+
     private void setStatus(String status) {
+
         String displayStatus =
                 status == null || status.isBlank()
                         ? "Unknown"
                         : status.trim();
 
         lblStatus.setText(displayStatus);
+
         lblStatus.getStyleClass().removeAll(
                 "cancel-status-pending",
                 "cancel-status-approved",
@@ -215,12 +256,15 @@ public class CancelReservationDialogController {
     }
 
     private void closeWindow() {
+
         if (lblReservationId == null
                 || lblReservationId.getScene() == null) {
             return;
         }
 
-        Window window = lblReservationId.getScene().getWindow();
+        Window window =
+                lblReservationId.getScene().getWindow();
+
         if (window != null) {
             window.hide();
         }

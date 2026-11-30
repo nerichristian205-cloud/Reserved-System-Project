@@ -1,4 +1,3 @@
-
 package com.dssc.dao;
 
 import com.dssc.model.Equipment;
@@ -16,7 +15,22 @@ public interface EquipmentDAO {
 
     Equipment findByCode(String equipmentCode) throws SQLException;
 
-    int getAvailableQuantity(int equipmentId, LocalDate reservationDate, LocalTime startTime, LocalTime endTime) throws SQLException;
+    // Existing single-day availability method.
+    int getAvailableQuantity(
+            int equipmentId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime
+    ) throws SQLException;
+
+    // New availability method for multi-day borrowing.
+    int getAvailableQuantity(
+            int equipmentId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalDate returnDate,
+            LocalTime returnTime
+    ) throws SQLException;
 
     boolean addEquipment(Equipment equipment) throws SQLException;
 

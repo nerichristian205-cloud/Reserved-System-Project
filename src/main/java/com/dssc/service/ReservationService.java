@@ -1,15 +1,13 @@
-
 package com.dssc.service;
 
+import com.dssc.model.AvailableTimeSlot;
 import com.dssc.model.Reservation;
 import com.dssc.model.ReservationItem;
-import com.dssc.model.AvailableTimeSlot;
 
-
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
-import java.sql.SQLException;
 
 public interface ReservationService {
 
@@ -25,8 +23,8 @@ public interface ReservationService {
             Reservation reservation,
             List<ReservationItem> items
     );
-    // Checks if the selected classroom and equipment
-    // are available for the requested date and time
+
+    // Existing method retained for compatibility.
     boolean areResourcesAvailable(
             Integer classroomId,
             LocalDate reservationDate,
@@ -35,13 +33,22 @@ public interface ReservationService {
             List<ReservationItem> items
     );
 
-    // Kinukuha ang occupied reservations sa selected classroom at date
+    // New method checks the complete equipment borrowing period.
+    boolean areResourcesAvailable(
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
+            List<ReservationItem> items
+    );
+
     List<Reservation> getReservationsByClassroomAndDate(
             int classroomId,
             LocalDate reservationDate
     ) throws SQLException;
 
-    // Kinukuwenta ang available time ranges sa selected classroom at date
     List<AvailableTimeSlot> getAvailableTimeSlots(
             int classroomId,
             LocalDate reservationDate,

@@ -146,6 +146,20 @@
                         <HBox alignment="CENTER_LEFT"
                               styleClass="cancel-info-row">
                             <children>
+                                <Label text="Return Schedule"
+                                       styleClass="cancel-key"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="lblReturnSchedule"
+                                       text="-"
+                                       maxWidth="250.0"
+                                       wrapText="true"
+                                       styleClass="cancel-value"/>
+                            </children>
+                        </HBox>
+
+                        <HBox alignment="CENTER_LEFT"
+                              styleClass="cancel-info-row">
+                            <children>
                                 <Label text="Status"
                                        styleClass="cancel-key"/>
                                 <Region HBox.hgrow="ALWAYS"/>

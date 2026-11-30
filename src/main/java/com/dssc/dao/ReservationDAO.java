@@ -1,16 +1,13 @@
-
 package com.dssc.dao;
 
 import com.dssc.model.Reservation;
 import com.dssc.model.ReservationItem;
 
-
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.List;
 import java.time.LocalDate;
 import java.time.LocalTime;
-
+import java.util.List;
 
 public interface ReservationDAO {
 
@@ -35,8 +32,7 @@ public interface ReservationDAO {
             int reviewedBy
     ) throws SQLException;
 
-    // Checks resource availability using an existing transaction connection
-
+    // Existing availability method kept for compatibility.
     boolean areResourcesAvailable(
             Integer classroomId,
             LocalDate reservationDate,
@@ -45,7 +41,18 @@ public interface ReservationDAO {
             List<ReservationItem> items
     ) throws SQLException;
 
+    // New availability method with equipment return schedule.
+    boolean areResourcesAvailable(
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
+            List<ReservationItem> items
+    ) throws SQLException;
 
+    // Existing transaction-based availability method.
     boolean areResourcesAvailable(
             Connection connection,
             Integer classroomId,
@@ -55,10 +62,20 @@ public interface ReservationDAO {
             List<ReservationItem> items
     ) throws SQLException;
 
-    // Kinukuha ang reservations ng classroom sa napiling date
+    // New transaction-based availability method.
+    boolean areResourcesAvailable(
+            Connection connection,
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
+            List<ReservationItem> items
+    ) throws SQLException;
+
     List<Reservation> getReservationsByClassroomAndDate(
             int classroomId,
             LocalDate reservationDate
     ) throws SQLException;
-    
 }

@@ -1,4 +1,3 @@
-
 package com.dssc.controller.auth.student;
 
 import com.dssc.model.Reservation;
@@ -13,6 +12,8 @@ import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Window;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -21,82 +22,46 @@ import java.util.stream.Collectors;
 
 public class ViewReservationDetailsController {
 
-    // =====================================================
-    // FXML COMPONENTS
-    // =====================================================
+    @FXML private StackPane overlay;
+    @FXML private StackPane dialogCard;
+    @FXML private VBox whiteCard;
+    @FXML private VBox detailsBox;
 
-    @FXML
-    private StackPane overlay;
+    @FXML private Label lblReservationId;
+    @FXML private Label lblClassroom;
+    @FXML private Label lblEquipment;
+    @FXML private Label lblDate;
+    @FXML private Label lblTime;
+    @FXML private Label lblReturnSchedule;
+    @FXML private Label lblStatus;
+    @FXML private Label lblPurpose;
 
-    @FXML
-    private StackPane dialogCard;
-
-    @FXML
-    private VBox whiteCard;
-
-    @FXML
-    private VBox detailsBox;
-
-    @FXML
-    private Label lblReservationId;
-
-    @FXML
-    private Label lblClassroom;
-
-    @FXML
-    private Label lblEquipment;
-
-    @FXML
-    private Label lblDate;
-
-    @FXML
-    private Label lblTime;
-
-    @FXML
-    private Label lblStatus;
-
-    @FXML
-    private Label lblPurpose;
-
-    @FXML
-    private Button btnClose;
-
-    @FXML
-    private Button btnCloseIcon;
-
-
-    // =====================================================
-    // FORMATTERS
-    // =====================================================
+    @FXML private Button btnClose;
+    @FXML private Button btnCloseIcon;
 
     private final DateTimeFormatter dateFormatter =
-            DateTimeFormatter.ofPattern("MMM dd, yyyy");
+            DateTimeFormatter.ofPattern(
+                    "MMM dd, yyyy",
+                    Locale.ENGLISH
+            );
 
     private final DateTimeFormatter timeFormatter =
-            DateTimeFormatter.ofPattern("h:mm a");
-
-
-    // =====================================================
-    // INITIALIZATION
-    // =====================================================
+            DateTimeFormatter.ofPattern(
+                    "h:mm a",
+                    Locale.ENGLISH
+            );
 
     @FXML
     public void initialize() {
 
-        // Content-based dialog height
         if (dialogCard != null) {
-            dialogCard.setMaxHeight(
-                    Region.USE_PREF_SIZE
-            );
+            dialogCard.setMaxHeight(Region.USE_PREF_SIZE);
         }
 
         if (whiteCard != null) {
 
-            whiteCard.setMaxHeight(
-                    Region.USE_PREF_SIZE
-            );
+            whiteCard.setMaxHeight(Region.USE_PREF_SIZE);
 
-            // Rounded clipping of the actual white card
             Rectangle roundedClip = new Rectangle();
 
             roundedClip.widthProperty().bind(
@@ -114,22 +79,16 @@ public class ViewReservationDetailsController {
         }
 
         if (detailsBox != null) {
-            detailsBox.setMaxHeight(
-                    Region.USE_PREF_SIZE
-            );
+            detailsBox.setMaxHeight(Region.USE_PREF_SIZE);
         }
 
         clearDetails();
     }
 
-
-    // =====================================================
-    // POPULATE DETAILS FROM DATABASE RECORDS
-    // =====================================================
-
     public void setReservationDetails(
             Reservation reservation,
-            List<ReservationItem> equipmentItems) {
+            List<ReservationItem> equipmentItems
+    ) {
 
         if (reservation == null) {
             clearDetails();
@@ -140,8 +99,12 @@ public class ViewReservationDetailsController {
                 safeText(reservation.getReservationCode())
         );
 
+        String classroom = reservation.getClassroomName();
+
         lblClassroom.setText(
-                safeText(reservation.getClassroomName())
+                classroom == null || classroom.isBlank()
+                        ? "Equipment-only reservation"
+                        : classroom.trim()
         );
 
         lblEquipment.setText(
@@ -159,24 +122,25 @@ public class ViewReservationDetailsController {
                 )
         );
 
+        lblReturnSchedule.setText(
+                formatReturnSchedule(
+                        reservation.getReturnDate(),
+                        reservation.getReturnTime(),
+                        equipmentItems
+                )
+        );
+
         setStatus(reservation.getStatus());
 
-        // Purpose is not currently available
-        // in the Reservation model.
-        lblPurpose.setText("-");
+        lblPurpose.setText(
+                safeText(reservation.getPurpose())
+        );
     }
 
-
-    // =====================================================
-    // FORMAT EQUIPMENT RECORDS
-    // =====================================================
-
     private String formatEquipment(
-            List<ReservationItem> equipmentItems) {
-
-        if (equipmentItems == null
-                || equipmentItems.isEmpty()) {
-
+            List<ReservationItem> equipmentItems
+    ) {
+        if (equipmentItems == null || equipmentItems.isEmpty()) {
             return "No equipment";
         }
 
@@ -190,33 +154,17 @@ public class ViewReservationDetailsController {
                 .collect(Collectors.joining(", "));
     }
 
-
-    // =====================================================
-    // FORMAT DATE
-    // =====================================================
-
-    private String formatDate(
-            java.time.LocalDate date) {
-
-        if (date == null) {
-            return "-";
-        }
-
-        return date.format(dateFormatter);
+    private String formatDate(LocalDate date) {
+        return date == null
+                ? "-"
+                : date.format(dateFormatter);
     }
 
-
-    // =====================================================
-    // FORMAT TIME
-    // =====================================================
-
     private String formatSchedule(
-            java.time.LocalTime startTime,
-            java.time.LocalTime endTime) {
-
-        if (startTime == null
-                || endTime == null) {
-
+            LocalTime startTime,
+            LocalTime endTime
+    ) {
+        if (startTime == null || endTime == null) {
             return "-";
         }
 
@@ -225,10 +173,23 @@ public class ViewReservationDetailsController {
                 + endTime.format(timeFormatter);
     }
 
+    private String formatReturnSchedule(
+            LocalDate date,
+            LocalTime time,
+            List<ReservationItem> equipmentItems
+    ) {
+        if (equipmentItems == null || equipmentItems.isEmpty()) {
+            return "Not applicable";
+        }
 
-    // =====================================================
-    // STATUS BADGE
-    // =====================================================
+        if (date == null || time == null) {
+            return "Not recorded";
+        }
+
+        return date.format(dateFormatter)
+                + " · "
+                + time.format(timeFormatter);
+    }
 
     private void setStatus(String status) {
 
@@ -251,36 +212,15 @@ public class ViewReservationDetailsController {
         );
     }
 
+    private String getStatusStyleClass(String status) {
 
-    // =====================================================
-    // STATUS STYLE
-    // =====================================================
-
-    private String getStatusStyleClass(
-            String status) {
-
-        return switch (
-                status.toLowerCase(Locale.ROOT)
-                ) {
-
-            case "pending" ->
-                    "dlg-badge-pending";
-
-            case "approved" ->
-                    "dlg-badge-approved";
-
-            case "rejected" ->
-                    "dlg-badge-rejected";
-
-            default ->
-                    "dlg-badge-unknown";
+        return switch (status.toLowerCase(Locale.ROOT)) {
+            case "pending" -> "dlg-badge-pending";
+            case "approved" -> "dlg-badge-approved";
+            case "rejected" -> "dlg-badge-rejected";
+            default -> "dlg-badge-unknown";
         };
     }
-
-
-    // =====================================================
-    // CLEAR DETAILS
-    // =====================================================
 
     private void clearDetails() {
 
@@ -304,6 +244,10 @@ public class ViewReservationDetailsController {
             lblTime.setText("-");
         }
 
+        if (lblReturnSchedule != null) {
+            lblReturnSchedule.setText("-");
+        }
+
         if (lblPurpose != null) {
             lblPurpose.setText("-");
         }
@@ -313,22 +257,11 @@ public class ViewReservationDetailsController {
         }
     }
 
-
-    // =====================================================
-    // SAFE TEXT
-    // =====================================================
-
     private String safeText(String value) {
-
         return value == null || value.isBlank()
                 ? "-"
                 : value.trim();
     }
-
-
-    // =====================================================
-    // CLOSE DIALOG
-    // =====================================================
 
     @FXML
     private void handleClose() {
@@ -338,8 +271,7 @@ public class ViewReservationDetailsController {
             return;
         }
 
-        Window window =
-                overlay.getScene().getWindow();
+        Window window = overlay.getScene().getWindow();
 
         if (window != null) {
             window.hide();

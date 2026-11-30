@@ -14,7 +14,22 @@ public interface EquipmentService {
 
     Equipment findByCode(String equipmentCode);
 
-    int getAvailableQuantity(int equipmentId, LocalDate reservationDate, LocalTime startTime, LocalTime endTime );
+    // Existing single-day availability method.
+    int getAvailableQuantity(
+            int equipmentId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime
+    );
+
+    // New multi-day borrowing availability method.
+    int getAvailableQuantity(
+            int equipmentId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalDate returnDate,
+            LocalTime returnTime
+    );
 
     boolean addEquipment(Equipment equipment);
 

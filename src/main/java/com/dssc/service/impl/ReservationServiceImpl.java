@@ -1,21 +1,21 @@
-
 package com.dssc.service.impl;
 
 import com.dssc.dao.ReservationDAO;
 import com.dssc.dao.ReservationItemDAO;
 import com.dssc.database.DatabaseConnection;
+import com.dssc.model.AvailableTimeSlot;
 import com.dssc.model.Reservation;
 import com.dssc.model.ReservationItem;
 import com.dssc.service.ReservationService;
-import com.dssc.model.AvailableTimeSlot;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.List;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
-
+import java.util.List;
+import java.util.Objects;
 
 public class ReservationServiceImpl implements ReservationService {
 
@@ -26,8 +26,15 @@ public class ReservationServiceImpl implements ReservationService {
             ReservationDAO reservationDAO,
             ReservationItemDAO reservationItemDAO
     ) {
-        this.reservationDAO = reservationDAO;
-        this.reservationItemDAO = reservationItemDAO;
+        this.reservationDAO = Objects.requireNonNull(
+                reservationDAO,
+                "reservationDAO must not be null"
+        );
+
+        this.reservationItemDAO = Objects.requireNonNull(
+                reservationItemDAO,
+                "reservationItemDAO must not be null"
+        );
     }
 
     @Override
@@ -35,7 +42,9 @@ public class ReservationServiceImpl implements ReservationService {
         try {
             return reservationDAO.getAllReservations();
         } catch (SQLException e) {
-            System.err.println("Error retrieving reservations: " + e.getMessage());
+            System.err.println(
+                    "Error retrieving reservations: " + e.getMessage()
+            );
             return List.of();
         }
     }
@@ -45,7 +54,9 @@ public class ReservationServiceImpl implements ReservationService {
         try {
             return reservationDAO.getReservationsByUserId(userId);
         } catch (SQLException e) {
-            System.err.println("Error retrieving user reservations: " + e.getMessage());
+            System.err.println(
+                    "Error retrieving user reservations: " + e.getMessage()
+            );
             return List.of();
         }
     }
@@ -55,7 +66,9 @@ public class ReservationServiceImpl implements ReservationService {
         try {
             return reservationDAO.findById(reservationId);
         } catch (SQLException e) {
-            System.err.println("Error finding reservation: " + e.getMessage());
+            System.err.println(
+                    "Error finding reservation: " + e.getMessage()
+            );
             return null;
         }
     }
@@ -65,7 +78,9 @@ public class ReservationServiceImpl implements ReservationService {
         try {
             return reservationDAO.findByCode(reservationCode);
         } catch (SQLException e) {
-            System.err.println("Error finding reservation code: " + e.getMessage());
+            System.err.println(
+                    "Error finding reservation code: " + e.getMessage()
+            );
             return null;
         }
     }
@@ -75,6 +90,15 @@ public class ReservationServiceImpl implements ReservationService {
             Reservation reservation,
             List<ReservationItem> items
     ) {
+        if (!isValidReservation(reservation, items)) {
+            return false;
+        }
+
+        reservation.setPurpose(reservation.getPurpose().trim());
+
+        List<ReservationItem> safeItems =
+                items == null ? List.of() : new ArrayList<>(items);
+
         try (Connection connection = DatabaseConnection.getConnection()) {
 
             boolean originalAutoCommit = connection.getAutoCommit();
@@ -82,15 +106,18 @@ public class ReservationServiceImpl implements ReservationService {
             try {
                 connection.setAutoCommit(false);
 
-                // Final availability check before saving reservation
-                boolean available = reservationDAO.areResourcesAvailable(
-                        connection,
-                        reservation.getClassroomId(),
-                        reservation.getReservationDate(),
-                        reservation.getStartTime(),
-                        reservation.getEndTime(),
-                        items
-                );
+                // Final resource availability check inside the transaction.
+                boolean available =
+                        reservationDAO.areResourcesAvailable(
+                                connection,
+                                reservation.getClassroomId(),
+                                reservation.getReservationDate(),
+                                reservation.getStartTime(),
+                                reservation.getEndTime(),
+                                reservation.getReturnDate(),
+                                reservation.getReturnTime(),
+                                safeItems
+                        );
 
                 if (!available) {
                     connection.rollback();
@@ -98,21 +125,25 @@ public class ReservationServiceImpl implements ReservationService {
                 }
 
                 int reservationId =
-                        reservationDAO.addReservation(connection, reservation);
+                        reservationDAO.addReservation(
+                                connection,
+                                reservation
+                        );
 
                 boolean itemsSaved =
                         reservationItemDAO.addReservationItems(
                                 connection,
                                 reservationId,
-                                items
+                                safeItems
                         );
 
                 if (!itemsSaved) {
-                    throw new SQLException("Failed to save reservation items.");
+                    throw new SQLException(
+                            "Failed to save reservation items."
+                    );
                 }
 
                 connection.commit();
-
                 return true;
 
             } catch (SQLException e) {
@@ -134,7 +165,8 @@ public class ReservationServiceImpl implements ReservationService {
                     connection.setAutoCommit(originalAutoCommit);
                 } catch (SQLException e) {
                     System.err.println(
-                            "Error restoring connection settings: " + e.getMessage()
+                            "Error restoring connection settings: "
+                                    + e.getMessage()
                     );
                 }
             }
@@ -147,6 +179,63 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
+    private boolean isValidReservation(
+            Reservation reservation,
+            List<ReservationItem> items
+    ) {
+        if (reservation == null) {
+            return false;
+        }
+
+        if (reservation.getReservationCode() == null
+                || reservation.getReservationCode().isBlank()) {
+            return false;
+        }
+
+        if (reservation.getPurpose() == null
+                || reservation.getPurpose().isBlank()
+                || reservation.getPurpose().trim().length() > 120) {
+            return false;
+        }
+
+        if (reservation.getReservationDate() == null
+                || reservation.getStartTime() == null
+                || reservation.getEndTime() == null) {
+            return false;
+        }
+
+        if (!reservation.getStartTime().isBefore(
+                reservation.getEndTime()
+        )) {
+            return false;
+        }
+
+        if (items != null && !items.isEmpty()) {
+
+            if (reservation.getReturnDate() == null
+                    || reservation.getReturnTime() == null) {
+                return false;
+            }
+
+            LocalDateTime reservationEnd = LocalDateTime.of(
+                    reservation.getReservationDate(),
+                    reservation.getEndTime()
+            );
+
+            LocalDateTime equipmentReturn = LocalDateTime.of(
+                    reservation.getReturnDate(),
+                    reservation.getReturnTime()
+            );
+
+            if (equipmentReturn.isBefore(reservationEnd)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Existing availability method retained for compatibility.
     @Override
     public boolean areResourcesAvailable(
             Integer classroomId,
@@ -155,10 +244,7 @@ public class ReservationServiceImpl implements ReservationService {
             LocalTime endTime,
             List<ReservationItem> items
     ) {
-
         try {
-
-            // Forward the availability check to the DAO
             return reservationDAO.areResourcesAvailable(
                     classroomId,
                     reservationDate,
@@ -166,21 +252,44 @@ public class ReservationServiceImpl implements ReservationService {
                     endTime,
                     items
             );
-
         } catch (SQLException e) {
-
-            // Log database error for debugging
             System.err.println(
                     "Error checking resource availability: "
                             + e.getMessage()
             );
-
-            // Treat database errors as unavailable
-            // to prevent submitting unchecked reservations
             return false;
         }
     }
 
+    // New availability method using the complete equipment return period.
+    @Override
+    public boolean areResourcesAvailable(
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
+            List<ReservationItem> items
+    ) {
+        try {
+            return reservationDAO.areResourcesAvailable(
+                    classroomId,
+                    reservationDate,
+                    startTime,
+                    endTime,
+                    returnDate,
+                    returnTime,
+                    items
+            );
+        } catch (SQLException e) {
+            System.err.println(
+                    "Error checking resource availability: "
+                            + e.getMessage()
+            );
+            return false;
+        }
+    }
 
     @Override
     public List<Reservation> getReservationsByClassroomAndDate(
@@ -188,8 +297,6 @@ public class ReservationServiceImpl implements ReservationService {
             LocalDate reservationDate
     ) throws SQLException {
 
-        // I-forward ang request sa DAO
-        // Kapag may database error, ipapasa ito sa caller
         return reservationDAO.getReservationsByClassroomAndDate(
                 classroomId,
                 reservationDate
@@ -204,55 +311,52 @@ public class ReservationServiceImpl implements ReservationService {
             LocalTime closingTime
     ) throws SQLException {
 
-        // Lalagyan ng available time slots
         List<AvailableTimeSlot> availableSlots = new ArrayList<>();
 
-        // I-validate ang operating hours
-        if (openingTime == null
+        if (reservationDate == null
+                || openingTime == null
                 || closingTime == null
                 || !openingTime.isBefore(closingTime)) {
             return availableSlots;
         }
 
-        // Kunin ang occupied reservations sa selected classroom at date
         List<Reservation> reservations =
                 getReservationsByClassroomAndDate(
                         classroomId,
                         reservationDate
                 );
 
-        // Simula ng available time range
         LocalTime currentTime = openingTime;
 
-        // I-process ang reservations ayon sa start time
         for (Reservation reservation : reservations) {
 
-            LocalTime reservationStart = reservation.getStartTime();
-            LocalTime reservationEnd = reservation.getEndTime();
+            LocalTime reservationStart =
+                    reservation.getStartTime();
 
-            // I-ignore ang invalid reservation time
+            LocalTime reservationEnd =
+                    reservation.getEndTime();
+
             if (reservationStart == null
                     || reservationEnd == null
                     || !reservationStart.isBefore(reservationEnd)) {
                 continue;
             }
 
-            // I-ignore ang reservation na outside operating hours
             if (!reservationStart.isBefore(closingTime)
                     || !reservationEnd.isAfter(openingTime)) {
                 continue;
             }
 
-            // I-adjust ang occupied range sa operating hours
-            LocalTime occupiedStart = reservationStart.isBefore(openingTime)
-                    ? openingTime
-                    : reservationStart;
+            LocalTime occupiedStart =
+                    reservationStart.isBefore(openingTime)
+                            ? openingTime
+                            : reservationStart;
 
-            LocalTime occupiedEnd = reservationEnd.isAfter(closingTime)
-                    ? closingTime
-                    : reservationEnd;
+            LocalTime occupiedEnd =
+                    reservationEnd.isAfter(closingTime)
+                            ? closingTime
+                            : reservationEnd;
 
-            // Kapag may gap bago ang reservation, idagdag bilang available
             if (occupiedStart.isAfter(currentTime)) {
                 availableSlots.add(
                         new AvailableTimeSlot(
@@ -262,18 +366,15 @@ public class ReservationServiceImpl implements ReservationService {
                 );
             }
 
-            // I-update ang cursor sa dulo ng occupied schedule
             if (occupiedEnd.isAfter(currentTime)) {
                 currentTime = occupiedEnd;
             }
 
-            // Stop kapag umabot na sa closing time
             if (!currentTime.isBefore(closingTime)) {
                 break;
             }
         }
 
-        // Idagdag ang remaining time hanggang closing time
         if (currentTime.isBefore(closingTime)) {
             availableSlots.add(
                     new AvailableTimeSlot(
@@ -283,7 +384,6 @@ public class ReservationServiceImpl implements ReservationService {
             );
         }
 
-        // Ibalik ang computed available schedules
         return availableSlots;
     }
 

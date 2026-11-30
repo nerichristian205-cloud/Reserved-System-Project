@@ -19,6 +19,10 @@ public class Reservation {
     private LocalTime startTime;
     private LocalTime endTime;
 
+    private LocalDate returnDate;
+    private LocalTime returnTime;
+    private String purpose;
+
     private String status;
     private String adminRemarks;
 
@@ -32,11 +36,15 @@ public class Reservation {
     public Reservation() {
     }
 
-    // Constructor for creating a new reservation
-    public Reservation(String reservationCode, int userId,
-                       Integer classroomId, LocalDate reservationDate,
-                       LocalTime startTime, LocalTime endTime) {
-
+    // Constructor for creating a new reservation.
+    public Reservation(
+            String reservationCode,
+            int userId,
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime
+    ) {
         this.reservationCode = reservationCode;
         this.userId = userId;
         this.classroomId = classroomId;
@@ -46,18 +54,25 @@ public class Reservation {
         this.status = "Pending";
     }
 
-    // Constructor for retrieving reservation records
-    public Reservation(int reservationId, String reservationCode,
-                       int userId, String userName,
-                       Integer classroomId, String classroomName,
-                       LocalDate reservationDate,
-                       LocalTime startTime, LocalTime endTime,
-                       String status, String adminRemarks,
-                       LocalDateTime createdAt,
-                       LocalDateTime updatedAt,
-                       Integer reviewedBy, String reviewerName,
-                       LocalDateTime reviewedAt) {
-
+    // Constructor for retrieving reservation records.
+    public Reservation(
+            int reservationId,
+            String reservationCode,
+            int userId,
+            String userName,
+            Integer classroomId,
+            String classroomName,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            String status,
+            String adminRemarks,
+            LocalDateTime createdAt,
+            LocalDateTime updatedAt,
+            Integer reviewedBy,
+            String reviewerName,
+            LocalDateTime reviewedAt
+    ) {
         this.reservationId = reservationId;
         this.reservationCode = reservationCode;
         this.userId = userId;
@@ -146,6 +161,30 @@ public class Reservation {
 
     public void setEndTime(LocalTime endTime) {
         this.endTime = endTime;
+    }
+
+    public LocalDate getReturnDate() {
+        return returnDate;
+    }
+
+    public void setReturnDate(LocalDate returnDate) {
+        this.returnDate = returnDate;
+    }
+
+    public LocalTime getReturnTime() {
+        return returnTime;
+    }
+
+    public void setReturnTime(LocalTime returnTime) {
+        this.returnTime = returnTime;
+    }
+
+    public String getPurpose() {
+        return purpose;
+    }
+
+    public void setPurpose(String purpose) {
+        this.purpose = purpose;
     }
 
     public String getStatus() {
