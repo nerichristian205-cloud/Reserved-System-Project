@@ -38,6 +38,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import com.dssc.controller.auth.student.reservation.ReservationSubmissionManager;
 import com.dssc.controller.auth.student.reservation.ReservationAvailabilityManager;
 import com.dssc.controller.auth.student.reservation.EquipmentCartManager;
 import com.dssc.validation.reservation.ReservationValidator;
@@ -69,6 +70,9 @@ public class MakeReservationContentController {
     private EquipmentCartManager equipmentCartManager;
 
     private ReservationAvailabilityManager reservationAvailabilityManager;
+
+    private ReservationSubmissionManager reservationSubmissionManager;
+
     // =========================================================
     // RESERVATION FORM STATE
     // =========================================================
@@ -162,6 +166,13 @@ public class MakeReservationContentController {
 
     @FXML
     public void initialize() {
+
+        reservationSubmissionManager =
+                new ReservationSubmissionManager(
+                        reservationService,
+                        submitReservationButton,
+                        message -> setStatus(message, true)
+                );
 
         reservationAvailabilityManager =
                 new ReservationAvailabilityManager(
@@ -1231,140 +1242,38 @@ public class MakeReservationContentController {
     // SUBMIT RESERVATION
     // =========================================================
 
+
     @FXML
     private void handleSubmitReservation() {
 
-        String problem = validateForm();
-
-        if (problem != null) {
-            setStatus(problem, true);
-            return;
-        }
-
-        if (submitReservationButton == null
-                || submitReservationButton.isDisable()) {
-
+        if (reservationSubmissionManager == null) {
             setStatus(
-                    "Please check availability before submitting.",
+                    "Reservation submission is unavailable. Please try again.",
                     true
             );
             return;
         }
 
-        if (dashboardController == null) {
-            setStatus(
-                    "Dashboard connection is unavailable. Please try again.",
-                    true
-            );
-            return;
-        }
-
-        try {
-
-            User user = SessionManager.getCurrentUser();
-
-            if (user == null) {
-                setStatus(
-                        "No active session. Log in again.",
-                        true
-                );
-                return;
-            }
-
-            String code = "RES-"
-                    + UUID.randomUUID()
-                    .toString()
-                    .substring(0, 8)
-                    .toUpperCase(Locale.ROOT);
-
-            Integer classroomId = selectedClassroom != null
-                    ? selectedClassroom.getClassroomId()
-                    : null;
-
-            String classroomName = selectedClassroom != null
-                    ? selectedClassroom.getClassroomName()
-                    : null;
-
-            Reservation reservation = new Reservation(
-                    code,
-                    user.getUserId(),
-                    classroomId,
-                    reservationDate,
-                    startTime,
-                    endTime
-            );
-
-            reservation.setUserName(user.getFullName());
-            reservation.setClassroomName(classroomName);
-            reservation.setStatus("Pending");
-
-            reservation.setPurpose(
-                    purposeTextField.getText().trim()
-            );
-
-            if (cartItems.isEmpty()) {
-
-                reservation.setEquipmentBorrowDate(null);
-                reservation.setEquipmentBorrowTime(null);
-
-                reservation.setReturnDate(null);
-                reservation.setReturnTime(null);
-
-            } else {
-
-                reservation.setEquipmentBorrowDate(
-                        equipmentBorrowDate
-                );
-
-                reservation.setEquipmentBorrowTime(
-                        equipmentBorrowTime
-                );
-
-                reservation.setReturnDate(returnDate);
-                reservation.setReturnTime(returnTime);
-            }
-
-            boolean saved =
-                    reservationService.createReservationWithItems(
-                            reservation,
-                            new ArrayList<>(cartItems)
-                    );
-
-            if (saved) {
-
-                new ReservationSuccessDialog(
-                        dashboardController,
-                        code,
-                        dashboardController::showMyReservations,
-                        this::resetForm
-                );
-
-            } else {
-
-                setStatus(
-                        "The reservation could not be saved. "
-                                + "Availability may have changed. "
-                                + "Please check availability again.",
-                        true
-                );
-
-                resetAvailabilityCheck();
-            }
-
-        } catch (Exception e) {
-
-            setStatus(
-                    "Error submitting reservation. Please try again.",
-                    true
-            );
-
-            System.err.println(
-                    "Reservation submission error: " + e.getMessage()
-            );
-
-            e.printStackTrace();
-        }
+        reservationSubmissionManager.submitReservation(
+                validateForm(),
+                dashboardController,
+                selectedClassroom,
+                new ArrayList<>(cartItems),
+                reservationDate,
+                startTime,
+                endTime,
+                equipmentBorrowDate,
+                equipmentBorrowTime,
+                returnDate,
+                returnTime,
+                purposeTextField != null
+                        ? purposeTextField.getText()
+                        : "",
+                this::resetForm,
+                this::resetAvailabilityCheck
+        );
     }
+
 
     // =========================================================
     // FORM VALIDATION
@@ -1509,9 +1418,4 @@ public class MakeReservationContentController {
         );
     }
 
-    private void setAvailability(
-            boolean available,
-            String title,
-            String message
-    ) { }
 }
