@@ -38,6 +38,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import com.dssc.controller.auth.student.reservation.ReservationAvailabilityManager;
 import com.dssc.controller.auth.student.reservation.EquipmentCartManager;
 import com.dssc.validation.reservation.ReservationValidator;
 import com.dssc.model.reservation.ReservationFormState;
@@ -67,6 +68,7 @@ public class MakeReservationContentController {
 
     private EquipmentCartManager equipmentCartManager;
 
+    private ReservationAvailabilityManager reservationAvailabilityManager;
     // =========================================================
     // RESERVATION FORM STATE
     // =========================================================
@@ -160,6 +162,16 @@ public class MakeReservationContentController {
 
     @FXML
     public void initialize() {
+
+        reservationAvailabilityManager =
+                new ReservationAvailabilityManager(
+                        reservationService,
+                        availabilityBox,
+                        availabilityTitleLabel,
+                        availabilityMessageLabel,
+                        submitReservationButton,
+                        TIME_FORMATTER
+                );
 
         reservationSummaryManager = new ReservationSummaryManager(
                 summaryClassroomLabel,
@@ -1197,182 +1209,22 @@ public class MakeReservationContentController {
     @FXML
     private void handleCheckAvailability() {
 
-        String problem = validateForm();
-
-        if (problem != null) {
-
-            setAvailability(
-                    false,
-                    "✗ " + problem,
-                    "Please review your reservation details."
-            );
-
-            if (submitReservationButton != null) {
-                submitReservationButton.setDisable(true);
-            }
-
+        if (reservationAvailabilityManager == null) {
             return;
         }
 
-        Integer classroomId = selectedClassroom != null
-                ? selectedClassroom.getClassroomId()
-                : null;
-
-        // Classroom-only reservations do not have equipment dates.
-        LocalDate borrowDateForCheck =
-                cartItems.isEmpty() ? null : equipmentBorrowDate;
-
-        LocalTime borrowTimeForCheck =
-                cartItems.isEmpty() ? null : equipmentBorrowTime;
-
-        LocalDate returnDateForCheck =
-                cartItems.isEmpty() ? null : returnDate;
-
-        LocalTime returnTimeForCheck =
-                cartItems.isEmpty() ? null : returnTime;
-
-        try {
-
-            boolean available =
-                    reservationService.areResourcesAvailable(
-                            classroomId,
-                            reservationDate,
-                            startTime,
-                            endTime,
-                            borrowDateForCheck,
-                            borrowTimeForCheck,
-                            returnDateForCheck,
-                            returnTimeForCheck,
-                            new ArrayList<>(cartItems)
-                    );
-
-            if (available) {
-
-                String successMessage;
-
-                if (selectedClassroom != null && !cartItems.isEmpty()) {
-                    successMessage =
-                            "Your classroom and equipment schedules are available.";
-                } else if (selectedClassroom != null) {
-                    successMessage =
-                            "Your classroom schedule is available.";
-                } else {
-                    successMessage =
-                            "Your equipment borrowing schedule is available.";
-                }
-
-                setAvailability(
-                        true,
-                        "✓ All resources are available",
-                        successMessage
-                );
-
-                if (submitReservationButton != null) {
-                    submitReservationButton.setDisable(false);
-                }
-
-                return;
-            }
-
-            if (submitReservationButton != null) {
-                submitReservationButton.setDisable(true);
-            }
-
-            String conflictMessage =
-                    "The classroom or equipment is unavailable "
-                            + "for the selected schedule. "
-                            + "Please choose another schedule or resource.";
-
-            if (classroomId != null) {
-
-                List<AvailableTimeSlot> availableSlots =
-                        reservationService.getAvailableTimeSlots(
-                                classroomId,
-                                reservationDate,
-                                LocalTime.MIDNIGHT,
-                                LocalTime.of(23, 59)
-                        );
-
-                StringBuilder message = new StringBuilder();
-
-                message.append("Available classroom times:\n");
-
-                if (availableSlots.isEmpty()) {
-                    message.append(
-                            "No available time slots for this date.\n"
-                    );
-                } else {
-                    for (AvailableTimeSlot slot : availableSlots) {
-
-                        message.append("• ")
-                                .append(
-                                        slot.getStartTime()
-                                                .format(TIME_FORMATTER)
-                                )
-                                .append(" - ")
-                                .append(
-                                        slot.getEndTime()
-                                                .format(TIME_FORMATTER)
-                                )
-                                .append("\n");
-                    }
-                }
-
-                message.append("\nBooked classroom times:\n");
-
-                List<Reservation> bookedReservations =
-                        reservationService.getReservationsByClassroomAndDate(
-                                classroomId,
-                                reservationDate
-                        );
-
-                if (bookedReservations.isEmpty()) {
-                    message.append("No booked times for this date.\n");
-                } else {
-                    for (Reservation booked : bookedReservations) {
-
-                        message.append("• ")
-                                .append(
-                                        booked.getStartTime()
-                                                .format(TIME_FORMATTER)
-                                )
-                                .append(" - ")
-                                .append(
-                                        booked.getEndTime()
-                                                .format(TIME_FORMATTER)
-                                )
-                                .append("\n");
-                    }
-                }
-
-                conflictMessage = message.toString();
-            }
-
-            setAvailability(
-                    false,
-                    "✗ Resources unavailable",
-                    conflictMessage
-            );
-
-        } catch (Exception e) {
-
-            if (submitReservationButton != null) {
-                submitReservationButton.setDisable(true);
-            }
-
-            setAvailability(
-                    false,
-                    "Unable to check availability",
-                    "An error occurred while checking availability. "
-                            + "Please try again."
-            );
-
-            System.err.println(
-                    "Availability check error: " + e.getMessage()
-            );
-
-            e.printStackTrace();
-        }
+        reservationAvailabilityManager.checkAvailability(
+                validateForm(),
+                selectedClassroom,
+                new ArrayList<>(cartItems),
+                reservationDate,
+                startTime,
+                endTime,
+                equipmentBorrowDate,
+                equipmentBorrowTime,
+                returnDate,
+                returnTime
+        );
     }
 
     // =========================================================
@@ -1614,11 +1466,9 @@ public class MakeReservationContentController {
         updateSummary();
         updatePurposeCounter();
 
-        setAvailability(
-                false,
-                "Not checked",
-                "Select your resources and schedule, then check availability."
-        );
+        if (reservationAvailabilityManager != null) {
+            reservationAvailabilityManager.showUnchecked();
+        }
     }
 
     // =========================================================
@@ -1627,16 +1477,11 @@ public class MakeReservationContentController {
 
     private void resetAvailabilityCheck() {
 
-        if (submitReservationButton != null) {
-            submitReservationButton.setDisable(true);
+        if (reservationAvailabilityManager == null) {
+            return;
         }
 
-        setAvailability(
-                false,
-                "Check availability again",
-                "Reservation details have changed. "
-                        + "Please check availability again."
-        );
+        reservationAvailabilityManager.resetAvailabilityCheck();
     }
 
     // =========================================================
@@ -1668,29 +1513,5 @@ public class MakeReservationContentController {
             boolean available,
             String title,
             String message
-    ) {
-        if (availabilityTitleLabel != null) {
-            availabilityTitleLabel.setText(title);
-        }
-
-        if (availabilityMessageLabel != null) {
-            availabilityMessageLabel.setText(message);
-        }
-
-        if (availabilityBox != null) {
-            availabilityBox.setStyle(
-                    available
-                            ? "-fx-background-color: #DCFCE7;"
-                            + "-fx-background-radius: 10;"
-                            + "-fx-border-color: #86EFAC;"
-                            + "-fx-border-radius: 10;"
-                            + "-fx-border-width: 1.5;"
-                            : "-fx-background-color: #FEF2F2;"
-                            + "-fx-background-radius: 10;"
-                            + "-fx-border-color: #FECACA;"
-                            + "-fx-border-radius: 10;"
-                            + "-fx-border-width: 1.5;"
-            );
-        }
-    }
+    ) { }
 }
