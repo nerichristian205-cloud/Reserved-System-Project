@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import com.dssc.validation.reservation.ReservationValidator;
 
 public class MakeReservationContentController {
 
@@ -58,6 +59,8 @@ public class MakeReservationContentController {
                     new ReservationDAOImpl(),
                     new ReservationItemDAOImpl()
             );
+    private final ReservationValidator reservationValidator =
+            new ReservationValidator();
 
     // =========================================================
     // RESERVATION FORM STATE
@@ -1936,182 +1939,20 @@ public class MakeReservationContentController {
 
     private String validateForm() {
 
-        LocalDate today = LocalDate.now();
-        LocalDateTime now = LocalDateTime.now();
-
-        // =====================================================
-        // 1. RESOURCE SELECTION
-        // =====================================================
-
-        if (selectedClassroom == null && cartItems.isEmpty()) {
-            return "Please select a classroom or add at least one equipment.";
-        }
-
-        // =====================================================
-        // 2. RESERVATION DATE
-        // =====================================================
-
-        if (reservationDate == null) {
-            return "Please select a reservation date.";
-        }
-
-        if (reservationDate.isBefore(today)) {
-            return "Reservation date cannot be in the past.";
-        }
-
-        // =====================================================
-        // 3. RESERVATION TIME
-        // =====================================================
-
-        if (startTime == null || endTime == null) {
-            return "Please select start and end time.";
-        }
-
-        if (!startTime.isBefore(endTime)) {
-            return "End time must be after start time.";
-        }
-
-        LocalDateTime eventStart =
-                LocalDateTime.of(reservationDate, startTime);
-
-        LocalDateTime eventEnd =
-                LocalDateTime.of(reservationDate, endTime);
-
-        if (!eventStart.isAfter(now)) {
-            return "Reservation start time has already passed. "
-                    + "Please select a future time.";
-        }
-
-        // =====================================================
-        // 4. PURPOSE
-        // =====================================================
-
-        String purpose = purposeTextField != null
-                && purposeTextField.getText() != null
-                ? purposeTextField.getText().trim()
-                : "";
-
-        if (purpose.isEmpty()) {
-            return "Please provide the purpose of your reservation.";
-        }
-
-        if (purpose.length() > 120) {
-            return "Purpose must not exceed 120 characters.";
-        }
-
-        // =====================================================
-        // 5. CLASSROOM-ONLY RESERVATION
-        // =====================================================
-        // Classroom reservation uses ONLY:
-        // Reservation Date + Start Time + End Time.
-        //
-        // Borrow Date/Time and Return Date/Time are NOT applicable.
-        // Do not validate these fields for classroom-only requests.
-
-        if (cartItems.isEmpty()) {
-            return null;
-        }
-
-        // =====================================================
-        // 6. EQUIPMENT BORROW SCHEDULE
-        // =====================================================
-
-        if (equipmentBorrowDate == null) {
-            return "Please select an equipment borrow date.";
-        }
-
-        if (equipmentBorrowTime == null) {
-            return "Please select an equipment borrow time.";
-        }
-
-        // =====================================================
-        // 7. EQUIPMENT RETURN SCHEDULE
-        // =====================================================
-
-        if (returnDate == null) {
-            return "Please select an equipment return date.";
-        }
-
-        if (returnTime == null) {
-            return "Please select an equipment return time.";
-        }
-
-        // =====================================================
-        // 8. BORROW DATE RULES
-        // =====================================================
-
-        if (equipmentBorrowDate.isBefore(today)) {
-            return "Equipment borrow date cannot be in the past.";
-        }
-
-        if (equipmentBorrowDate.isAfter(reservationDate)) {
-            return "Equipment borrow date cannot be later "
-                    + "than the reservation date.";
-        }
-
-        LocalDateTime equipmentBorrow =
-                LocalDateTime.of(
-                        equipmentBorrowDate,
-                        equipmentBorrowTime
-                );
-
-        LocalDateTime equipmentReturn =
-                LocalDateTime.of(
-                        returnDate,
-                        returnTime
-                );
-
-        if (!equipmentBorrow.isAfter(now)) {
-            return "Equipment borrow time has already passed. "
-                    + "Please select a future time.";
-        }
-
-        if (equipmentBorrow.isAfter(eventStart)) {
-            return "Equipment must be borrowed on or before "
-                    + "the reservation start time.";
-        }
-
-        // =====================================================
-        // 9. RETURN DATE RULES
-        // =====================================================
-
-        if (returnDate.isBefore(reservationDate)) {
-            return "Equipment return date cannot be before "
-                    + "the reservation date.";
-        }
-
-        if (equipmentReturn.isBefore(eventEnd)) {
-            return "Equipment must be returned on or after "
-                    + "the reservation end time.";
-        }
-
-        if (!equipmentBorrow.isBefore(equipmentReturn)) {
-            return "Equipment return must be later than "
-                    + "the borrow schedule.";
-        }
-
-        // =====================================================
-        // 10. EQUIPMENT CART VALIDATION
-        // =====================================================
-
-        for (ReservationItem item : cartItems) {
-
-            if (item == null) {
-                return "Invalid equipment selection. "
-                        + "Please review your equipment list.";
-            }
-
-            if (item.getEquipmentId() <= 0) {
-                return "Invalid equipment selection. "
-                        + "Please select valid equipment.";
-            }
-
-            if (item.getQuantity() <= 0) {
-                return "Equipment quantity must be greater than zero.";
-            }
-        }
-
-        return null;
+        return reservationValidator.validate(
+                selectedClassroom,
+                new ArrayList<>(cartItems),
+                reservationDate,
+                startTime,
+                endTime,
+                equipmentBorrowDate,
+                equipmentBorrowTime,
+                returnDate,
+                returnTime,
+                purposeTextField != null
+                        ? purposeTextField.getText()
+                        : ""
+        );
     }
 
     // =========================================================
