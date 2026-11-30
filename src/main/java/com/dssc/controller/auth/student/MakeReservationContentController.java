@@ -41,6 +41,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import com.dssc.controller.auth.student.reservation.EquipmentCartManager;
 import com.dssc.validation.reservation.ReservationValidator;
 import com.dssc.model.reservation.ReservationFormState;
 import com.dssc.controller.auth.student.reservation.ReservationSummaryManager;
@@ -66,6 +67,8 @@ public class MakeReservationContentController {
             new ReservationValidator();
 
     private ReservationSummaryManager reservationSummaryManager;
+
+    private EquipmentCartManager equipmentCartManager;
 
     // =========================================================
     // RESERVATION FORM STATE
@@ -170,6 +173,27 @@ public class MakeReservationContentController {
                 summaryPurposeLabel,
                 DATE_FORMATTER,
                 TIME_FORMATTER
+        );
+
+        equipmentCartManager = new EquipmentCartManager(
+                cartItems,
+                equipmentCache,
+                equipmentService,
+                equipmentRowsContainer,
+
+                () -> equipmentBorrowDate,
+                () -> equipmentBorrowTime,
+                () -> returnDate,
+                () -> returnTime,
+                () -> reservationDate,
+                () -> endTime,
+
+                this::updateSummary,
+                this::resetAvailabilityCheck,
+                this::updateReturnScheduleVisibility,
+
+                message -> setStatus(message, false),
+                message -> setStatus(message, true)
         );
 
         loadClassrooms();
@@ -713,30 +737,28 @@ public class MakeReservationContentController {
          * borrowing schedule. Final submission still requires all
          * applicable dates and times.
          */
+
         return equipment.getTotalQuantity();
     }
 
     private void refreshCartAfterEquipmentChange() {
-        rebuildEquipmentRows();
+
+        if (equipmentCartManager == null) {
+            return;
+        }
+
+        equipmentCartManager.rebuildEquipmentRows();
         updateSummary();
         resetAvailabilityCheck();
     }
 
     private void rebuildEquipmentRows() {
 
-        if (equipmentRowsContainer == null) {
+        if (equipmentCartManager == null) {
             return;
         }
 
-        equipmentRowsContainer.getChildren().clear();
-
-        for (ReservationItem item : cartItems) {
-            equipmentRowsContainer.getChildren().add(
-                    buildEquipmentRow(item)
-            );
-        }
-
-        updateReturnScheduleVisibility();
+        equipmentCartManager.rebuildEquipmentRows();
     }
 
     private HBox buildEquipmentRow(ReservationItem item) {
