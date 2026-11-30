@@ -1,8 +1,10 @@
+
 package com.dssc.controller.auth.student;
 
 import com.dssc.model.User;
 import com.dssc.model.Classroom;
 import com.dssc.model.Equipment;
+import com.dssc.model.reservation.ReservationFormState;
 import com.dssc.util.SessionManager;
 
 import java.io.IOException;
@@ -81,25 +83,21 @@ public class StudentDashboardController {
 
     private Button activeButton;
 
-    // Temporary storage ng reservation form habang nagpapalit ng classroom
-    private MakeReservationContentController.ReservationFormState reservationDraft;
+    // Temporary storage of the reservation form draft
+    private ReservationFormState reservationDraft;
 
-    // Temporarily saves the reservation form draft
-    public void saveReservationDraft(
-            MakeReservationContentController.ReservationFormState draft) {
-
+    // Saves the reservation form draft
+    public void saveReservationDraft(ReservationFormState draft) {
         this.reservationDraft = draft;
     }
 
     // Returns the saved reservation draft
-    public MakeReservationContentController.ReservationFormState getReservationDraft() {
-
+    public ReservationFormState getReservationDraft() {
         return reservationDraft;
     }
 
     // Clears the saved draft after it has been restored
     public void clearReservationDraft() {
-
         reservationDraft = null;
     }
 
