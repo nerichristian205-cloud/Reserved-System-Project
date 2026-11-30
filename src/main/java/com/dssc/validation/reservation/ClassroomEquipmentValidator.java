@@ -1,4 +1,3 @@
-
 package com.dssc.validation.reservation;
 
 import java.time.LocalDate;
@@ -43,6 +42,32 @@ public class ClassroomEquipmentValidator {
         if (equipmentError != null) {
             return equipmentError;
         }
+
+        return validateCoverage(
+                reservationDate,
+                startTime,
+                endTime,
+                borrowDate,
+                borrowTime,
+                returnDate,
+                returnTime
+        );
+    }
+
+    /**
+     * Only the rules that connect the classroom schedule to the
+     * equipment schedule. Both schedules must already be valid on
+     * their own.
+     */
+    public String validateCoverage(
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalDate borrowDate,
+            LocalTime borrowTime,
+            LocalDate returnDate,
+            LocalTime returnTime
+    ) {
 
         LocalDateTime eventStart =
                 LocalDateTime.of(reservationDate, startTime);

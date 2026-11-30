@@ -1,4 +1,3 @@
-
 package com.dssc.controller.auth.student;
 
 import com.dssc.dao.impl.ClassroomDAOImpl;
@@ -20,6 +19,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
@@ -120,6 +120,13 @@ public class MakeReservationContentController {
     @FXML private Label noClassroomImageLabel;
 
     @FXML private VBox equipmentRowsContainer;
+
+    // Event schedule (classroom date / start / end).
+    // Hidden for Equipment Only reservations.
+    @FXML private HBox eventScheduleBox;
+
+    @FXML private Label borrowHintLabel;
+    @FXML private Label returnHintLabel;
 
     @FXML private VBox equipmentBorrowScheduleBox;
     @FXML private DatePicker equipmentBorrowDatePicker;
@@ -330,6 +337,7 @@ public class MakeReservationContentController {
             );
         }
 
+        updateEventScheduleVisibility();
         updateSummary();
         resetAvailabilityCheck();
     }
@@ -353,6 +361,7 @@ public class MakeReservationContentController {
             );
         }
 
+        updateEventScheduleVisibility();
         updateSummary();
         resetAvailabilityCheck();
     }
@@ -568,6 +577,8 @@ public class MakeReservationContentController {
         clearInvalidBorrowSchedule();
         clearInvalidReturnSchedule();
 
+        updateReturnScheduleVisibility();
+
         updateSummary();
         resetAvailabilityCheck();
     }
@@ -688,6 +699,78 @@ public class MakeReservationContentController {
             if (returnTimeComboBox != null) {
                 returnTimeComboBox.setValue(null);
             }
+        }
+
+        updateEventScheduleVisibility();
+    }
+
+    // =========================================================
+    // EVENT SCHEDULE (CLASSROOM) VISIBILITY
+    // =========================================================
+
+    /*
+     * Equipment Only: Reservation Date, Start Time and End Time are
+     * not applicable, so they are hidden and cleared.
+     *
+     * Classroom Only and Classroom + Equipment: they stay visible.
+     * Nothing selected yet: they stay visible, like the original form.
+     */
+    private void updateEventScheduleVisibility() {
+
+        boolean equipmentOnly =
+                selectedClassroom == null && !cartItems.isEmpty();
+
+        if (eventScheduleBox != null) {
+            eventScheduleBox.setVisible(!equipmentOnly);
+            eventScheduleBox.setManaged(!equipmentOnly);
+        }
+
+        if (equipmentOnly) {
+
+            reservationDate = null;
+            startTime = null;
+            endTime = null;
+
+            if (reservationDatePicker != null
+                    && reservationDatePicker.getValue() != null) {
+                reservationDatePicker.setValue(null);
+            }
+
+            if (startTimeComboBox != null
+                    && startTimeComboBox.getValue() != null) {
+                startTimeComboBox.setValue(null);
+            }
+
+            if (endTimeComboBox != null
+                    && endTimeComboBox.getValue() != null) {
+                endTimeComboBox.setValue(null);
+            }
+
+            updateEquipmentBorrowDateRules();
+            updateReturnDateRules();
+        }
+
+        updateScheduleHints();
+    }
+
+    private void updateScheduleHints() {
+
+        boolean withClassroom = selectedClassroom != null;
+
+        if (borrowHintLabel != null) {
+            borrowHintLabel.setText(
+                    withClassroom
+                            ? "Equipment must be borrowed on or before the reservation start date and time."
+                            : "Choose when you will pick up the equipment."
+            );
+        }
+
+        if (returnHintLabel != null) {
+            returnHintLabel.setText(
+                    withClassroom
+                            ? "Equipment must be returned on or after the reservation end date and time."
+                            : "Choose when you will return the equipment. It must be later than the borrow schedule."
+            );
         }
     }
 
@@ -1364,6 +1447,8 @@ public class MakeReservationContentController {
 
         updateEquipmentBorrowDateRules();
         updateReturnDateRules();
+
+        updateEventScheduleVisibility();
 
         updateSummary();
         updatePurposeCounter();

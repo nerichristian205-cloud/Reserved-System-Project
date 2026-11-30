@@ -106,4 +106,23 @@ public interface ReservationDAO {
             int classroomId,
             LocalDate reservationDate
     ) throws SQLException;
+
+    // Classroom record: classroom + event schedule only.
+    boolean isClassroomAvailable(
+            Connection connection,
+            Integer classroomId,
+            LocalDate reservationDate,
+            LocalTime startTime,
+            LocalTime endTime
+    ) throws SQLException;
+
+    // Equipment record: equipment items + borrow/return schedule only.
+    boolean areEquipmentItemsAvailable(
+            Connection connection,
+            LocalDate equipmentBorrowDate,
+            LocalTime equipmentBorrowTime,
+            LocalDate returnDate,
+            LocalTime returnTime,
+            List<ReservationItem> items
+    ) throws SQLException;
 }

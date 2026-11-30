@@ -1,11 +1,14 @@
-
 package com.dssc.controller.auth.student.reservation;
 
 import com.dssc.model.AvailableTimeSlot;
 import com.dssc.model.Classroom;
 import com.dssc.model.Reservation;
 import com.dssc.model.ReservationItem;
+import com.dssc.model.reservation.ReservationBooking;
+import com.dssc.model.reservation.ReservationRequest;
 import com.dssc.service.ReservationService;
+import com.dssc.service.reservation.ReservationMode;
+import com.dssc.service.reservation.ReservationModeFactory;
 
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -14,6 +17,7 @@ import javafx.scene.layout.VBox;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ReservationAvailabilityManager {
@@ -26,6 +30,9 @@ public class ReservationAvailabilityManager {
     private final Button submitReservationButton;
 
     private final DateTimeFormatter timeFormatter;
+
+    private final ReservationModeFactory modeFactory =
+            new ReservationModeFactory();
 
     public ReservationAvailabilityManager(
             ReservationService reservationService,
@@ -68,62 +75,78 @@ public class ReservationAvailabilityManager {
             return;
         }
 
-        Integer classroomId = selectedClassroom != null
-                ? selectedClassroom.getClassroomId()
-                : null;
+        ReservationRequest request = new ReservationRequest(
+                selectedClassroom,
+                reservationDate,
+                startTime,
+                endTime,
+                equipmentBorrowDate,
+                equipmentBorrowTime,
+                returnDate,
+                returnTime,
+                "",
+                cartItems
+        );
 
-        // Classroom-only reservations do not have equipment dates.
-        LocalDate borrowDateForCheck =
-                cartItems.isEmpty() ? null : equipmentBorrowDate;
+        ReservationMode mode = modeFactory.forRequest(request);
 
-        LocalTime borrowTimeForCheck =
-                cartItems.isEmpty() ? null : equipmentBorrowTime;
+        if (mode == null) {
 
-        LocalDate returnDateForCheck =
-                cartItems.isEmpty() ? null : returnDate;
+            setAvailability(
+                    false,
+                    "✗ Nothing selected",
+                    "Select a classroom or add equipment."
+            );
 
-        LocalTime returnTimeForCheck =
-                cartItems.isEmpty() ? null : returnTime;
+            disableSubmitButton();
+            return;
+        }
 
         try {
 
-            boolean available =
-                    reservationService.areResourcesAvailable(
-                            classroomId,
-                            reservationDate,
-                            startTime,
-                            endTime,
-                            borrowDateForCheck,
-                            borrowTimeForCheck,
-                            returnDateForCheck,
-                            returnTimeForCheck,
-                            cartItems
+            // Each stored record is checked on its own, so the
+            // message can say exactly which part is unavailable.
+            List<ReservationBooking> bookings =
+                    mode.buildBookings(request);
+
+            List<String> problems = new ArrayList<>();
+
+            for (ReservationBooking booking : bookings) {
+
+                boolean available =
+                        reservationService.areBookingsAvailable(
+                                List.of(booking)
+                        );
+
+                if (available) {
+                    continue;
+                }
+
+                if (booking.isClassroomBooking()) {
+
+                    problems.add(
+                            buildClassroomConflictMessage(
+                                    selectedClassroom.getClassroomId(),
+                                    reservationDate
+                            )
                     );
-
-            if (available) {
-
-                String successMessage;
-
-                if (selectedClassroom != null && !cartItems.isEmpty()) {
-
-                    successMessage =
-                            "Your classroom and equipment schedules are available.";
-
-                } else if (selectedClassroom != null) {
-
-                    successMessage =
-                            "Your classroom schedule is available.";
 
                 } else {
 
-                    successMessage =
-                            "Your equipment borrowing schedule is available.";
+                    problems.add(
+                            "The selected equipment is unavailable "
+                                    + "for the chosen borrow and "
+                                    + "return schedule."
+                    );
                 }
+            }
+
+            if (problems.isEmpty()) {
 
                 setAvailability(
                         true,
                         "✓ All resources are available",
-                        successMessage
+                        mode.getAvailableMessage()
                 );
 
                 enableSubmitButton();
@@ -132,86 +155,10 @@ public class ReservationAvailabilityManager {
 
             disableSubmitButton();
 
-            String conflictMessage =
-                    "The classroom or equipment is unavailable "
-                            + "for the selected schedule. "
-                            + "Please choose another schedule or resource.";
-
-            if (classroomId != null) {
-
-                List<AvailableTimeSlot> availableSlots =
-                        reservationService.getAvailableTimeSlots(
-                                classroomId,
-                                reservationDate,
-                                LocalTime.MIDNIGHT,
-                                LocalTime.of(23, 59)
-                        );
-
-                StringBuilder message = new StringBuilder();
-
-                message.append("Available classroom times:\n");
-
-                if (availableSlots.isEmpty()) {
-
-                    message.append(
-                            "No available time slots for this date.\n"
-                    );
-
-                } else {
-
-                    for (AvailableTimeSlot slot : availableSlots) {
-
-                        message.append("• ")
-                                .append(
-                                        slot.getStartTime()
-                                                .format(timeFormatter)
-                                )
-                                .append(" - ")
-                                .append(
-                                        slot.getEndTime()
-                                                .format(timeFormatter)
-                                )
-                                .append("\n");
-                    }
-                }
-
-                message.append("\nBooked classroom times:\n");
-
-                List<Reservation> bookedReservations =
-                        reservationService.getReservationsByClassroomAndDate(
-                                classroomId,
-                                reservationDate
-                        );
-
-                if (bookedReservations.isEmpty()) {
-
-                    message.append("No booked times for this date.\n");
-
-                } else {
-
-                    for (Reservation booked : bookedReservations) {
-
-                        message.append("• ")
-                                .append(
-                                        booked.getStartTime()
-                                                .format(timeFormatter)
-                                )
-                                .append(" - ")
-                                .append(
-                                        booked.getEndTime()
-                                                .format(timeFormatter)
-                                )
-                                .append("\n");
-                    }
-                }
-
-                conflictMessage = message.toString();
-            }
-
             setAvailability(
                     false,
                     "✗ Resources unavailable",
-                    conflictMessage
+                    String.join("\n\n", problems)
             );
 
         } catch (Exception e) {
@@ -231,6 +178,66 @@ public class ReservationAvailabilityManager {
 
             e.printStackTrace();
         }
+    }
+
+    private String buildClassroomConflictMessage(
+            int classroomId,
+            LocalDate reservationDate
+    ) throws Exception {
+
+        List<AvailableTimeSlot> availableSlots =
+                reservationService.getAvailableTimeSlots(
+                        classroomId,
+                        reservationDate,
+                        LocalTime.MIDNIGHT,
+                        LocalTime.of(23, 59)
+                );
+
+        StringBuilder message = new StringBuilder();
+
+        message.append("Available classroom times:\n");
+
+        if (availableSlots.isEmpty()) {
+
+            message.append("No available time slots for this date.\n");
+
+        } else {
+
+            for (AvailableTimeSlot slot : availableSlots) {
+
+                message.append("• ")
+                        .append(slot.getStartTime().format(timeFormatter))
+                        .append(" - ")
+                        .append(slot.getEndTime().format(timeFormatter))
+                        .append("\n");
+            }
+        }
+
+        message.append("\nBooked classroom times:\n");
+
+        List<Reservation> bookedReservations =
+                reservationService.getReservationsByClassroomAndDate(
+                        classroomId,
+                        reservationDate
+                );
+
+        if (bookedReservations.isEmpty()) {
+
+            message.append("No booked times for this date.\n");
+
+        } else {
+
+            for (Reservation booked : bookedReservations) {
+
+                message.append("• ")
+                        .append(booked.getStartTime().format(timeFormatter))
+                        .append(" - ")
+                        .append(booked.getEndTime().format(timeFormatter))
+                        .append("\n");
+            }
+        }
+
+        return message.toString();
     }
 
     public void resetAvailabilityCheck() {

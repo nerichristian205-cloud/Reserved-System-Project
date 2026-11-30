@@ -4,6 +4,7 @@ package com.dssc.service;
 import com.dssc.model.AvailableTimeSlot;
 import com.dssc.model.Reservation;
 import com.dssc.model.ReservationItem;
+import com.dssc.model.reservation.ReservationBooking;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -76,4 +77,14 @@ public interface ReservationService {
             String adminRemarks,
             int reviewedBy
     );
+
+    // ---------------------------------------------------------
+    // Booking based methods (one booking = one stored record)
+    // ---------------------------------------------------------
+
+    // Every booking must be available.
+    boolean areBookingsAvailable(List<ReservationBooking> bookings);
+
+    // Stores all bookings in one transaction (all or nothing).
+    boolean createBookings(List<ReservationBooking> bookings);
 }

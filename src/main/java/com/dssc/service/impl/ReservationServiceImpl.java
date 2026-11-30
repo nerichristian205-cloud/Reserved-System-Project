@@ -1,4 +1,3 @@
-
 package com.dssc.service.impl;
 
 import com.dssc.dao.ReservationDAO;
@@ -7,6 +6,7 @@ import com.dssc.database.DatabaseConnection;
 import com.dssc.model.AvailableTimeSlot;
 import com.dssc.model.Reservation;
 import com.dssc.model.ReservationItem;
+import com.dssc.model.reservation.ReservationBooking;
 import com.dssc.service.ReservationService;
 
 import java.sql.Connection;
@@ -654,5 +654,293 @@ public class ReservationServiceImpl implements ReservationService {
 
             return false;
         }
+    }
+
+    // =========================================================
+    // BOOKING AVAILABILITY
+    // =========================================================
+
+    @Override
+    public boolean areBookingsAvailable(
+            List<ReservationBooking> bookings
+    ) {
+
+        if (bookings == null || bookings.isEmpty()) {
+            return false;
+        }
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+
+            for (ReservationBooking booking : bookings) {
+
+                if (!isBookingAvailable(connection, booking)) {
+                    return false;
+                }
+            }
+
+            return true;
+
+        } catch (SQLException e) {
+            System.err.println(
+                    "Error checking booking availability: "
+                            + e.getMessage()
+            );
+
+            return false;
+        }
+    }
+
+    private boolean isBookingAvailable(
+            Connection connection,
+            ReservationBooking booking
+    ) throws SQLException {
+
+        if (booking == null || booking.getReservation() == null) {
+            return false;
+        }
+
+        Reservation reservation = booking.getReservation();
+
+        if (booking.isClassroomBooking()) {
+
+            return reservationDAO.isClassroomAvailable(
+                    connection,
+                    reservation.getClassroomId(),
+                    reservation.getReservationDate(),
+                    reservation.getStartTime(),
+                    reservation.getEndTime()
+            );
+        }
+
+        if (booking.isEquipmentBooking()) {
+
+            return reservationDAO.areEquipmentItemsAvailable(
+                    connection,
+                    reservation.getEquipmentBorrowDate(),
+                    reservation.getEquipmentBorrowTime(),
+                    reservation.getReturnDate(),
+                    reservation.getReturnTime(),
+                    booking.getItems()
+            );
+        }
+
+        return false;
+    }
+
+    // =========================================================
+    // CREATE BOOKINGS (SEPARATE RECORDS, ONE TRANSACTION)
+    // =========================================================
+
+    @Override
+    public boolean createBookings(List<ReservationBooking> bookings) {
+
+        if (bookings == null || bookings.isEmpty()) {
+            return false;
+        }
+
+        // Validate every record before opening a transaction.
+        for (ReservationBooking booking : bookings) {
+
+            if (!isValidBooking(booking)) {
+                return false;
+            }
+        }
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+
+            boolean originalAutoCommit = connection.getAutoCommit();
+
+            try {
+                connection.setAutoCommit(false);
+
+                // Final availability check inside the transaction.
+                for (ReservationBooking booking : bookings) {
+
+                    if (!isBookingAvailable(connection, booking)) {
+                        connection.rollback();
+                        return false;
+                    }
+                }
+
+                // Insert each record separately.
+                for (ReservationBooking booking : bookings) {
+
+                    int reservationId =
+                            reservationDAO.addReservation(
+                                    connection,
+                                    booking.getReservation()
+                            );
+
+                    // Only equipment records have ReservationItem rows.
+                    if (booking.isEquipmentBooking()) {
+
+                        boolean itemsSaved =
+                                reservationItemDAO.addReservationItems(
+                                        connection,
+                                        reservationId,
+                                        booking.getItems()
+                                );
+
+                        if (!itemsSaved) {
+                            throw new SQLException(
+                                    "Failed to save reservation items."
+                            );
+                        }
+                    }
+                }
+
+                connection.commit();
+                return true;
+
+            } catch (SQLException e) {
+
+                try {
+                    connection.rollback();
+
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+
+                System.err.println(
+                        "Error creating reservation: " + e.getMessage()
+                );
+
+                return false;
+
+            } finally {
+
+                try {
+                    connection.setAutoCommit(originalAutoCommit);
+
+                } catch (SQLException e) {
+                    System.err.println(
+                            "Error restoring connection settings: "
+                                    + e.getMessage()
+                    );
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println(
+                    "Database connection error: " + e.getMessage()
+            );
+
+            return false;
+        }
+    }
+
+    // =========================================================
+    // BOOKING VALIDATION
+    // =========================================================
+
+    private boolean isValidBooking(ReservationBooking booking) {
+
+        if (booking == null || booking.getReservation() == null) {
+            return false;
+        }
+
+        Reservation reservation = booking.getReservation();
+
+        // Common fields.
+        if (reservation.getReservationCode() == null
+                || reservation.getReservationCode().isBlank()
+                || reservation.getUserId() <= 0
+                || reservation.getPurpose() == null
+                || reservation.getPurpose().isBlank()
+                || reservation.getPurpose().trim().length() > 120) {
+            return false;
+        }
+
+        reservation.setPurpose(reservation.getPurpose().trim());
+
+        LocalDate today = LocalDate.now();
+        LocalDateTime now = LocalDateTime.now();
+
+        // -----------------------------------------------------
+        // CLASSROOM RECORD
+        // -----------------------------------------------------
+        if (booking.isClassroomBooking()) {
+
+            if (reservation.getClassroomId() == null
+                    || reservation.getClassroomId() <= 0
+                    || !booking.getItems().isEmpty()
+                    || reservation.getReservationDate() == null
+                    || reservation.getStartTime() == null
+                    || reservation.getEndTime() == null
+                    || !reservation.getStartTime()
+                    .isBefore(reservation.getEndTime())) {
+                return false;
+            }
+
+            if (reservation.getReservationDate().isBefore(today)) {
+                return false;
+            }
+
+            LocalDateTime eventStart = LocalDateTime.of(
+                    reservation.getReservationDate(),
+                    reservation.getStartTime()
+            );
+
+            if (!eventStart.isAfter(now)) {
+                return false;
+            }
+
+            // Equipment schedule is not applicable.
+            reservation.setEquipmentBorrowDate(null);
+            reservation.setEquipmentBorrowTime(null);
+            reservation.setReturnDate(null);
+            reservation.setReturnTime(null);
+
+            return true;
+        }
+
+        // -----------------------------------------------------
+        // EQUIPMENT RECORD
+        // -----------------------------------------------------
+        if (booking.isEquipmentBooking()) {
+
+            if (reservation.getClassroomId() != null
+                    || booking.getItems().isEmpty()
+                    || reservation.getEquipmentBorrowDate() == null
+                    || reservation.getEquipmentBorrowTime() == null
+                    || reservation.getReturnDate() == null
+                    || reservation.getReturnTime() == null) {
+                return false;
+            }
+
+            for (ReservationItem item : booking.getItems()) {
+
+                if (item == null
+                        || item.getEquipmentId() <= 0
+                        || item.getQuantity() <= 0) {
+                    return false;
+                }
+            }
+
+            LocalDateTime borrow = LocalDateTime.of(
+                    reservation.getEquipmentBorrowDate(),
+                    reservation.getEquipmentBorrowTime()
+            );
+
+            LocalDateTime returned = LocalDateTime.of(
+                    reservation.getReturnDate(),
+                    reservation.getReturnTime()
+            );
+
+            if (reservation.getEquipmentBorrowDate().isBefore(today)
+                    || !borrow.isAfter(now)
+                    || !borrow.isBefore(returned)) {
+                return false;
+            }
+
+            // Event schedule is not applicable.
+            reservation.setReservationDate(null);
+            reservation.setStartTime(null);
+            reservation.setEndTime(null);
+
+            return true;
+        }
+
+        return false;
     }
 }

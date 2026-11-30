@@ -119,7 +119,7 @@ public class StudentDashboardDAOImpl implements StudentDashboardDAO {
                        reviewer.full_name AS reviewer_name
                 FROM Reservation r
                 JOIN User u ON r.user_id = u.user_id
-                JOIN Classroom c ON r.classroom_id = c.classroom_id
+                LEFT JOIN Classroom c ON r.classroom_id = c.classroom_id
                 LEFT JOIN User reviewer ON r.reviewed_by = reviewer.user_id
                 WHERE r.user_id = ?
                 ORDER BY r.created_at DESC
@@ -132,6 +132,8 @@ public class StudentDashboardDAOImpl implements StudentDashboardDAO {
             statement.setInt(2, Math.max(1, limit));
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
+                    int classroomIdValue = resultSet.getInt("classroom_id");
+                    Integer classroomId = resultSet.wasNull() ? null : classroomIdValue;
                     Date reservationDate = resultSet.getDate("reservation_date");
                     Time startTime = resultSet.getTime("start_time");
                     Time endTime = resultSet.getTime("end_time");
@@ -146,11 +148,11 @@ public class StudentDashboardDAOImpl implements StudentDashboardDAO {
                             resultSet.getString("reservation_code"),
                             resultSet.getInt("user_id"),
                             resultSet.getString("user_name"),
-                            resultSet.getInt("classroom_id"),
+                            classroomId,
                             resultSet.getString("classroom_name"),
-                            reservationDate.toLocalDate(),
-                            startTime.toLocalTime(),
-                            endTime.toLocalTime(),
+                            reservationDate != null ? reservationDate.toLocalDate() : null,
+                            startTime != null ? startTime.toLocalTime() : null,
+                            endTime != null ? endTime.toLocalTime() : null,
                             resultSet.getString("status"),
                             resultSet.getString("admin_remarks"),
                             createdAt != null ? createdAt.toLocalDateTime() : null,

@@ -111,12 +111,20 @@ public class ReservationSummaryManager {
             }
         }
 
+        // Equipment Only: event date and time are not applicable.
+        boolean equipmentOnly =
+                selectedClassroom == null
+                        && cartItems != null
+                        && !cartItems.isEmpty();
+
         // RESERVATION DATE
 
         if (summaryDateLabel != null) {
 
             summaryDateLabel.setText(
-                    reservationDate != null
+                    equipmentOnly
+                            ? "Not applicable"
+                            : reservationDate != null
                             ? reservationDate.format(dateFormatter)
                             : "Not selected"
             );
@@ -127,7 +135,9 @@ public class ReservationSummaryManager {
         if (summaryTimeLabel != null) {
 
             summaryTimeLabel.setText(
-                    startTime != null && endTime != null
+                    equipmentOnly
+                            ? "Not applicable"
+                            : startTime != null && endTime != null
                             ? startTime.format(timeFormatter)
                             + " - "
                             + endTime.format(timeFormatter)

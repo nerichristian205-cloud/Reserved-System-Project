@@ -1,4 +1,3 @@
-
 package com.dssc.controller.auth.student;
 
 import com.dssc.model.User;
@@ -229,17 +228,25 @@ public class DashboardContentController {
                 reservation.getReservationCode();
 
         String classroomName =
-                reservation.getClassroomName();
+                reservation.getClassroomName() == null
+                        ? "Equipment only"
+                        : reservation.getClassroomName();
 
+        // Equipment-only records have no event date or time.
         String reservationDate =
-                reservation.getReservationDate().format(
+                reservation.getReservationDate() == null
+                        ? "-"
+                        : reservation.getReservationDate().format(
                         DateTimeFormatter.ofPattern("MMM d, yyyy"));
 
         DateTimeFormatter timeFormatter =
                 DateTimeFormatter.ofPattern("h:mm a");
 
         String reservationTime =
-                reservation.getStartTime().format(timeFormatter)
+                reservation.getStartTime() == null
+                        || reservation.getEndTime() == null
+                        ? "-"
+                        : reservation.getStartTime().format(timeFormatter)
                         + " - "
                         + reservation.getEndTime().format(timeFormatter);
 

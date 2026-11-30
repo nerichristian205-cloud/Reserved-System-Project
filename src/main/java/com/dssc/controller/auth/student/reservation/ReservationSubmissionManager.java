@@ -6,7 +6,11 @@ import com.dssc.model.Classroom;
 import com.dssc.model.Reservation;
 import com.dssc.model.ReservationItem;
 import com.dssc.model.User;
+import com.dssc.model.reservation.ReservationBooking;
+import com.dssc.model.reservation.ReservationRequest;
 import com.dssc.service.ReservationService;
+import com.dssc.service.reservation.ReservationMode;
+import com.dssc.service.reservation.ReservationModeFactory;
 import com.dssc.util.SessionManager;
 import com.dssc.view.dialog.ReservationSuccessDialog;
 
@@ -25,6 +29,9 @@ public class ReservationSubmissionManager {
     private final ReservationService reservationService;
     private final Button submitReservationButton;
     private final Consumer<String> errorStatus;
+
+    private final ReservationModeFactory modeFactory =
+            new ReservationModeFactory();
 
     public ReservationSubmissionManager(
             ReservationService reservationService,
@@ -89,74 +96,59 @@ public class ReservationSubmissionManager {
                 return;
             }
 
-            // 5. Generate reservation code
-            String code = "RES-"
-                    + UUID.randomUUID()
-                    .toString()
-                    .substring(0, 8)
-                    .toUpperCase(Locale.ROOT);
-
-            // 6. Classroom information (nullable for equipment-only)
-            Integer classroomId = selectedClassroom != null
-                    ? selectedClassroom.getClassroomId()
-                    : null;
-
-            String classroomName = selectedClassroom != null
-                    ? selectedClassroom.getClassroomName()
-                    : null;
-
-            // 7. Create reservation object
-            Reservation reservation = new Reservation(
-                    code,
-                    user.getUserId(),
-                    classroomId,
+            // 5. Pick the reservation mode
+            ReservationRequest request = new ReservationRequest(
+                    selectedClassroom,
                     reservationDate,
                     startTime,
-                    endTime
+                    endTime,
+                    equipmentBorrowDate,
+                    equipmentBorrowTime,
+                    returnDate,
+                    returnTime,
+                    purpose,
+                    cartItems
             );
 
-            reservation.setUserName(user.getFullName());
-            reservation.setClassroomName(classroomName);
-            reservation.setStatus("Pending");
-            reservation.setPurpose(purpose.trim());
+            ReservationMode mode = modeFactory.forRequest(request);
 
-            // 8. Set equipment borrowing schedule
-            if (cartItems == null || cartItems.isEmpty()) {
-
-                reservation.setEquipmentBorrowDate(null);
-                reservation.setEquipmentBorrowTime(null);
-                reservation.setReturnDate(null);
-                reservation.setReturnTime(null);
-
-            } else {
-
-                reservation.setEquipmentBorrowDate(
-                        equipmentBorrowDate
+            if (mode == null) {
+                errorStatus.accept(
+                        "Please select a classroom or add at least one equipment."
                 );
-
-                reservation.setEquipmentBorrowTime(
-                        equipmentBorrowTime
-                );
-
-                reservation.setReturnDate(returnDate);
-                reservation.setReturnTime(returnTime);
+                return;
             }
 
-            // 9. Save reservation and equipment items
-            boolean saved =
-                    reservationService.createReservationWithItems(
-                            reservation,
-                            cartItems == null
-                                    ? new ArrayList<>()
-                                    : new ArrayList<>(cartItems)
-                    );
+            // 6. Build the records to store.
+            //    Classroom + Equipment becomes two separate records.
+            List<ReservationBooking> bookings =
+                    mode.buildBookings(request);
+
+            List<String> codes = new ArrayList<>();
+
+            for (ReservationBooking booking : bookings) {
+
+                Reservation reservation = booking.getReservation();
+
+                String code = generateReservationCode();
+
+                codes.add(code);
+
+                reservation.setReservationCode(code);
+                reservation.setUserId(user.getUserId());
+                reservation.setUserName(user.getFullName());
+                reservation.setStatus("Pending");
+            }
+
+            // 7. Save all records in one transaction
+            boolean saved = reservationService.createBookings(bookings);
 
             // 10. Handle result
             if (saved) {
 
                 new ReservationSuccessDialog(
                         dashboardController,
-                        code,
+                        formatCodes(bookings, codes),
                         dashboardController::showMyReservations,
                         resetForm
                 );
@@ -184,5 +176,38 @@ public class ReservationSubmissionManager {
 
             e.printStackTrace();
         }
+    }
+
+    private String generateReservationCode() {
+
+        return "RES-"
+                + UUID.randomUUID()
+                .toString()
+                .substring(0, 8)
+                .toUpperCase(Locale.ROOT);
+    }
+
+    // One code for a single record, labelled codes for two records.
+    private String formatCodes(
+            List<ReservationBooking> bookings,
+            List<String> codes
+    ) {
+
+        if (codes.size() == 1) {
+            return codes.get(0);
+        }
+
+        List<String> labelled = new ArrayList<>();
+
+        for (int i = 0; i < bookings.size(); i++) {
+
+            String label = bookings.get(i).isClassroomBooking()
+                    ? "Classroom"
+                    : "Equipment";
+
+            labelled.add(codes.get(i) + " (" + label + ")");
+        }
+
+        return String.join(" & ", labelled);
     }
 }
