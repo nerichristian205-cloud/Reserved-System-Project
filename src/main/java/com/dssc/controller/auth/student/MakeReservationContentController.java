@@ -40,8 +40,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+
 import com.dssc.validation.reservation.ReservationValidator;
 import com.dssc.model.reservation.ReservationFormState;
+import com.dssc.controller.auth.student.reservation.ReservationSummaryManager;
 
 public class MakeReservationContentController {
 
@@ -62,6 +64,8 @@ public class MakeReservationContentController {
             );
     private final ReservationValidator reservationValidator =
             new ReservationValidator();
+
+    private ReservationSummaryManager reservationSummaryManager;
 
     // =========================================================
     // RESERVATION FORM STATE
@@ -156,6 +160,17 @@ public class MakeReservationContentController {
 
     @FXML
     public void initialize() {
+
+        reservationSummaryManager = new ReservationSummaryManager(
+                summaryClassroomLabel,
+                summaryEquipmentContainer,
+                summaryDateLabel,
+                summaryTimeLabel,
+                summaryReturnDateLabel,
+                summaryPurposeLabel,
+                DATE_FORMATTER,
+                TIME_FORMATTER
+        );
 
         loadClassrooms();
         loadEquipment();
@@ -1407,101 +1422,21 @@ public class MakeReservationContentController {
 
     private void updateSummary() {
 
-        if (summaryClassroomLabel != null) {
-            summaryClassroomLabel.setText(
-                    selectedClassroom != null
-                            ? selectedClassroom.getClassroomName()
-                            : "Not selected"
-            );
+        if (reservationSummaryManager == null) {
+            return;
         }
 
-        if (summaryEquipmentContainer != null) {
-
-            summaryEquipmentContainer.getChildren().clear();
-
-            if (cartItems.isEmpty()) {
-
-                Label emptyLabel =
-                        new Label("No equipment selected");
-
-                emptyLabel.getStyleClass().add(
-                        "summary-field-value"
-                );
-
-                summaryEquipmentContainer.getChildren().add(
-                        emptyLabel
-                );
-
-            } else {
-
-                for (ReservationItem item : cartItems) {
-
-                    Label equipmentLabel = new Label(
-                            item.getEquipmentName()
-                                    + " × "
-                                    + item.getQuantity()
-                    );
-
-                    equipmentLabel.getStyleClass().add(
-                            "summary-field-value"
-                    );
-
-                    equipmentLabel.setWrapText(true);
-
-                    summaryEquipmentContainer.getChildren().add(
-                            equipmentLabel
-                    );
-                }
-            }
-        }
-
-        if (summaryDateLabel != null) {
-            summaryDateLabel.setText(
-                    reservationDate != null
-                            ? reservationDate.format(DATE_FORMATTER)
-                            : "Not selected"
-            );
-        }
-
-        if (summaryTimeLabel != null) {
-            summaryTimeLabel.setText(
-                    startTime != null && endTime != null
-                            ? startTime.format(TIME_FORMATTER)
-                            + " - "
-                            + endTime.format(TIME_FORMATTER)
-                            : "Not selected"
-            );
-        }
-
-        // Summary displays Return Date only.
-        if (summaryReturnDateLabel != null) {
-
-            if (cartItems.isEmpty()) {
-                summaryReturnDateLabel.setText("Not applicable");
-            } else if (returnDate != null) {
-                summaryReturnDateLabel.setText(
-                        returnDate.format(DATE_FORMATTER)
-                );
-            } else {
-                summaryReturnDateLabel.setText("Not selected");
-            }
-        }
-
-        if (summaryPurposeLabel != null) {
-
-            String purpose = purposeTextField != null
-                    && purposeTextField.getText() != null
-                    ? purposeTextField.getText().trim()
-                    : "";
-
-            summaryPurposeLabel.setText(
-                    purpose.isEmpty()
-                            ? "Not provided"
-                            : purpose
-            );
-
-            summaryPurposeLabel.setWrapText(true);
-        }
+        reservationSummaryManager.updateSummary(
+                selectedClassroom,
+                new ArrayList<>(cartItems),
+                reservationDate,
+                startTime,
+                endTime,
+                returnDate,
+                purposeTextField != null
+                        ? purposeTextField.getText()
+                        : ""
+        );
     }
 
     // =========================================================
