@@ -1252,6 +1252,8 @@ public class MakeReservationContentController {
         }
     }
 
+
+
     private void updateEquipmentBorrowDateRules() {
 
         if (equipmentBorrowDatePicker == null) {
@@ -1259,6 +1261,7 @@ public class MakeReservationContentController {
         }
 
         LocalDate minimumDate = LocalDate.now();
+        LocalDate maximumDate = reservationDate;
 
         equipmentBorrowDatePicker.setDayCellFactory(
                 picker -> new DateCell() {
@@ -1270,15 +1273,20 @@ public class MakeReservationContentController {
                     ) {
                         super.updateItem(date, empty);
 
-                        setDisable(
+                        boolean invalid =
                                 empty
                                         || date == null
                                         || date.isBefore(minimumDate)
-                        );
+                                        || (maximumDate != null
+                                        && date.isAfter(maximumDate));
+
+                        setDisable(invalid);
                     }
                 }
         );
     }
+
+
 
     private void clearInvalidBorrowSchedule() {
 

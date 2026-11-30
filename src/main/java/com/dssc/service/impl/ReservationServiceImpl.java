@@ -196,6 +196,7 @@ public class ReservationServiceImpl implements ReservationService {
     // RESERVATION VALIDATION
     // --------------------------------------------------
 
+
     private boolean isValidReservation(
             Reservation reservation,
             List<ReservationItem> items
@@ -232,47 +233,7 @@ public class ReservationServiceImpl implements ReservationService {
             return false;
         }
 
-        List<ReservationItem> safeItems =
-                items == null ? List.of() : items;
-
-        // At least one resource is required.
-        if (reservation.getClassroomId() == null
-                && safeItems.isEmpty()) {
-            return false;
-        }
-
-        // Validate classroom ID when supplied.
-        if (reservation.getClassroomId() != null
-                && reservation.getClassroomId() <= 0) {
-            return false;
-        }
-
-        // Validate every equipment item.
-        for (ReservationItem item : safeItems) {
-
-            if (item == null
-                    || item.getEquipmentId() <= 0
-                    || item.getQuantity() <= 0) {
-                return false;
-            }
-        }
-
-        // Classroom-only reservation has no equipment schedule.
-        if (safeItems.isEmpty()) {
-
-            return reservation.getEquipmentBorrowDate() == null
-                    && reservation.getEquipmentBorrowTime() == null
-                    && reservation.getReturnDate() == null
-                    && reservation.getReturnTime() == null;
-        }
-
-        // Equipment reservation requires complete borrowing schedule.
-        if (reservation.getEquipmentBorrowDate() == null
-                || reservation.getEquipmentBorrowTime() == null
-                || reservation.getReturnDate() == null
-                || reservation.getReturnTime() == null) {
-            return false;
-        }
+        LocalDateTime now = LocalDateTime.now();
 
         LocalDateTime eventStart = LocalDateTime.of(
                 reservation.getReservationDate(),
@@ -284,6 +245,49 @@ public class ReservationServiceImpl implements ReservationService {
                 reservation.getEndTime()
         );
 
+        if (!eventStart.isAfter(now)) {
+            return false;
+        }
+
+        List<ReservationItem> safeItems =
+                items == null ? List.of() : items;
+
+        if (reservation.getClassroomId() == null
+                && safeItems.isEmpty()) {
+            return false;
+        }
+
+        if (reservation.getClassroomId() != null
+                && reservation.getClassroomId() <= 0) {
+            return false;
+        }
+
+        for (ReservationItem item : safeItems) {
+
+            if (item == null
+                    || item.getEquipmentId() <= 0
+                    || item.getQuantity() <= 0) {
+                return false;
+            }
+        }
+
+        // Classroom-only reservation.
+        if (safeItems.isEmpty()) {
+
+            return reservation.getEquipmentBorrowDate() == null
+                    && reservation.getEquipmentBorrowTime() == null
+                    && reservation.getReturnDate() == null
+                    && reservation.getReturnTime() == null;
+        }
+
+        // Equipment reservation requires complete schedules.
+        if (reservation.getEquipmentBorrowDate() == null
+                || reservation.getEquipmentBorrowTime() == null
+                || reservation.getReturnDate() == null
+                || reservation.getReturnTime() == null) {
+            return false;
+        }
+
         LocalDateTime equipmentBorrow = LocalDateTime.of(
                 reservation.getEquipmentBorrowDate(),
                 reservation.getEquipmentBorrowTime()
@@ -294,23 +298,29 @@ public class ReservationServiceImpl implements ReservationService {
                 reservation.getReturnTime()
         );
 
-        // Equipment must be borrowed before or at the event start.
+        // Borrowing cannot begin in the past.
+        if (!equipmentBorrow.isAfter(now)) {
+            return false;
+        }
+
+        // Equipment must be borrowed on or before the event starts.
         if (equipmentBorrow.isAfter(eventStart)) {
             return false;
         }
 
-        // Equipment must be returned after or at the event end.
+        // Equipment must be returned on or after the event ends.
         if (equipmentReturn.isBefore(eventEnd)) {
             return false;
         }
 
-        // Borrowing period must have a valid duration.
+        // Return must always be later than borrowing.
         if (!equipmentBorrow.isBefore(equipmentReturn)) {
             return false;
         }
 
         return true;
     }
+
 
     // --------------------------------------------------
     // LEGACY AVAILABILITY METHOD
