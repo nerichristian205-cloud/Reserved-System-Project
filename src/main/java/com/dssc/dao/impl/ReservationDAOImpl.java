@@ -505,11 +505,39 @@ public class ReservationDAOImpl implements ReservationDAO {
             List<ReservationItem> items
     ) throws SQLException {
 
+        // =====================================================
+        // 1. BASIC VALIDATION
+        // =====================================================
+
         if (connection == null
                 || reservationDate == null
                 || startTime == null
                 || endTime == null
                 || !startTime.isBefore(endTime)) {
+            return false;
+        }
+
+        LocalDate today = LocalDate.now();
+        LocalDateTime now = LocalDateTime.now();
+
+        LocalDateTime eventStart =
+                LocalDateTime.of(reservationDate, startTime);
+
+        LocalDateTime eventEnd =
+                LocalDateTime.of(reservationDate, endTime);
+
+        // Event date must not be in the past.
+        // Event start must be strictly in the future.
+        if (reservationDate.isBefore(today)
+                || !eventStart.isAfter(now)) {
+            return false;
+        }
+
+        // =====================================================
+        // 2. RESOURCE VALIDATION
+        // =====================================================
+
+        if (classroomId != null && classroomId <= 0) {
             return false;
         }
 
@@ -523,20 +551,15 @@ public class ReservationDAOImpl implements ReservationDAO {
             return false;
         }
 
-        // Classroom-only reservations do not use equipment schedule.
-        if (!hasEquipment) {
+        // =====================================================
+        // 3. EQUIPMENT SCHEDULE VALIDATION
+        // Only applicable when equipment is selected.
+        // Classroom-only reservations do not use these fields.
+        // =====================================================
 
-            if (equipmentBorrowDate != null
-                    || equipmentBorrowTime != null
-                    || returnDate != null
-                    || returnTime != null) {
-                return false;
-            }
-        }
-
-        // Equipment reservations require all equipment schedule fields.
         if (hasEquipment) {
 
+            // All equipment schedule fields are required.
             if (equipmentBorrowDate == null
                     || equipmentBorrowTime == null
                     || returnDate == null
@@ -544,36 +567,59 @@ public class ReservationDAOImpl implements ReservationDAO {
                 return false;
             }
 
-            LocalDateTime eventStart = LocalDateTime.of(
-                    reservationDate,
-                    startTime
-            );
-
-            LocalDateTime eventEnd = LocalDateTime.of(
-                    reservationDate,
-                    endTime
-            );
-
-            LocalDateTime equipmentBorrow = LocalDateTime.of(
-                    equipmentBorrowDate,
-                    equipmentBorrowTime
-            );
-
-            LocalDateTime equipmentReturn = LocalDateTime.of(
-                    returnDate,
-                    returnTime
-            );
-
-            if (equipmentBorrow.isAfter(eventStart)
-                    || equipmentReturn.isBefore(eventEnd)
-                    || !equipmentBorrow.isBefore(equipmentReturn)) {
+            // Borrow date must be today or later.
+            // Borrow date cannot be later than the event date.
+            if (equipmentBorrowDate.isBefore(today)
+                    || equipmentBorrowDate.isAfter(reservationDate)) {
                 return false;
+            }
+
+            LocalDateTime equipmentBorrow =
+                    LocalDateTime.of(
+                            equipmentBorrowDate,
+                            equipmentBorrowTime
+                    );
+
+            LocalDateTime equipmentReturn =
+                    LocalDateTime.of(
+                            returnDate,
+                            returnTime
+                    );
+
+            // Borrow must be strictly in the future.
+            if (!equipmentBorrow.isAfter(now)) {
+                return false;
+            }
+
+            // Equipment must be borrowed on or before event start.
+            if (equipmentBorrow.isAfter(eventStart)) {
+                return false;
+            }
+
+            // Return must cover the event end.
+            if (equipmentReturn.isBefore(eventEnd)) {
+                return false;
+            }
+
+            // Return must be later than borrow.
+            if (!equipmentBorrow.isBefore(equipmentReturn)) {
+                return false;
+            }
+
+            // Validate every requested equipment item.
+            for (ReservationItem item : requestedItems) {
+
+                if (item == null
+                        || item.getEquipmentId() <= 0
+                        || item.getQuantity() <= 0) {
+                    return false;
+                }
             }
         }
 
-        // --------------------------------------------------
-        // 1. CHECK CLASSROOM AVAILABILITY
-        // --------------------------------------------------
+        // =====================================================
+        // 4. CHECK CLASSROOM AVAILABILITY
+        // =====================================================
 
         if (classroomId != null) {
 
@@ -642,10 +688,12 @@ public class ReservationDAOImpl implements ReservationDAO {
             }
         }
 
-        // --------------------------------------------------
-        // 2. CHECK EQUIPMENT AVAILABILITY
-        // --------------------------------------------------
+        // =====================================================
+        // 5. CHECK EQUIPMENT AVAILABILITY
+        // =====================================================
 
+        // Classroom-only reservations finish after classroom checking.
+        // Borrow and return fields are not applicable here.
         if (!hasEquipment) {
             return true;
         }
@@ -654,12 +702,6 @@ public class ReservationDAOImpl implements ReservationDAO {
         Map<Integer, Integer> requestedQuantities = new HashMap<>();
 
         for (ReservationItem item : requestedItems) {
-
-            if (item == null
-                    || item.getEquipmentId() <= 0
-                    || item.getQuantity() <= 0) {
-                return false;
-            }
 
             requestedQuantities.merge(
                     item.getEquipmentId(),

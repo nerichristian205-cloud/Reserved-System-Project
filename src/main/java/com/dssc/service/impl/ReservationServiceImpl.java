@@ -38,57 +38,81 @@ public class ReservationServiceImpl implements ReservationService {
         );
     }
 
+    // =========================================================
+    // RETRIEVE ALL RESERVATIONS
+    // =========================================================
+
     @Override
     public List<Reservation> getAllReservations() {
         try {
             return reservationDAO.getAllReservations();
+
         } catch (SQLException e) {
             System.err.println(
                     "Error retrieving reservations: " + e.getMessage()
             );
+
             return List.of();
         }
     }
+
+    // =========================================================
+    // RETRIEVE RESERVATIONS BY USER
+    // =========================================================
 
     @Override
     public List<Reservation> getReservationsByUserId(int userId) {
         try {
             return reservationDAO.getReservationsByUserId(userId);
+
         } catch (SQLException e) {
             System.err.println(
                     "Error retrieving user reservations: " + e.getMessage()
             );
+
             return List.of();
         }
     }
+
+    // =========================================================
+    // FIND RESERVATION BY ID
+    // =========================================================
 
     @Override
     public Reservation findById(int reservationId) {
         try {
             return reservationDAO.findById(reservationId);
+
         } catch (SQLException e) {
             System.err.println(
                     "Error finding reservation: " + e.getMessage()
             );
+
             return null;
         }
     }
+
+    // =========================================================
+    // FIND RESERVATION BY CODE
+    // =========================================================
 
     @Override
     public Reservation findByCode(String reservationCode) {
         try {
             return reservationDAO.findByCode(reservationCode);
+
         } catch (SQLException e) {
             System.err.println(
                     "Error finding reservation code: " + e.getMessage()
             );
+
             return null;
         }
     }
 
-    // --------------------------------------------------
+    // =========================================================
     // CREATE RESERVATION WITH EQUIPMENT ITEMS
-    // --------------------------------------------------
+    // =========================================================
 
     @Override
     public boolean createReservationWithItems(
@@ -101,11 +125,29 @@ public class ReservationServiceImpl implements ReservationService {
                         ? List.of()
                         : new ArrayList<>(items);
 
+        // Validate reservation before opening a transaction.
         if (!isValidReservation(reservation, safeItems)) {
             return false;
         }
 
-        reservation.setPurpose(reservation.getPurpose().trim());
+        // Normalize purpose before saving.
+        reservation.setPurpose(
+                reservation.getPurpose().trim()
+        );
+
+        /*
+         * CLASSROOM-ONLY RESERVATION
+         *
+         * Equipment borrow and return schedules are not applicable.
+         * Ensure that these values are NULL before inserting the
+         * reservation into the database.
+         */
+        if (safeItems.isEmpty()) {
+            reservation.setEquipmentBorrowDate(null);
+            reservation.setEquipmentBorrowTime(null);
+            reservation.setReturnDate(null);
+            reservation.setReturnTime(null);
+        }
 
         try (Connection connection = DatabaseConnection.getConnection()) {
 
@@ -137,23 +179,34 @@ public class ReservationServiceImpl implements ReservationService {
                     return false;
                 }
 
+                // Insert reservation record.
                 int reservationId =
                         reservationDAO.addReservation(
                                 connection,
                                 reservation
                         );
 
-                boolean itemsSaved =
-                        reservationItemDAO.addReservationItems(
-                                connection,
-                                reservationId,
-                                safeItems
-                        );
+                /*
+                 * Save reservation items only when equipment
+                 * has actually been selected.
+                 *
+                 * Classroom-only reservations do not need
+                 * ReservationItem records.
+                 */
+                if (!safeItems.isEmpty()) {
 
-                if (!itemsSaved) {
-                    throw new SQLException(
-                            "Failed to save reservation items."
-                    );
+                    boolean itemsSaved =
+                            reservationItemDAO.addReservationItems(
+                                    connection,
+                                    reservationId,
+                                    safeItems
+                            );
+
+                    if (!itemsSaved) {
+                        throw new SQLException(
+                                "Failed to save reservation items."
+                        );
+                    }
                 }
 
                 connection.commit();
@@ -163,6 +216,7 @@ public class ReservationServiceImpl implements ReservationService {
 
                 try {
                     connection.rollback();
+
                 } catch (SQLException rollbackError) {
                     e.addSuppressed(rollbackError);
                 }
@@ -174,8 +228,10 @@ public class ReservationServiceImpl implements ReservationService {
                 return false;
 
             } finally {
+
                 try {
                     connection.setAutoCommit(originalAutoCommit);
+
                 } catch (SQLException e) {
                     System.err.println(
                             "Error restoring connection settings: "
@@ -188,79 +244,101 @@ public class ReservationServiceImpl implements ReservationService {
             System.err.println(
                     "Database connection error: " + e.getMessage()
             );
+
             return false;
         }
     }
 
-    // --------------------------------------------------
+    // =========================================================
     // RESERVATION VALIDATION
-    // --------------------------------------------------
-
+    // =========================================================
 
     private boolean isValidReservation(
             Reservation reservation,
             List<ReservationItem> items
     ) {
 
+        // RESERVATION OBJECT
         if (reservation == null) {
             return false;
         }
 
+        // RESERVATION CODE
         if (reservation.getReservationCode() == null
                 || reservation.getReservationCode().isBlank()) {
             return false;
         }
 
+        // USER
         if (reservation.getUserId() <= 0) {
             return false;
         }
 
+        // PURPOSE
         if (reservation.getPurpose() == null
                 || reservation.getPurpose().isBlank()
                 || reservation.getPurpose().trim().length() > 120) {
             return false;
         }
 
+        // RESERVATION DATE AND TIME
         if (reservation.getReservationDate() == null
                 || reservation.getStartTime() == null
                 || reservation.getEndTime() == null) {
             return false;
         }
 
+        // END TIME MUST BE AFTER START TIME
         if (!reservation.getStartTime().isBefore(
                 reservation.getEndTime()
         )) {
             return false;
         }
 
+        LocalDate today = LocalDate.now();
         LocalDateTime now = LocalDateTime.now();
 
-        LocalDateTime eventStart = LocalDateTime.of(
-                reservation.getReservationDate(),
-                reservation.getStartTime()
-        );
+        LocalDateTime eventStart =
+                LocalDateTime.of(
+                        reservation.getReservationDate(),
+                        reservation.getStartTime()
+                );
 
-        LocalDateTime eventEnd = LocalDateTime.of(
-                reservation.getReservationDate(),
-                reservation.getEndTime()
-        );
+        LocalDateTime eventEnd =
+                LocalDateTime.of(
+                        reservation.getReservationDate(),
+                        reservation.getEndTime()
+                );
 
+        // EVENT DATE MUST NOT BE IN THE PAST
+        if (reservation.getReservationDate().isBefore(today)) {
+            return false;
+        }
+
+        // EVENT START MUST BE STRICTLY IN THE FUTURE
         if (!eventStart.isAfter(now)) {
             return false;
         }
 
+        // RESOURCE VALIDATION
         List<ReservationItem> safeItems =
                 items == null ? List.of() : items;
 
+        // At least one resource is required.
         if (reservation.getClassroomId() == null
                 && safeItems.isEmpty()) {
             return false;
         }
 
+        // Classroom ID must be positive when provided.
         if (reservation.getClassroomId() != null
                 && reservation.getClassroomId() <= 0) {
             return false;
         }
+
+        // =====================================================
+        // EQUIPMENT ITEM VALIDATION
+        // =====================================================
 
         for (ReservationItem item : safeItems) {
 
@@ -271,16 +349,27 @@ public class ReservationServiceImpl implements ReservationService {
             }
         }
 
-        // Classroom-only reservation.
-        if (safeItems.isEmpty()) {
+        // =====================================================
+        // CLASSROOM-ONLY RESERVATION
+        // =====================================================
 
-            return reservation.getEquipmentBorrowDate() == null
-                    && reservation.getEquipmentBorrowTime() == null
-                    && reservation.getReturnDate() == null
-                    && reservation.getReturnTime() == null;
+        /*
+         * No equipment was selected.
+         *
+         * Borrow Date, Borrow Time, Return Date, and Return Time
+         * are not required and must not affect classroom validation.
+         *
+         * These fields will be normalized to NULL before saving.
+         */
+        if (safeItems.isEmpty()) {
+            return true;
         }
 
-        // Equipment reservation requires complete schedules.
+        // =====================================================
+        // EQUIPMENT RESERVATION VALIDATION
+        // =====================================================
+
+        // All equipment schedule fields are required.
         if (reservation.getEquipmentBorrowDate() == null
                 || reservation.getEquipmentBorrowTime() == null
                 || reservation.getReturnDate() == null
@@ -288,32 +377,41 @@ public class ReservationServiceImpl implements ReservationService {
             return false;
         }
 
-        LocalDateTime equipmentBorrow = LocalDateTime.of(
-                reservation.getEquipmentBorrowDate(),
-                reservation.getEquipmentBorrowTime()
-        );
+        // BORROW DATE VALIDATION
+        if (reservation.getEquipmentBorrowDate().isBefore(today)
+                || reservation.getEquipmentBorrowDate()
+                .isAfter(reservation.getReservationDate())) {
+            return false;
+        }
 
-        LocalDateTime equipmentReturn = LocalDateTime.of(
-                reservation.getReturnDate(),
-                reservation.getReturnTime()
-        );
+        LocalDateTime equipmentBorrow =
+                LocalDateTime.of(
+                        reservation.getEquipmentBorrowDate(),
+                        reservation.getEquipmentBorrowTime()
+                );
 
-        // Borrowing cannot begin in the past.
+        LocalDateTime equipmentReturn =
+                LocalDateTime.of(
+                        reservation.getReturnDate(),
+                        reservation.getReturnTime()
+                );
+
+        // BORROW MUST BE STRICTLY IN THE FUTURE
         if (!equipmentBorrow.isAfter(now)) {
             return false;
         }
 
-        // Equipment must be borrowed on or before the event starts.
+        // BORROW MUST BE ON OR BEFORE EVENT START
         if (equipmentBorrow.isAfter(eventStart)) {
             return false;
         }
 
-        // Equipment must be returned on or after the event ends.
+        // RETURN MUST COVER THE EVENT END
         if (equipmentReturn.isBefore(eventEnd)) {
             return false;
         }
 
-        // Return must always be later than borrowing.
+        // RETURN MUST BE LATER THAN BORROW
         if (!equipmentBorrow.isBefore(equipmentReturn)) {
             return false;
         }
@@ -321,10 +419,9 @@ public class ReservationServiceImpl implements ReservationService {
         return true;
     }
 
-
-    // --------------------------------------------------
+    // =========================================================
     // LEGACY AVAILABILITY METHOD
-    // --------------------------------------------------
+    // =========================================================
 
     @Override
     public boolean areResourcesAvailable(
@@ -342,18 +439,20 @@ public class ReservationServiceImpl implements ReservationService {
                     endTime,
                     items
             );
+
         } catch (SQLException e) {
             System.err.println(
                     "Error checking resource availability: "
                             + e.getMessage()
             );
+
             return false;
         }
     }
 
-    // --------------------------------------------------
+    // =========================================================
     // LEGACY AVAILABILITY METHOD WITH RETURN SCHEDULE
-    // --------------------------------------------------
+    // =========================================================
 
     @Override
     public boolean areResourcesAvailable(
@@ -375,18 +474,20 @@ public class ReservationServiceImpl implements ReservationService {
                     returnTime,
                     items
             );
+
         } catch (SQLException e) {
             System.err.println(
                     "Error checking resource availability: "
                             + e.getMessage()
             );
+
             return false;
         }
     }
 
-    // --------------------------------------------------
+    // =========================================================
     // NEW AVAILABILITY METHOD WITH SEPARATE BORROW PERIOD
-    // --------------------------------------------------
+    // =========================================================
 
     @Override
     public boolean areResourcesAvailable(
@@ -412,18 +513,20 @@ public class ReservationServiceImpl implements ReservationService {
                     returnTime,
                     items
             );
+
         } catch (SQLException e) {
             System.err.println(
                     "Error checking resource availability: "
                             + e.getMessage()
             );
+
             return false;
         }
     }
 
-    // --------------------------------------------------
+    // =========================================================
     // CLASSROOM RESERVATION RECORDS
-    // --------------------------------------------------
+    // =========================================================
 
     @Override
     public List<Reservation> getReservationsByClassroomAndDate(
@@ -437,9 +540,9 @@ public class ReservationServiceImpl implements ReservationService {
         );
     }
 
-    // --------------------------------------------------
+    // =========================================================
     // AVAILABLE CLASSROOM TIME SLOTS
-    // --------------------------------------------------
+    // =========================================================
 
     @Override
     public List<AvailableTimeSlot> getAvailableTimeSlots(
@@ -525,9 +628,9 @@ public class ReservationServiceImpl implements ReservationService {
         return availableSlots;
     }
 
-    // --------------------------------------------------
+    // =========================================================
     // UPDATE RESERVATION STATUS
-    // --------------------------------------------------
+    // =========================================================
 
     @Override
     public boolean updateReservationStatus(
@@ -543,10 +646,12 @@ public class ReservationServiceImpl implements ReservationService {
                     adminRemarks,
                     reviewedBy
             );
+
         } catch (SQLException e) {
             System.err.println(
                     "Error updating reservation status: " + e.getMessage()
             );
+
             return false;
         }
     }
