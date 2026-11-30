@@ -19,12 +19,9 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
@@ -588,168 +585,25 @@ public class MakeReservationContentController {
 
     private boolean addEquipmentToCart(Equipment equipment) {
 
-        if (equipment == null) {
+        if (equipmentCartManager == null) {
             return false;
         }
 
-        Equipment selectedEquipment =
-                equipmentCache.get(equipment.getEquipmentId());
-
-        if (selectedEquipment == null) {
-            selectedEquipment = equipmentService.findById(
-                    equipment.getEquipmentId()
-            );
-
-            if (selectedEquipment == null) {
-                setStatus(
-                        "Equipment could not be found in the database.",
-                        true
-                );
-                return false;
-            }
-
-            equipmentCache.put(
-                    selectedEquipment.getEquipmentId(),
-                    selectedEquipment
-            );
-        }
-
-        int availableQuantity =
-                getAvailableQuantityForCurrentForm(selectedEquipment);
-
-        for (ReservationItem item : cartItems) {
-
-            if (item.getEquipmentId()
-                    == selectedEquipment.getEquipmentId()) {
-
-                if (item.getQuantity() >= availableQuantity) {
-                    setStatus(
-                            "Only " + availableQuantity
-                                    + " unit(s) available for "
-                                    + selectedEquipment.getEquipmentName()
-                                    + " during the selected period.",
-                            true
-                    );
-                    return false;
-                }
-
-                item.setQuantity(item.getQuantity() + 1);
-
-                refreshCartAfterEquipmentChange();
-
-                setStatus(
-                        "Added " + selectedEquipment.getEquipmentName(),
-                        false
-                );
-
-                return true;
-            }
-        }
-
-        if (availableQuantity <= 0) {
-            setStatus(
-                    selectedEquipment.getEquipmentName()
-                            + " is unavailable for the selected period.",
-                    true
-            );
-            return false;
-        }
-
-        ReservationItem newItem = new ReservationItem(
-                selectedEquipment.getEquipmentId(),
-                1
-        );
-
-        newItem.setEquipmentName(
-                selectedEquipment.getEquipmentName()
-        );
-
-        newItem.setEquipmentCode(
-                selectedEquipment.getEquipmentCode()
-        );
-
-        cartItems.add(newItem);
-
-        refreshCartAfterEquipmentChange();
-
-        setStatus(
-                "Added " + selectedEquipment.getEquipmentName(),
-                false
-        );
-
-        return true;
+        return equipmentCartManager.addEquipmentToCart(equipment);
     }
 
-    private int getAvailableQuantityForCurrentForm(Equipment equipment) {
-
-        if (equipment == null) {
-            return 0;
-        }
-
-        if (equipmentBorrowDate != null
-                && equipmentBorrowTime != null
-                && returnDate != null
-                && returnTime != null) {
-
-            return equipmentService.getAvailableQuantity(
-                    equipment.getEquipmentId(),
-                    equipmentBorrowDate,
-                    equipmentBorrowTime,
-                    returnDate,
-                    returnTime
-            );
-        }
-
-        /*
-         * When the borrow schedule is already selected but the return
-         * schedule is not yet complete, use the event end as a temporary
-         * availability estimate. The final check always uses the full
-         * borrow-to-return period.
-         */
-        if (equipmentBorrowDate != null
-                && equipmentBorrowTime != null
-                && reservationDate != null
-                && endTime != null) {
-
-            LocalDateTime borrowStart = LocalDateTime.of(
-                    equipmentBorrowDate,
-                    equipmentBorrowTime
-            );
-
-            LocalDateTime eventEnd = LocalDateTime.of(
-                    reservationDate,
-                    endTime
-            );
-
-            if (borrowStart.isBefore(eventEnd)) {
-                return equipmentService.getAvailableQuantity(
-                        equipment.getEquipmentId(),
-                        equipmentBorrowDate,
-                        equipmentBorrowTime,
-                        reservationDate,
-                        endTime
-                );
-            }
-        }
-
-        /*
-         * The user may add equipment before setting the event or
-         * borrowing schedule. Final submission still requires all
-         * applicable dates and times.
-         */
-
-        return equipment.getTotalQuantity();
-    }
-
-    private void refreshCartAfterEquipmentChange() {
+    private int getAvailableQuantityForCurrentForm(
+            Equipment equipment
+    ) {
 
         if (equipmentCartManager == null) {
-            return;
+            return equipment != null
+                    ? equipment.getTotalQuantity()
+                    : 0;
         }
 
-        equipmentCartManager.rebuildEquipmentRows();
-        updateSummary();
-        resetAvailabilityCheck();
+        return equipmentCartManager
+                .getAvailableQuantityForCurrentForm(equipment);
     }
 
     private void rebuildEquipmentRows() {
@@ -759,114 +613,6 @@ public class MakeReservationContentController {
         }
 
         equipmentCartManager.rebuildEquipmentRows();
-    }
-
-    private HBox buildEquipmentRow(ReservationItem item) {
-
-        StackPane thumb = new StackPane();
-        thumb.getStyleClass().add("equipment-thumb");
-        thumb.setMinSize(52, 52);
-        thumb.setPrefSize(52, 52);
-        thumb.setMaxSize(52, 52);
-
-        Label nameLabel = new Label(item.getEquipmentName());
-        nameLabel.getStyleClass().add("equipment-row-name");
-
-        Equipment equipment =
-                equipmentCache.get(item.getEquipmentId());
-
-        int totalStock = equipment != null
-                ? equipment.getTotalQuantity()
-                : 0;
-
-        Label availableLabel = new Label(
-                "Total stock: " + totalStock
-        );
-
-        availableLabel.getStyleClass().add(
-                "equipment-row-available"
-        );
-
-        VBox infoBox = new VBox(2, nameLabel, availableLabel);
-        infoBox.setAlignment(Pos.CENTER_LEFT);
-
-        HBox.setHgrow(infoBox, Priority.ALWAYS);
-
-        Button minus = new Button("−");
-        minus.getStyleClass().add("qty-button");
-        minus.setOnAction(event -> changeQuantity(item, -1));
-
-        Label quantityLabel =
-                new Label(String.valueOf(item.getQuantity()));
-
-        quantityLabel.getStyleClass().add("qty-value");
-
-        Button plus = new Button("+");
-        plus.getStyleClass().add("qty-button");
-        plus.setOnAction(event -> changeQuantity(item, 1));
-
-        Button remove = new Button("×");
-        remove.getStyleClass().add("remove-button");
-        remove.setOnAction(event -> removeItem(item));
-
-        HBox row = new HBox(
-                16,
-                thumb,
-                infoBox,
-                minus,
-                quantityLabel,
-                plus,
-                remove
-        );
-
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.getStyleClass().add("equipment-row");
-
-        return row;
-    }
-
-    private void changeQuantity(
-            ReservationItem item,
-            int delta
-    ) {
-
-        int newQuantity = item.getQuantity() + delta;
-
-        if (newQuantity < 1) {
-            return;
-        }
-
-        if (delta > 0) {
-
-            Equipment equipment =
-                    equipmentCache.get(item.getEquipmentId());
-
-            if (equipment == null) {
-                setStatus(
-                        "Equipment information could not be loaded.",
-                        true
-                );
-                return;
-            }
-
-            int available =
-                    getAvailableQuantityForCurrentForm(equipment);
-
-            if (newQuantity > available) {
-                setStatus(
-                        "Only " + available
-                                + " unit(s) are available for the selected period.",
-                        true
-                );
-                return;
-            }
-        }
-
-        item.setQuantity(newQuantity);
-
-        rebuildEquipmentRows();
-        updateSummary();
-        resetAvailabilityCheck();
     }
 
     @FXML
@@ -884,23 +630,6 @@ public class MakeReservationContentController {
         // Dynamic equipment rows use their own event handlers.
     }
 
-    private void removeItem(ReservationItem item) {
-
-        if (item == null) {
-            return;
-        }
-
-        cartItems.remove(item);
-
-        rebuildEquipmentRows();
-        updateSummary();
-        resetAvailabilityCheck();
-
-        setStatus(
-                "Removed " + item.getEquipmentName(),
-                false
-        );
-    }
 
     // =========================================================
     // EQUIPMENT SCHEDULE VISIBILITY
