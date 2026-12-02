@@ -81,9 +81,9 @@ public class ClassroomCardController {
     // SET CLASSROOM INFORMATION
     // =========================================
 
-    /**
-     * Sets the classroom information displayed in this card.
-     */
+    
+
+
     public void setClassroom(Classroom classroom) {
 
         if (classroom == null) {

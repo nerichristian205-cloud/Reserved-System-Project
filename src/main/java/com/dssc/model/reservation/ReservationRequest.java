@@ -8,14 +8,14 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Immutable snapshot of everything the student entered in the
- * Make Reservation form.
- *
- * A request can be split into a classroom view and an equipment view.
- * This lets a Classroom + Equipment reservation reuse exactly the same
- * logic as Classroom Only and Equipment Only.
- */
+
+
+
+
+
+
+
+
 public final class ReservationRequest {
 
     private final Classroom classroom;
@@ -68,10 +68,10 @@ public final class ReservationRequest {
         return !items.isEmpty();
     }
 
-    /**
-     * Only the classroom part of this request.
-     * Equipment fields are removed because they are not applicable.
-     */
+    
+
+
+
     public ReservationRequest classroomView() {
         return new ReservationRequest(
                 classroom,
@@ -82,11 +82,11 @@ public final class ReservationRequest {
         );
     }
 
-    /**
-     * Only the equipment part of this request.
-     * Classroom and event schedule fields are removed because they
-     * are not applicable.
-     */
+    
+
+
+
+
     public ReservationRequest equipmentView() {
         return new ReservationRequest(
                 null,

@@ -1,7 +1,7 @@
-/* ==========================================================
-   DSSC Reserve - Student Dashboard shell (sidebar + top bar)
-   Design base: 1280 x 720
-   ========================================================== */
+
+
+
+
 
 .dashboard-root {
     -fx-background-color: #F4F7FB;
@@ -11,7 +11,7 @@
     -fx-faint-focus-color: transparent;
 }
 
-/* ---------- Sidebar ---------- */
+
 .sidebar {
     -fx-background-color: #112A46;
 }
@@ -83,7 +83,7 @@
     -fx-max-height: 16;
 }
 
-/* Active item - controller toggles the "nav-button-active" style class */
+
 .nav-button-active,
 .nav-button-active:hover {
     -fx-background-color: #183B68;
@@ -114,7 +114,7 @@
     -fx-text-fill: white;
 }
 
-/* ---------- Top bar ---------- */
+
 .top-bar {
     -fx-background-color: white;
     -fx-padding: 0 30 0 30;
@@ -161,12 +161,12 @@
     -fx-font-weight: bold;
 }
 
-/* ---------- Dynamic content container ---------- */
+
 .content-area {
     -fx-background-color: #F4F7FB;
 }
 
-/* Window buttons (Minimize, Fullscreen, Close) */
+
 .btn-minimize,
 .btn-fullscreen,
 .btn-close {
@@ -193,9 +193,9 @@
 
 
 
-/* =========================================
-   RESERVATION SUCCESS OVERLAY LAYER
-   ========================================= */
+
+
+
 
 .success-overlay-layer {
     -fx-background-color: transparent;

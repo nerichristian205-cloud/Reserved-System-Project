@@ -182,15 +182,15 @@ public class EquipmentDAOImpl implements EquipmentDAO {
                 WHERE equipment_id = ?
                 """;
 
-        /*
-         * Check overlapping equipment borrowing periods.
-         *
-         * Legacy reservations without equipment_borrow_date/time
-         * use the event reservation date and start time.
-         *
-         * Legacy reservations without return_date/time
-         * use the event reservation date and end time.
-         */
+        
+
+
+
+
+
+
+
+
         String reservedSql = """
                 SELECT COALESCE(SUM(ri.quantity), 0)
                 FROM ReservationItem ri

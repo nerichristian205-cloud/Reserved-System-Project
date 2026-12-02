@@ -1,8 +1,8 @@
 
-/* ==========================================================
-   DSSC Reserve - Classrooms page
-   Design base: 1280 x 720
-   ========================================================== */
+
+
+
+
 
 .page-scroll {
     -fx-background-color: transparent;
@@ -22,7 +22,7 @@
     -fx-padding: 23 30 26 30;
 }
 
-/* ---------- Buttons ---------- */
+
 .btn-primary,
 .btn-outline {
     -fx-background-insets: 0;
@@ -57,7 +57,7 @@
     -fx-border-color: #1677FF;
 }
 
-/* ---------- Status pills ---------- */
+
 .status-pill {
     -fx-alignment: CENTER;
     -fx-min-width: 86;
@@ -88,8 +88,8 @@
     -fx-text-fill: #B91C1C;
 }
 
-/* ---------- Filter bar ---------- */
-/* ---------- Inputs ---------- */
+
+
 .input-field,
 .input-combo {
     -fx-background-color: white;
@@ -142,7 +142,7 @@
     -fx-background-color: #7F95AD;
 }
 
-/* ---------- Grid cards ---------- */
+
 
 .item-card {
     -fx-background-color: white;
@@ -183,7 +183,7 @@
     -fx-padding: 24 0 0 0;
 }
 
-/* ---------- Classroom Image ---------- */
+
 
 .room-image {
     -fx-background-color: #E8ECF3;

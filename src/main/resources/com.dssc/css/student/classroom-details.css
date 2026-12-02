@@ -1,6 +1,6 @@
-/* =========================================
-   CLASSROOM DETAILS - PAGE
-   ========================================= */
+
+
+
 
 .details-scroll {
     -fx-background-color: #f3f6fb;
@@ -17,9 +17,9 @@
     -fx-padding: 28px;
 }
 
-/* =========================================
-   PAGE TITLE
-   ========================================= */
+
+
+
 
 .page-heading {
     -fx-font-size: 25px;
@@ -32,9 +32,9 @@
     -fx-text-fill: #71839a;
 }
 
-/* =========================================
-   MAIN DETAILS CARD
-   ========================================= */
+
+
+
 
 .details-card {
     -fx-background-color: white;
@@ -44,10 +44,10 @@
     -fx-padding: 26px;
 }
 
-/* =========================================
-   IMAGE / GALLERY PLACEHOLDERS
-   Images intentionally skipped for now
-   ========================================= */
+
+
+
+
 
 .gallery-section {
     -fx-background-color: transparent;
@@ -67,9 +67,9 @@
     -fx-border-radius: 10px;
 }
 
-/* =========================================
-   CLASSROOM INFORMATION
-   ========================================= */
+
+
+
 
 .classroom-information {
     -fx-background-color: transparent;
@@ -92,9 +92,9 @@
     -fx-text-fill: #17324f;
 }
 
-/* =========================================
-   STATUS BADGE
-   ========================================= */
+
+
+
 
 .status-badge {
     -fx-background-color: #e8f7ee;
@@ -105,9 +105,9 @@
     -fx-background-radius: 20px;
 }
 
-/* =========================================
-   DESCRIPTION
-   ========================================= */
+
+
+
 
 .description-text {
     -fx-font-size: 13px;
@@ -115,9 +115,9 @@
     -fx-line-spacing: 4px;
 }
 
-/* =========================================
-   CAPACITY AND LOCATION
-   ========================================= */
+
+
+
 
 .information-boxes {
     -fx-background-color: transparent;
@@ -144,10 +144,10 @@
 
 
 
-/* =========================================
-   SELECT CLASSROOM BUTTON
-   Function intentionally disabled for now
-   ========================================= */
+
+
+
+
 
 .select-button {
     -fx-background-color: #1a73ff;
@@ -168,9 +168,9 @@
     -fx-cursor: default;
 }
 
-/* =========================================
-   BACK BUTTON
-   ========================================= */
+
+
+
 
 .back-button {
     -fx-background-color: white;
@@ -189,13 +189,13 @@
     -fx-border-color: #c4d2e2;
 }
 
-/* Available / Active */
+
 .status-available {
     -fx-background-color: #e8f7ee;
     -fx-text-fill: #24834a;
 }
 
-/* Not Available / Inactive */
+
 .status-unavailable {
     -fx-background-color: #fdecec;
     -fx-text-fill: #c43d3d;

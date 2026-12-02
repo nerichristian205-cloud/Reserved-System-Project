@@ -618,10 +618,10 @@ public class MyReservationsContentController {
 
         Reservation reservation = displayData.getSourceReservation();
 
-        /*
-         * UI validation is for user experience only.
-         * The DAO performs the final Pending + ownership check in SQL.
-         */
+        
+
+
+
         if (!isPending(reservation.getStatus())) {
             showInformation(
                     "Reservation Not Eligible",

@@ -1,10 +1,10 @@
-/* ===== Base ===== */
+
 .root-pane {
     -fx-font-family: "Segoe UI", "Inter", "Arial";
     -fx-background-color: white;
 }
 
-/* ===== Left panel ===== */
+
 .left-panel {
     -fx-background-color: #112a46;
 }
@@ -32,7 +32,7 @@
     -fx-font-weight: bold;
 }
 
-/* ===== Right panel ===== */
+
 .right-panel {
     -fx-background-color: white;
 }
@@ -71,7 +71,7 @@
     -fx-font-weight: bold;
 }
 
-/* Text inputs (TextField + PasswordField) */
+
 .form-input {
     -fx-background-color: white;
     -fx-background-insets: 0;
@@ -91,12 +91,12 @@
     -fx-border-color: #1877ff;
 }
 
-/* Password field: may espasyo sa kanan para sa Show / Hide */
+
 .password-input {
     -fx-padding: 0 70 0 14;
 }
 
-/* "Show" / "Hide" sa loob ng password field */
+
 .show-button {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
@@ -114,7 +114,7 @@
     -fx-underline: true;
 }
 
-/* Remember Me */
+
 .remember-check {
     -fx-text-fill: #112a46;
     -fx-font-size: 14px;
@@ -145,7 +145,7 @@
     -fx-background-color: white;
 }
 
-/* Message label */
+
 .message-label {
     -fx-font-size: 13px;
     -fx-text-fill: #d93025;
@@ -159,7 +159,7 @@
     -fx-text-fill: #188038;
 }
 
-/* Login button */
+
 .primary-button {
     -fx-background-color: #1877ff;
     -fx-background-insets: 0;
@@ -184,7 +184,7 @@
     -fx-opacity: 0.6;
 }
 
-/* "Don't have an account? Register" */
+
 .footer-text {
     -fx-text-fill: #5f7694;
     -fx-font-size: 14px;
@@ -205,7 +205,7 @@
     -fx-underline: true;
 }
 
-/* ===== Window buttons ===== */
+
 .btn-minimize,
 .btn-fullscreen,
 .btn-close {

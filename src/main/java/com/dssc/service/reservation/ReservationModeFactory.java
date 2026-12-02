@@ -2,9 +2,9 @@ package com.dssc.service.reservation;
 
 import com.dssc.model.reservation.ReservationRequest;
 
-/**
- * Chooses the correct ReservationMode for a request.
- */
+
+
+
 public class ReservationModeFactory {
 
     private final ReservationMode classroomOnly =
@@ -16,10 +16,10 @@ public class ReservationModeFactory {
     private final ReservationMode classroomAndEquipment =
             new ClassroomEquipmentMode(classroomOnly, equipmentOnly);
 
-    /**
-     * @return the matching mode, or null when neither a classroom
-     *         nor equipment has been selected.
-     */
+    
+
+
+
     public ReservationMode forRequest(ReservationRequest request) {
 
         boolean hasClassroom = request.hasClassroom();

@@ -843,11 +843,11 @@ public class ReservationDAOImpl implements ReservationDAO {
                 return false;
             }
 
-            /*
-             * Conflict uses the independent borrow period.
-             * Older records without borrow/return fields fall back to
-             * reservation_date + start_time / end_time.
-             */
+            
+
+
+
+
             String reservedQuantitySql = """
                                 SELECT COALESCE(SUM(ri.quantity), 0)
                                 FROM ReservationItem ri

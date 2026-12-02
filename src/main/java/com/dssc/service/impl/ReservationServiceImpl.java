@@ -135,13 +135,13 @@ public class ReservationServiceImpl implements ReservationService {
                 reservation.getPurpose().trim()
         );
 
-        /*
-         * CLASSROOM-ONLY RESERVATION
-         *
-         * Equipment borrow and return schedules are not applicable.
-         * Ensure that these values are NULL before inserting the
-         * reservation into the database.
-         */
+        
+
+
+
+
+
+
         if (safeItems.isEmpty()) {
             reservation.setEquipmentBorrowDate(null);
             reservation.setEquipmentBorrowTime(null);
@@ -156,10 +156,10 @@ public class ReservationServiceImpl implements ReservationService {
             try {
                 connection.setAutoCommit(false);
 
-                /*
-                 * Final availability check is performed again
-                 * inside the transaction before inserting the record.
-                 */
+                
+
+
+
                 boolean available =
                         reservationDAO.areResourcesAvailable(
                                 connection,
@@ -186,13 +186,13 @@ public class ReservationServiceImpl implements ReservationService {
                                 reservation
                         );
 
-                /*
-                 * Save reservation items only when equipment
-                 * has actually been selected.
-                 *
-                 * Classroom-only reservations do not need
-                 * ReservationItem records.
-                 */
+                
+
+
+
+
+
+
                 if (!safeItems.isEmpty()) {
 
                     boolean itemsSaved =
@@ -353,14 +353,14 @@ public class ReservationServiceImpl implements ReservationService {
         // CLASSROOM-ONLY RESERVATION
         // =====================================================
 
-        /*
-         * No equipment was selected.
-         *
-         * Borrow Date, Borrow Time, Return Date, and Return Time
-         * are not required and must not affect classroom validation.
-         *
-         * These fields will be normalized to NULL before saving.
-         */
+        
+
+
+
+
+
+
+
         if (safeItems.isEmpty()) {
             return true;
         }

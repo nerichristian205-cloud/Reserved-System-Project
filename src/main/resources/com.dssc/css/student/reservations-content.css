@@ -1,8 +1,8 @@
 
-/* =========================================================
-   DSSC RESERVATION SYSTEM
-   MY RESERVATIONS - CONTENT ONLY
-   ========================================================= */
+
+
+
+
 
 .reservations-content {
     -fx-background-color: #F4F7FB;
@@ -10,7 +10,7 @@
     -fx-font-size: 13px;
 }
 
-/* FILTERS */
+
 
 .reservation-filters {
     -fx-alignment: CENTER_LEFT;
@@ -40,7 +40,7 @@
     -fx-background-color: white;
 }
 
-/* STATUS COMBOBOX */
+
 
 .filter-combo {
     -fx-background-color: white;
@@ -81,9 +81,9 @@
     -fx-background-color: #EEF5FF;
 }
 
-/* =========================================================
-   MODERN DATE PICKER FIELD
-   ========================================================= */
+
+
+
 
 .date-picker.filter-date {
     -fx-background-color: #FFFFFF;
@@ -104,7 +104,7 @@
     -fx-border-color: #1677FF;
 }
 
-/* Date text field */
+
 
 .date-picker.filter-date > .text-field {
     -fx-background-color: transparent;
@@ -118,7 +118,7 @@
     -fx-prompt-text-fill: #8CA0BD;
 }
 
-/* Calendar icon button */
+
 
 .date-picker.filter-date > .arrow-button {
     -fx-background-color: transparent;
@@ -132,7 +132,7 @@
     -fx-background-color: #EEF5FF;
 }
 
-/* Calendar icon */
+
 
 .date-picker.filter-date > .arrow-button > .arrow {
     -fx-background-color: #647C96;
@@ -142,9 +142,9 @@
     -fx-background-color: #1677FF;
 }
 
-/* =========================================================
-   MODERN CALENDAR POPUP
-   ========================================================= */
+
+
+
 
 .date-picker-popup {
     -fx-background-color: #FFFFFF;
@@ -164,7 +164,7 @@
     );
 }
 
-/* Calendar header */
+
 
 .date-picker-popup > .month-year-pane {
     -fx-background-color: #FFFFFF;
@@ -179,7 +179,7 @@
     -fx-text-fill: #0F2A47;
 }
 
-/* Month navigation buttons */
+
 
 .date-picker-popup > .month-year-pane > .spinner > .button {
     -fx-background-color: #F3F7FC;
@@ -192,14 +192,14 @@
     -fx-background-color: #EEF5FF;
 }
 
-/* Navigation arrows */
+
 
 .date-picker-popup > .month-year-pane > .spinner > .button > .left-arrow,
 .date-picker-popup > .month-year-pane > .spinner > .button > .right-arrow {
     -fx-background-color: #1677FF;
 }
 
-/* Weekday names */
+
 
 .date-picker-popup .day-name-cell {
     -fx-background-color: #FFFFFF;
@@ -210,13 +210,13 @@
     -fx-padding: 8 0;
 }
 
-/* Calendar grid */
+
 
 .date-picker-popup .calendar-grid {
     -fx-background-color: #FFFFFF;
 }
 
-/* Normal dates */
+
 
 .date-picker-popup .day-cell {
     -fx-background-color: #FFFFFF;
@@ -232,14 +232,14 @@
     -fx-cursor: hand;
 }
 
-/* Date hover */
+
 
 .date-picker-popup .day-cell:hover {
     -fx-background-color: #EEF5FF;
     -fx-text-fill: #1677FF;
 }
 
-/* Selected date */
+
 
 .date-picker-popup .day-cell:selected {
     -fx-background-color: #1677FF;
@@ -247,7 +247,7 @@
     -fx-font-weight: bold;
 }
 
-/* Today */
+
 
 .date-picker-popup .day-cell:today {
     -fx-border-color: #1677FF;
@@ -255,7 +255,7 @@
     -fx-border-radius: 18;
 }
 
-/* Today selected */
+
 
 .date-picker-popup .day-cell:today:selected {
     -fx-background-color: #1677FF;
@@ -263,7 +263,7 @@
     -fx-text-fill: #FFFFFF;
 }
 
-/* Disabled dates */
+
 
 .date-picker-popup .day-cell:disabled {
     -fx-background-color: #FFFFFF;
@@ -272,15 +272,15 @@
     -fx-cursor: default;
 }
 
-/* Dates outside current month */
+
 
 .date-picker-popup .day-cell:outside {
     -fx-text-fill: #C5D0DD;
 }
 
-/* =========================================================
-   RESET FILTERS BUTTON
-   ========================================================= */
+
+
+
 
 .reset-filters-button {
     -fx-background-color: white;
@@ -307,7 +307,7 @@
     -fx-background-color: #DCEBFF;
 }
 
-/* TRANSACTION COUNT */
+
 
 .transaction-info {
     -fx-alignment: CENTER_LEFT;
@@ -320,7 +320,7 @@
     -fx-font-weight: bold;
 }
 
-/* TABLE CARD */
+
 
 .table-card {
     -fx-background-color: white;
@@ -331,7 +331,7 @@
     -fx-effect: dropshadow(gaussian, rgba(17, 42, 70, 0.06), 16, 0.0, 0, 3);
 }
 
-/* TABLE HEADER */
+
 
 .reservations-table-header {
     -fx-background-color: #F3F6FB;
@@ -348,7 +348,7 @@
     -fx-alignment: CENTER_LEFT;
 }
 
-/* TABLE SCROLL */
+
 
 .reservations-scroll {
     -fx-background-color: transparent;
@@ -381,7 +381,7 @@
     -fx-padding: 0;
 }
 
-/* DYNAMIC TABLE ROWS */
+
 
 .table-row-box {
     -fx-background-color: white;
@@ -408,7 +408,7 @@
     -fx-font-weight: bold;
 }
 
-/* STATUS BADGES */
+
 
 .status-container {
     -fx-alignment: CENTER_LEFT;
@@ -443,7 +443,7 @@
     -fx-text-fill: #64758A;
 }
 
-/* ACTION BUTTONS */
+
 
 .table-action-container {
     -fx-alignment: CENTER;
@@ -462,7 +462,7 @@
     -fx-faint-focus-color: transparent;
 }
 
-/* DETAILS */
+
 
 .details-button {
     -fx-background-color: #1677FF;
@@ -476,7 +476,7 @@
     -fx-background-color: #1268DE;
 }
 
-/* CANCEL */
+
 
 .cancel-button {
     -fx-background-color: white;
@@ -496,7 +496,7 @@
     -fx-cursor: default;
 }
 
-/* EMPTY STATES */
+
 
 .reservations-empty-state {
     -fx-background-color: white;

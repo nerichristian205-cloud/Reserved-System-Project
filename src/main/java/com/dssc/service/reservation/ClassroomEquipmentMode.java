@@ -7,19 +7,19 @@ import com.dssc.validation.reservation.ClassroomEquipmentValidator;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Classroom + Equipment
- *
- * This is NOT a third set of rules. It simply runs the Classroom Only
- * function and the Equipment Only function together, then adds the two
- * rules that connect them:
- *
- *   - Borrow must be on or before the classroom start.
- *   - Return must be on or after the classroom end.
- *
- * The result is stored as two separate records: one classroom record
- * and one equipment record.
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
 public class ClassroomEquipmentMode implements ReservationMode {
 
     private final ReservationMode classroomMode;

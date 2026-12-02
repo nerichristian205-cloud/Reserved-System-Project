@@ -1,6 +1,6 @@
-/* =========================================================
-   CANCEL RESERVATION CONFIRMATION
-   ========================================================= */
+
+
+
 
 .cancel-overlay {
     -fx-background-color: transparent;
@@ -9,7 +9,7 @@
     -fx-font-family: "Segoe UI", "DejaVu Sans", Arial;
 }
 
-/* OUTER SHADOW HOLDER */
+
 
 .cancel-card-container {
     -fx-background-color: transparent;
@@ -25,7 +25,7 @@
     );
 }
 
-/* WHITE CARD */
+
 
 .cancel-card {
     -fx-background-color: #FFFFFF;
@@ -37,7 +37,7 @@
     -fx-max-width: 550px;
 }
 
-/* WARNING ICON */
+
 
 .cancel-warning-halo {
     -fx-background-color: #FDE8EA;
@@ -58,7 +58,7 @@
     -fx-font-weight: bold;
 }
 
-/* HEADING */
+
 
 .cancel-title {
     -fx-text-fill: #112A46;
@@ -76,7 +76,7 @@
     -fx-alignment: center;
 }
 
-/* DETAILS PANEL */
+
 
 .cancel-details {
     -fx-background-color: #F3F6FA;
@@ -120,7 +120,7 @@
     -fx-background-color: #DCE4EE;
 }
 
-/* STATUS BADGES */
+
 
 .cancel-status-badge {
     -fx-background-radius: 18px;
@@ -150,14 +150,14 @@
     -fx-text-fill: #64758A;
 }
 
-/* BUTTON ROW */
+
 
 .cancel-buttons {
     -fx-alignment: center;
     -fx-spacing: 16px;
 }
 
-/* KEEP RESERVATION */
+
 
 .cancel-keep-button {
     -fx-background-color: #FFFFFF;
@@ -183,7 +183,7 @@
     -fx-background-color: #E0ECFF;
 }
 
-/* CONFIRM CANCELLATION */
+
 
 .cancel-confirm-button {
     -fx-background-color: #E32936;
@@ -207,7 +207,7 @@
     -fx-background-color: #B91C28;
 }
 
-/* CLOSE X */
+
 
 .cancel-close-button {
     -fx-background-color: transparent;
