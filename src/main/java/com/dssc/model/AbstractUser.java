@@ -2,10 +2,8 @@ package com.dssc.model;
 
 import java.time.LocalDateTime;
 
-/**
- * Shared abstract parent for all application user types.
- * Keeps the existing user data contract in one place.
- */
+// Shared abstract parent for all application user types.
+// Keeps the existing user data contract in one place.
 public abstract class AbstractUser {
 
     private int userId;
