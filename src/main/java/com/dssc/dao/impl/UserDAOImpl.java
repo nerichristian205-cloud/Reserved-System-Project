@@ -4,6 +4,9 @@ package com.dssc.dao.impl;
 import com.dssc.dao.UserDAO;
 import com.dssc.database.DatabaseConnection;
 import com.dssc.model.User;
+import com.dssc.model.StudentUser;
+import com.dssc.model.FacultyUser;
+import com.dssc.model.AdminUser;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -104,18 +107,35 @@ public class UserDAOImpl implements UserDAO {
 
                     Timestamp timestamp = resultSet.getTimestamp("created_at");
 
-                    return new User(
-                            resultSet.getInt("user_id"),
-                            resultSet.getString("full_name"),
-                            resultSet.getString("school_id"),
-                            resultSet.getString("email"),
-                            resultSet.getString("password"),
-                            resultSet.getInt("role_id"),
-                            resultSet.getString("status"),
-                            timestamp != null
-                                    ? timestamp.toLocalDateTime()
-                                    : null
-                    );
+                    int roleId = resultSet.getInt("role_id");
+                    int userId = resultSet.getInt("user_id");
+                    String fullName = resultSet.getString("full_name");
+                    String schoolId = resultSet.getString("school_id");
+                    String email = resultSet.getString("email");
+                    String password = resultSet.getString("password");
+                    String status = resultSet.getString("status");
+                    java.time.LocalDateTime createdAt = timestamp != null
+                            ? timestamp.toLocalDateTime()
+                            : null;
+
+                    // Role IDs follow the existing Role table:
+                    // 1 = Student, 2 = Faculty, 3 = Admin.
+                    // Return each specialized object through the existing User type.
+                    switch (roleId) {
+                        case 1:
+                            return new StudentUser(userId, fullName, schoolId,
+                                    email, password, roleId, status, createdAt);
+                        case 2:
+                            return new FacultyUser(userId, fullName, schoolId,
+                                    email, password, roleId, status, createdAt);
+                        case 3:
+                            return new AdminUser(userId, fullName, schoolId,
+                                    email, password, roleId, status, createdAt);
+                        default:
+                            // Preserve compatibility for any other role already in the database.
+                            return new User(userId, fullName, schoolId,
+                                    email, password, roleId, status, createdAt);
+                    }
                 }
             }
         }
