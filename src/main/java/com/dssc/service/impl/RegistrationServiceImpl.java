@@ -1,7 +1,9 @@
-
 package com.dssc.service.impl;
 
 import com.dssc.dao.UserDAO;
+import com.dssc.model.AdminUser;
+import com.dssc.model.FacultyUser;
+import com.dssc.model.StudentUser;
 import com.dssc.model.User;
 import com.dssc.service.RegistrationService;
 import com.dssc.validation.RegistrationValidator;
@@ -57,7 +59,7 @@ public class RegistrationServiceImpl implements RegistrationService {
                 return "Email is already registered.";
             }
 
-            User user = new User(
+            User user = createUserForRole(
                     fullName.trim(),
                     schoolId.trim(),
                     email.trim(),
@@ -77,5 +79,29 @@ public class RegistrationServiceImpl implements RegistrationService {
             e.printStackTrace();
             return "Database error. Please try again later.";
         }
+    }
+
+    // Create the User subtype that matches the validated role ID.
+    private User createUserForRole(
+            String fullName,
+            String schoolId,
+            String email,
+            String password,
+            int roleId) {
+
+        return switch (roleId) {
+            case 1 -> new StudentUser(
+                    fullName, schoolId, email, password, roleId
+            );
+            case 2 -> new FacultyUser(
+                    fullName, schoolId, email, password, roleId
+            );
+            case 3 -> new AdminUser(
+                    fullName, schoolId, email, password, roleId
+            );
+            default -> new User(
+                    fullName, schoolId, email, password, roleId
+            );
+        };
     }
 }
