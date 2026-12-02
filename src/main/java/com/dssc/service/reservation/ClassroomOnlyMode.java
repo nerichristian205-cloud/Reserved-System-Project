@@ -15,7 +15,7 @@ import java.util.List;
 
 
 
-public class ClassroomOnlyMode extends AbstractReservationMode {
+public class ClassroomOnlyMode extends ReservationModeBase {
 
     private final ClassroomOnlyValidator scheduleValidator =
             new ClassroomOnlyValidator();

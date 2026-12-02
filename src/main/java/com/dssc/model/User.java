@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 // Concrete, backward-compatible user model used by existing DAO,
 // login, registration, and session code.
-public class User extends AbstractUser {
+public class User extends UserBase {
 
     public User(String fullName, String schoolId, String email,
                 String password, int roleId) {

@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 // Shared abstract parent for all application user types.
 // Keeps the existing user data contract in one place.
-public abstract class AbstractUser {
+public abstract class UserBase {
 
     private int userId;
     private String fullName;
@@ -15,8 +15,8 @@ public abstract class AbstractUser {
     private String status;
     private LocalDateTime createdAt;
 
-    protected AbstractUser(String fullName, String schoolId, String email,
-                           String password, int roleId) {
+    protected UserBase(String fullName, String schoolId, String email,
+                       String password, int roleId) {
         this.fullName = fullName;
         this.schoolId = schoolId;
         this.email = email;
@@ -25,9 +25,9 @@ public abstract class AbstractUser {
         this.status = "Active";
     }
 
-    protected AbstractUser(int userId, String fullName, String schoolId,
-                           String email, String password, int roleId,
-                           String status, LocalDateTime createdAt) {
+    protected UserBase(int userId, String fullName, String schoolId,
+                       String email, String password, int roleId,
+                       String status, LocalDateTime createdAt) {
         this.userId = userId;
         this.fullName = fullName;
         this.schoolId = schoolId;

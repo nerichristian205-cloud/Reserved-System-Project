@@ -16,8 +16,7 @@ import java.util.List;
 
 
 
-
-public class EquipmentOnlyMode extends AbstractReservationMode {
+public class EquipmentOnlyMode extends ReservationModeBase {
 
     private final EquipmentCartValidator cartValidator =
             new EquipmentCartValidator();

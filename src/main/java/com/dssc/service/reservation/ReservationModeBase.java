@@ -10,7 +10,9 @@ import com.dssc.validation.reservation.PurposeValidator;
 
 
 
-public abstract class AbstractReservationMode implements ReservationMode {
+
+
+public abstract class ReservationModeBase implements ReservationMode {
 
     private final PurposeValidator purposeValidator =
             new PurposeValidator();
