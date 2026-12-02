@@ -6,19 +6,19 @@ import com.dssc.model.ReservationItem;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * One stored reservation record plus the equipment items that belong
- * to it.
- *
- * There are only two kinds of booking:
- *
- *   CLASSROOM  - classroom + event schedule, no equipment fields
- *   EQUIPMENT  - equipment items + borrow/return schedule,
- *                no classroom and no event schedule
- *
- * A Classroom + Equipment reservation is stored as one CLASSROOM
- * booking and one EQUIPMENT booking (two separate records).
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
 public class ReservationBooking {
 
     public enum Kind {

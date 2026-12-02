@@ -708,13 +708,13 @@ public class MakeReservationContentController {
     // EVENT SCHEDULE (CLASSROOM) VISIBILITY
     // =========================================================
 
-    /*
-     * Equipment Only: Reservation Date, Start Time and End Time are
-     * not applicable, so they are hidden and cleared.
-     *
-     * Classroom Only and Classroom + Equipment: they stay visible.
-     * Nothing selected yet: they stay visible, like the original form.
-     */
+    
+
+
+
+
+
+
     private void updateEventScheduleVisibility() {
 
         boolean equipmentOnly =

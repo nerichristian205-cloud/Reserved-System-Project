@@ -1,8 +1,8 @@
 
-/* ==========================================================
-   DSSC Reserve - Dashboard page
-   Design base: 1280 x 720
-   ========================================================== */
+
+
+
+
 
 .page-scroll {
     -fx-background-color: transparent;
@@ -22,7 +22,7 @@
     -fx-padding: 18 30 30 30;
 }
 
-/* ---------- Buttons ---------- */
+
 .btn-primary,
 .btn-outline {
     -fx-background-insets: 0;
@@ -55,7 +55,7 @@
     -fx-background-color: #EEF5FF;
 }
 
-/* ---------- Status pills ---------- */
+
 .status-pill {
     -fx-alignment: CENTER;
     -fx-min-width: 86;
@@ -86,7 +86,7 @@
     -fx-text-fill: #B91C1C;
 }
 
-/* ---------- Cards ---------- */
+
 .section-card {
     -fx-background-color: white;
     -fx-background-radius: 16;
@@ -99,7 +99,7 @@
     -fx-font-weight: bold;
 }
 
-/* ---------- Welcome ---------- */
+
 .welcome-title {
     -fx-text-fill: #0F2A47;
     -fx-font-size: 24px;
@@ -111,7 +111,7 @@
     -fx-font-size: 13px;
 }
 
-/* ---------- Stat icon colors ---------- */
+
 .stat-icon-purple {
     -fx-background-color: #8B5CF6;
 }
@@ -120,7 +120,7 @@
     -fx-background-color: #EF4444;
 }
 
-/* ---------- Stat cards ---------- */
+
 .stat-card {
     -fx-background-color: white;
     -fx-background-radius: 16;
@@ -165,12 +165,12 @@
     -fx-font-size: 12px;
 }
 
-/* ---------- Quick actions card ---------- */
+
 .quick-actions-card {
     -fx-padding: 16 22 14 22;
 }
 
-/* ---------- Quick Actions: Normal State ---------- */
+
 .quick-actions-card .btn-primary,
 .quick-actions-card .btn-outline {
     -fx-background-color: white;
@@ -183,7 +183,7 @@
     -fx-cursor: hand;
 }
 
-/* ---------- Quick Actions: Hover State ---------- */
+
 .quick-actions-card .btn-primary:hover,
 .quick-actions-card .btn-outline:hover {
     -fx-background-color: #1677FF;
@@ -191,7 +191,7 @@
     -fx-border-color: #1677FF;
 }
 
-/* ---------- Quick Actions: Pressed State ---------- */
+
 .quick-actions-card .btn-primary:pressed,
 .quick-actions-card .btn-outline:pressed {
     -fx-background-color: #0F63DB;
@@ -199,7 +199,7 @@
     -fx-border-color: #0F63DB;
 }
 
-/* ---------- Recent reservations ---------- */
+
 .recent-card {
     -fx-padding: 17 22 29 22;
 }
@@ -208,7 +208,7 @@
     -fx-padding: 0 0 13 0;
 }
 
-/* ---------- Table header ---------- */
+
 .table-header {
     -fx-background-color: #F4F7FB;
     -fx-background-radius: 8;
@@ -221,7 +221,7 @@
     -fx-padding: 0 0 0 16;
 }
 
-/* ---------- Table rows ---------- */
+
 .table-row-box {
     -fx-border-color: transparent transparent #DDE5EE transparent;
     -fx-border-width: 0 0 1 0;

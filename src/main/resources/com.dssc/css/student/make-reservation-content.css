@@ -1,10 +1,10 @@
 
-/* ==========================================================
-   DSSC Reserve - Make Reservation page
-   Design base: 1280 x 720
-   ========================================================== */
 
-/* ---------- Page ---------- */
+
+
+
+
+
 
 .page-scroll {
     -fx-background-color: transparent;
@@ -24,7 +24,7 @@
     -fx-padding: 22 30 30 30;
 }
 
-/* ---------- Buttons ---------- */
+
 
 .btn-primary,
 .btn-outline {
@@ -58,7 +58,7 @@
     -fx-background-color: #EEF5FF;
 }
 
-/* ---------- Status pills ---------- */
+
 
 .status-pill {
     -fx-alignment: CENTER;
@@ -90,7 +90,7 @@
     -fx-text-fill: #B91C1C;
 }
 
-/* ---------- Inputs ---------- */
+
 
 .input-field,
 .input-combo {
@@ -134,7 +134,7 @@
     -fx-font-size: 13px;
 }
 
-/* ---------- Stepper ---------- */
+
 
 .stepper {
     -fx-padding: 0 0 0 12;
@@ -170,7 +170,7 @@
     -fx-font-weight: bold;
 }
 
-/* ---------- Step cards ---------- */
+
 
 .res-card {
     -fx-background-color: white;
@@ -201,7 +201,7 @@
     -fx-padding: 0 0 2 0;
 }
 
-/* ---------- Step 1 - Classroom ---------- */
+
 
 .mini-room {
     -fx-background-color: #D8DFEA;
@@ -288,7 +288,7 @@
     -fx-font-size: 12px;
 }
 
-/* ---------- Step 2 - Equipment ---------- */
+
 
 .equipment-row {
     -fx-padding: 0 0 14 0;
@@ -398,7 +398,7 @@
     -fx-cursor: hand;
 }
 
-/* ---------- Step 3 - Date & Time ---------- */
+
 
 .field-label {
     -fx-text-fill: #0F2A47;
@@ -407,7 +407,7 @@
     -fx-padding: 0 0 4 0;
 }
 
-/* ---------- Reservation Summary ---------- */
+
 
 .summary-card {
     -fx-padding: 16 22 26 22;
@@ -446,7 +446,7 @@
     -fx-max-height: 1;
 }
 
-/* ---------- Availability ---------- */
+
 
 .availability-box {
     -fx-background-color: #DCFCE7;
@@ -474,18 +474,18 @@
     -fx-font-size: 13px;
 }
 
-/* ---------- Submit Button ---------- */
+
 
 .btn-submit {
     -fx-font-size: 14px;
     -fx-background-radius: 8;
 }
 
-/* ==========================================================
-   MODERN DATE PICKER
-   ========================================================== */
 
-/* DatePicker control */
+
+
+
+
 
 .date-picker.input-combo {
     -fx-background-color: #FFFFFF;
@@ -506,7 +506,7 @@
     -fx-border-color: #1677FF;
 }
 
-/* Date text field */
+
 
 .date-picker.input-combo > .text-field {
     -fx-background-color: transparent;
@@ -525,7 +525,7 @@
     -fx-border-color: transparent;
 }
 
-/* Calendar icon button */
+
 
 .date-picker.input-combo > .arrow-button {
     -fx-background-color: transparent;
@@ -539,21 +539,21 @@
     -fx-background-color: #EEF5FF;
 }
 
-/* Calendar icon */
+
 
 .date-picker.input-combo > .arrow-button > .arrow {
     -fx-background-color: #647C96;
 }
 
-/* Calendar icon hover */
+
 
 .date-picker.input-combo:hover > .arrow-button > .arrow {
     -fx-background-color: #1677FF;
 }
 
-/* ==========================================================
-   MODERN TIME COMBOBOX ARROW
-   ========================================================== */
+
+
+
 
 .combo-box.input-combo > .arrow-button {
     -fx-background-color: transparent;
@@ -578,9 +578,9 @@
     -fx-background-color: #1677FF;
 }
 
-/* ==========================================================
-   CALENDAR POPUP
-   ========================================================== */
+
+
+
 
 .date-picker-popup {
     -fx-background-color: #FFFFFF;
@@ -593,7 +593,7 @@
     -fx-effect: dropshadow(gaussian, rgba(15, 42, 71, 0.12), 18, 0.15, 0, 5);
 }
 
-/* Calendar header */
+
 
 .date-picker-popup > .month-year-pane {
     -fx-background-color: #FFFFFF;
@@ -608,7 +608,7 @@
     -fx-text-fill: #0F2A47;
 }
 
-/* Month navigation buttons */
+
 
 .date-picker-popup > .month-year-pane > .spinner > .button {
     -fx-background-color: #F3F7FC;
@@ -621,14 +621,14 @@
     -fx-background-color: #EEF5FF;
 }
 
-/* Navigation arrows */
+
 
 .date-picker-popup > .month-year-pane > .spinner > .button > .left-arrow,
 .date-picker-popup > .month-year-pane > .spinner > .button > .right-arrow {
     -fx-background-color: #1677FF;
 }
 
-/* Weekday names */
+
 
 .date-picker-popup .day-name-cell {
     -fx-background-color: #FFFFFF;
@@ -639,13 +639,13 @@
     -fx-padding: 8 0;
 }
 
-/* Calendar grid */
+
 
 .date-picker-popup .calendar-grid {
     -fx-background-color: #FFFFFF;
 }
 
-/* Normal dates */
+
 
 .date-picker-popup .day-cell {
     -fx-background-color: #FFFFFF;
@@ -661,14 +661,14 @@
     -fx-cursor: hand;
 }
 
-/* Date hover */
+
 
 .date-picker-popup .day-cell:hover {
     -fx-background-color: #EEF5FF;
     -fx-text-fill: #1677FF;
 }
 
-/* Selected date */
+
 
 .date-picker-popup .day-cell:selected {
     -fx-background-color: #1677FF;
@@ -676,7 +676,7 @@
     -fx-font-weight: bold;
 }
 
-/* Today */
+
 
 .date-picker-popup .day-cell:today {
     -fx-border-color: #1677FF;
@@ -684,7 +684,7 @@
     -fx-border-radius: 18;
 }
 
-/* Today selected */
+
 
 .date-picker-popup .day-cell:today:selected {
     -fx-background-color: #1677FF;
@@ -692,7 +692,7 @@
     -fx-text-fill: #FFFFFF;
 }
 
-/* Disabled dates */
+
 
 .date-picker-popup .day-cell:disabled {
     -fx-background-color: #FFFFFF;
@@ -701,17 +701,17 @@
     -fx-cursor: default;
 }
 
-/* Dates outside current month */
+
 
 .date-picker-popup .day-cell:outside {
     -fx-text-fill: #C5D0DD;
 }
 
-/* ==========================================================
-   START & END TIME COMBOBOX
-   ========================================================== */
 
-/* Time selector fields */
+
+
+
+
 
 .input-combo {
     -fx-background-color: #FFFFFF;
@@ -732,7 +732,7 @@
     -fx-border-color: #1677FF;
 }
 
-/* Selected time */
+
 
 .combo-box.input-combo > .list-cell {
     -fx-background-color: transparent;
@@ -743,15 +743,15 @@
     -fx-padding: 0 0 0 12;
 }
 
-/* Prompt text */
+
 
 .combo-box.input-combo > .list-cell:empty {
     -fx-text-fill: #8DA2B9;
 }
 
-/* ==========================================================
-   TIME DROPDOWN POPUP
-   ========================================================== */
+
+
+
 
 .combo-box-popup > .list-view {
     -fx-background-color: #FFFFFF;
@@ -764,7 +764,7 @@
     -fx-effect: dropshadow(gaussian, rgba(15, 42, 71, 0.12), 16, 0.15, 0, 4);
 }
 
-/* Time options */
+
 
 .combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell {
     -fx-background-color: #FFFFFF;
@@ -775,14 +775,14 @@
     -fx-text-fill: #0F2A47;
 }
 
-/* Time option hover */
+
 
 .combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:hover {
     -fx-background-color: #EEF5FF;
     -fx-text-fill: #1677FF;
 }
 
-/* Selected time option */
+
 
 .combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:selected {
     -fx-background-color: #1677FF;
@@ -790,31 +790,31 @@
     -fx-font-weight: bold;
 }
 
-/* Focused option */
+
 
 .combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:focused {
     -fx-background-color: #EEF5FF;
     -fx-text-fill: #1677FF;
 }
 
-/* Selected and focused option */
+
 
 .combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:selected:focused {
     -fx-background-color: #1677FF;
     -fx-text-fill: #FFFFFF;
 }
 
-/* Empty cells */
+
 
 .combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:empty {
     -fx-background-color: transparent;
 }
 
-/* =========================================
-   MODERN SLIM TIME DROPDOWN SCROLLBAR
-   ========================================= */
 
-/* Scrollbar */
+
+
+
+
 
 .combo-box-popup .scroll-bar:vertical {
     -fx-pref-width: 6px;
@@ -824,14 +824,14 @@
     -fx-background-insets: 0;
 }
 
-/* Track */
+
 
 .combo-box-popup .scroll-bar:vertical .track {
     -fx-background-color: transparent;
     -fx-background-radius: 10;
 }
 
-/* Thumb */
+
 
 .combo-box-popup .scroll-bar:vertical .thumb {
     -fx-background-color: #D2DFEF;
@@ -839,13 +839,13 @@
     -fx-background-insets: 0;
 }
 
-/* Thumb hover */
+
 
 .combo-box-popup .scroll-bar:vertical .thumb:hover {
     -fx-background-color: #A9C5E8;
 }
 
-/* Hide scrollbar buttons */
+
 
 .combo-box-popup .scroll-bar:vertical .increment-button,
 .combo-box-popup .scroll-bar:vertical .decrement-button {
@@ -856,7 +856,7 @@
     -fx-max-height: 0;
 }
 
-/* Remove arrow graphics */
+
 
 .combo-box-popup .scroll-bar:vertical .increment-arrow,
 .combo-box-popup .scroll-bar:vertical .decrement-arrow {

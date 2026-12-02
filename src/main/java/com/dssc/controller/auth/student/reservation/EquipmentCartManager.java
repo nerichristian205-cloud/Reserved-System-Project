@@ -209,11 +209,11 @@ public class EquipmentCartManager {
             );
         }
 
-        /*
-         * When the borrowing schedule is selected but the return
-         * schedule is incomplete, use the event end as a temporary
-         * availability estimate.
-         */
+        
+
+
+
+
         if (borrowDate != null
                 && borrowTime != null
                 && eventDate != null
@@ -241,10 +241,10 @@ public class EquipmentCartManager {
             }
         }
 
-        /*
-         * Equipment can be added before schedules are selected.
-         * Final validation still requires the applicable schedules.
-         */
+        
+
+
+
         return equipment.getTotalQuantity();
     }
 

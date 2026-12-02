@@ -7,14 +7,14 @@ import com.dssc.validation.reservation.ClassroomOnlyValidator;
 
 import java.util.List;
 
-/**
- * Classroom Only
- *
- *   Classroom ........ required
- *   Date / Start / End required
- *   Borrow / Return .. not applicable
- *   Purpose .......... required
- */
+
+
+
+
+
+
+
+
 public class ClassroomOnlyMode extends AbstractReservationMode {
 
     private final ClassroomOnlyValidator scheduleValidator =

@@ -1,4 +1,4 @@
-/* DSSC Reserve - Navy theme (matches 04-student-dashboard-v2) */
+
 
 .root {
     -navy: #102A43;
@@ -14,9 +14,9 @@
     -fx-background-color: -bg;
 }
 
-/* ==========================================================
-   SIDEBAR
-   ========================================================== */
+
+
+
 
 .sidebar {
     -fx-background-color: -navy;
@@ -101,9 +101,9 @@
     -fx-cursor: hand;
 }
 
-/* ==========================================================
-   HEADER
-   ========================================================== */
+
+
+
 
 .header {
     -fx-background-color: white;
@@ -142,9 +142,9 @@
     -fx-font-weight: bold;
 }
 
-/* ==========================================================
-   CONTENT
-   ========================================================== */
+
+
+
 
 .content-scroll,
 .content-scroll > .viewport {
@@ -162,7 +162,7 @@
     -fx-text-fill: -muted;
 }
 
-/* General card */
+
 
 .card {
     -fx-background-color: white;
@@ -182,9 +182,9 @@
     -fx-font-weight: bold;
 }
 
-/* ==========================================================
-   STAT ICONS
-   ========================================================== */
+
+
+
 
 .stat-icon {
     -fx-background-radius: 12;
@@ -231,9 +231,9 @@
     -fx-text-fill: -muted;
 }
 
-/* ==========================================================
-   BUTTONS
-   ========================================================== */
+
+
+
 
 .btn-primary,
 .btn-outline {
@@ -270,9 +270,9 @@
     -fx-border-color: #1677FF;
 }
 
-/* ==========================================================
-   TABLE / GRID
-   ========================================================== */
+
+
+
 
 .th-bg {
     -fx-background-color: -bg;
@@ -305,9 +305,9 @@
     -fx-max-height: 1;
 }
 
-/* ==========================================================
-   GENERAL STATUS BADGES
-   ========================================================== */
+
+
+
 
 .badge {
     -fx-background-radius: 12;
@@ -336,9 +336,9 @@
     -fx-text-fill: #B91C1C;
 }
 
-/* ==========================================================
-   EQUIPMENT LIST - SEARCH AND FILTER FIELDS
-   ========================================================== */
+
+
+
 
 .field {
     -fx-background-color: white;
@@ -380,10 +380,10 @@
     -fx-background-color: transparent;
 }
 
-/* ==========================================================
-   EQUIPMENT LIST - CARD CONTAINER
-   3 CARDS PER ROW WHEN SPACE ALLOWS
-   ========================================================== */
+
+
+
+
 
 .equipment-cards-container {
     -fx-hgap: 20;
@@ -391,10 +391,10 @@
     -fx-alignment: TOP_LEFT;
 }
 
-/* ==========================================================
-   EQUIPMENT CARD
-   MATCH CLASSROOM CARD DESIGN
-   ========================================================== */
+
+
+
+
 
 .equip-card {
     -fx-background-color: white;
@@ -418,7 +418,7 @@
     );
 }
 
-/* Equipment image */
+
 
 .equipment-image {
     -fx-background-color: #E8ECF3;
@@ -435,7 +435,7 @@
     -fx-alignment: CENTER;
 }
 
-/* No image placeholder */
+
 
 .no-image-label {
     -fx-text-fill: #829AB1;
@@ -444,9 +444,9 @@
     -fx-alignment: CENTER;
 }
 
-/* ==========================================================
-   EQUIPMENT NAME AND CODE
-   ========================================================== */
+
+
+
 
 .equip-row-name {
     -fx-padding: 10 0 0 0;
@@ -464,9 +464,9 @@
     -fx-text-fill: #627D98;
 }
 
-/* ==========================================================
-   EQUIPMENT DESCRIPTION
-   ========================================================== */
+
+
+
 
 .equip-desc {
     -fx-font-size: 11px;
@@ -475,9 +475,9 @@
     -fx-min-height: 30;
 }
 
-/* ==========================================================
-   EQUIPMENT AVAILABILITY
-   ========================================================== */
+
+
+
 
 .equip-row-avail {
     -fx-min-height: 24;
@@ -490,9 +490,9 @@
     -fx-text-fill: #102A43;
 }
 
-/* ==========================================================
-   EQUIPMENT STATUS BADGES
-   ========================================================== */
+
+
+
 
 .badge-available {
     -fx-background-color: #DCFCE7;
@@ -509,9 +509,9 @@
     -fx-text-fill: #B91C1C;
 }
 
-/* ==========================================================
-   EQUIPMENT CARD BUTTON ROW
-   ========================================================== */
+
+
+
 
 .equip-btns {
     -fx-padding: 12 0 0 0;
@@ -519,7 +519,7 @@
     -fx-spacing: 10;
 }
 
-/* Common button styling */
+
 
 .btn-card {
     -fx-padding: 0 5;
@@ -531,7 +531,7 @@
     -fx-border-radius: 8;
 }
 
-/* Left button - View Details */
+
 
 .btn-card-left {
     -fx-pref-width: 133;
@@ -539,7 +539,7 @@
     -fx-max-width: 133;
 }
 
-/* Right button - Add to Reservation */
+
 
 .btn-card-right {
     -fx-pref-width: 133;

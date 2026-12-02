@@ -8,15 +8,15 @@ import com.dssc.validation.reservation.EquipmentOnlyValidator;
 
 import java.util.List;
 
-/**
- * Equipment Only
- *
- *   Classroom ......... optional / not selected
- *   Date / Start / End  not applicable
- *   Borrow Date / Time  required
- *   Return Date / Time  required
- *   Purpose ........... required
- */
+
+
+
+
+
+
+
+
+
 public class EquipmentOnlyMode extends AbstractReservationMode {
 
     private final EquipmentCartValidator cartValidator =

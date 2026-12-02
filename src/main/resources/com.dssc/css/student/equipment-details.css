@@ -1,7 +1,7 @@
 
-/* =========================================
-   EQUIPMENT DETAILS PAGE
-   ========================================= */
+
+
+
 
 .details-scroll {
     -fx-background-color: #f3f6fb;
@@ -14,9 +14,9 @@
     -fx-padding: 25px;
 }
 
-/* =========================================
-   MAIN DETAILS CARD
-   ========================================= */
+
+
+
 
 .details-card {
     -fx-background-color: white;
@@ -25,9 +25,9 @@
     -fx-spacing: 30px;
 }
 
-/* =========================================
-   IMAGE SECTION
-   ========================================= */
+
+
+
 
 .gallery-section {
     -fx-spacing: 12px;
@@ -62,9 +62,9 @@
     -fx-border-style: dashed;
 }
 
-/* =========================================
-   EQUIPMENT INFORMATION
-   ========================================= */
+
+
+
 
 .equipment-information {
     -fx-spacing: 12px;
@@ -87,9 +87,9 @@
     -fx-line-spacing: 4px;
 }
 
-/* =========================================
-   STATUS BADGES
-   ========================================= */
+
+
+
 
 .status-badge {
     -fx-padding: 6px 14px;
@@ -108,9 +108,9 @@
     -fx-text-fill: #c0392b;
 }
 
-/* =========================================
-   INFORMATION BOXES
-   ========================================= */
+
+
+
 
 .information-boxes {
     -fx-spacing: 16px;
@@ -135,9 +135,9 @@
     -fx-text-fill: #263449;
 }
 
-/* =========================================
-   ACTION BUTTONS
-   ========================================= */
+
+
+
 
 .select-button {
     -fx-background-color: #2563eb;

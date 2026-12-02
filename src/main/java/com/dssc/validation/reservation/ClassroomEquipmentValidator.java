@@ -54,11 +54,11 @@ public class ClassroomEquipmentValidator {
         );
     }
 
-    /**
-     * Only the rules that connect the classroom schedule to the
-     * equipment schedule. Both schedules must already be valid on
-     * their own.
-     */
+    
+
+
+
+
     public String validateCoverage(
             LocalDate reservationDate,
             LocalTime startTime,

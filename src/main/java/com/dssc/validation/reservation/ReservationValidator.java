@@ -10,13 +10,13 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
-/**
- * Entry point for form validation.
- *
- * It no longer contains the rules itself. It picks the correct
- * ReservationMode (Classroom Only, Equipment Only, or
- * Classroom + Equipment) and lets that mode validate the request.
- */
+
+
+
+
+
+
+
 public class ReservationValidator {
 
     private final ReservationModeFactory modeFactory =

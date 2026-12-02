@@ -1,4 +1,4 @@
-/* Window buttons */
+
 .btn-minimize,
 .btn-fullscreen,
 .btn-close {
@@ -25,13 +25,13 @@
 
 
 
-/* ===== Base ===== */
+
 .root-pane {
     -fx-font-family: "Segoe UI", "Inter", "Arial";
     -fx-background-color: white;
 }
 
-/* ===== Left panel ===== */
+
 .left-panel {
     -fx-background-color: #112a46;
 }
@@ -61,7 +61,7 @@
     -fx-font-weight: bold;
 }
 
-/* ===== Right panel ===== */
+
 .right-panel {
     -fx-background-color: white;
 }
@@ -100,7 +100,7 @@
     -fx-font-weight: bold;
 }
 
-/* Text inputs (TextField + PasswordField) */
+
 .form-input {
     -fx-background-color: white;
     -fx-background-insets: 0;
@@ -120,7 +120,7 @@
     -fx-border-color: #1877ff;
 }
 
-/* Role cards (RadioButton) */
+
 .role-radio {
     -fx-background-color: white;
     -fx-background-radius: 10;
@@ -171,7 +171,7 @@
     -fx-background-color: white;
 }
 
-/* Message label */
+
 .message-label {
     -fx-font-size: 13px;
     -fx-text-fill: #d93025;
@@ -185,7 +185,7 @@
     -fx-text-fill: #188038;
 }
 
-/* Register button */
+
 .primary-button {
     -fx-background-color: #1877ff;
     -fx-background-insets: 0;
@@ -210,7 +210,7 @@
     -fx-opacity: 0.6;
 }
 
-/* Login row */
+
 .login-text {
     -fx-text-fill: #5f7694;
     -fx-font-size: 14px;
