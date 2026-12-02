@@ -2,10 +2,8 @@ package com.dssc.model;
 
 import java.time.LocalDateTime;
 
-/**
- * Concrete, backward-compatible user model used by existing DAO,
- * login, registration, and session code.
- */
+// Concrete, backward-compatible user model used by existing DAO,
+// login, registration, and session code.
 public class User extends AbstractUser {
 
     public User(String fullName, String schoolId, String email,
