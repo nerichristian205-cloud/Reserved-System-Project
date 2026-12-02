@@ -5,7 +5,6 @@ import com.dssc.model.reservation.ReservationBooking;
 import com.dssc.model.reservation.ReservationRequest;
 import com.dssc.validation.reservation.EquipmentCartValidator;
 import com.dssc.validation.reservation.EquipmentOnlyValidator;
-import com.dssc.validation.reservation.PurposeValidator;
 
 import java.util.List;
 
@@ -18,16 +17,13 @@ import java.util.List;
  *   Return Date / Time  required
  *   Purpose ........... required
  */
-public class EquipmentOnlyMode implements ReservationMode {
+public class EquipmentOnlyMode extends AbstractReservationMode {
 
     private final EquipmentCartValidator cartValidator =
             new EquipmentCartValidator();
 
     private final EquipmentOnlyValidator scheduleValidator =
             new EquipmentOnlyValidator();
-
-    private final PurposeValidator purposeValidator =
-            new PurposeValidator();
 
     @Override
     public String getName() {
@@ -41,8 +37,7 @@ public class EquipmentOnlyMode implements ReservationMode {
             return "Please add at least one equipment.";
         }
 
-        String purposeError =
-                purposeValidator.validate(request.getPurpose());
+        String purposeError = validatePurpose(request.getPurpose());
 
         if (purposeError != null) {
             return purposeError;
@@ -82,12 +77,7 @@ public class EquipmentOnlyMode implements ReservationMode {
         reservation.setReturnDate(request.getReturnDate());
         reservation.setReturnTime(request.getReturnTime());
 
-        reservation.setPurpose(
-                request.getPurpose() == null
-                        ? ""
-                        : request.getPurpose().trim()
-        );
-        reservation.setStatus("Pending");
+        applyCommonReservationFields(reservation, request);
 
         return List.of(
                 new ReservationBooking(
