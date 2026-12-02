@@ -4,7 +4,6 @@ import com.dssc.model.Reservation;
 import com.dssc.model.reservation.ReservationBooking;
 import com.dssc.model.reservation.ReservationRequest;
 import com.dssc.validation.reservation.ClassroomOnlyValidator;
-import com.dssc.validation.reservation.PurposeValidator;
 
 import java.util.List;
 
@@ -16,13 +15,10 @@ import java.util.List;
  *   Borrow / Return .. not applicable
  *   Purpose .......... required
  */
-public class ClassroomOnlyMode implements ReservationMode {
+public class ClassroomOnlyMode extends AbstractReservationMode {
 
     private final ClassroomOnlyValidator scheduleValidator =
             new ClassroomOnlyValidator();
-
-    private final PurposeValidator purposeValidator =
-            new PurposeValidator();
 
     @Override
     public String getName() {
@@ -36,8 +32,7 @@ public class ClassroomOnlyMode implements ReservationMode {
             return "Please select a classroom.";
         }
 
-        String purposeError =
-                purposeValidator.validate(request.getPurpose());
+        String purposeError = validatePurpose(request.getPurpose());
 
         if (purposeError != null) {
             return purposeError;
@@ -74,12 +69,7 @@ public class ClassroomOnlyMode implements ReservationMode {
         reservation.setReturnDate(null);
         reservation.setReturnTime(null);
 
-        reservation.setPurpose(
-                request.getPurpose() == null
-                        ? ""
-                        : request.getPurpose().trim()
-        );
-        reservation.setStatus("Pending");
+        applyCommonReservationFields(reservation, request);
 
         return List.of(
                 new ReservationBooking(
