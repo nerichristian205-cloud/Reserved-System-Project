@@ -2,10 +2,8 @@ package com.dssc.model;
 
 import java.time.LocalDateTime;
 
-/**
- * Faculty account specialization.
- * Inherits the existing User constructors and data contract.
- */
+// Faculty account specialization.
+// Inherits the existing User constructors and data contract.
 public class FacultyUser extends User {
 
     public FacultyUser(String fullName, String schoolId, String email,
