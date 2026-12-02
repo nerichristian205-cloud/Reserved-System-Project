@@ -2,10 +2,8 @@ package com.dssc.model;
 
 import java.time.LocalDateTime;
 
-/**
- * Admin account specialization.
- * Inherits the existing User constructors and data contract.
- */
+// Admin account specialization.
+// Inherits the existing User constructors and data contract.
 public class AdminUser extends User {
 
     public AdminUser(String fullName, String schoolId, String email,
